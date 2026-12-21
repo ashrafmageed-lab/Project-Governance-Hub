@@ -1,0 +1,14 @@
+# Component Record Template
+- Component ID:
+- Name:
+- Type:
+- Repository:
+- Default branch:
+- Responsibility:
+- Data source of truth:
+- Interfaces:
+- Component-specific documentation:
+- Latest commit:
+- Implementation status:
+- Test status:
+- Open risks:
