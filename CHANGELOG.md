@@ -11,3 +11,12 @@
 - Recorded the NetCards++ adoption state and reference layers/packages in the existing `PROJECTS/NetCards++/TEST_REGISTER.md`.
 - Clarified that architecture approval does not mean repository inventory, test refactoring, runner implementation, or test execution is complete.
 - No Android or Backend source repository was modified.
+
+
+## 2026-12-21 — NetCards++ runner and branch governance
+- Prohibited GitHub Actions execution and failure-log investigation until an explicit owner decision lifts the restriction.
+- Added an approved alternative-runner policy and mandatory BLOCKED/PENDING classification when no approved runner is available.
+- Added linear PR-chain and orphan-branch review rules to prevent branch sprawl without merging unverified code.
+- Recorded the current Android and Backend PR dependency chains and the stale Android branch for review.
+- Registered 11 new Backend production-path and Webhook integration test cases; all remain NOT RUN pending an approved alternate environment.
+- Removed proposed GitHub Actions workflow files from the active Android and Backend PR branch chains.
