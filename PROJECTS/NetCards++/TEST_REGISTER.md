@@ -174,3 +174,36 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 3. تثبيت متطلبات الاختبارات الناقصة وربطها بالمتطلبات والمخاطر قبل إنشاء حالات جديدة.
 4. إعداد حزم تشغيل لا تكرر الاختبارات، ثم توفير بيئة تشغيل مجانية موثوقة وتسجيل نتائجها على SHA محدد.
 5. لا يُحذف أي اختبار من الاختبارات المكتشفة في VER-0002.
+
+
+## VER-0003 — Backend production-path and Webhook integration tests (2026-12-21)
+
+**Source branch:** \`fix/dispatcher-lease-lost-outcome-2026-12-21\`  
+**PR:** https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/3  
+**Commit SHA at registration:** \`5c9edb5a90a131acbfcee4702eee85fd6680bd25\`  
+**Lifecycle:** PROPOSED — changes remain in Draft PRs.  
+**Execution:** BLOCKED / PENDING — no full execution evidence on an approved alternate runner. A syntax-only \`node --check\` was performed for the new Webhook integration test file; it is not a behavioral test result.
+
+### Registered test cases
+
+| Test ID | Layer | Source test | Expected behavior | Lifecycle | Last execution |
+|---|---|---|---|---|---|
+| NC-BE-ORDER-001 | Database/Transaction + Component | \`orders_production_paths.test.js::production reserveCard preserves idempotency...\` | Repeated idempotency key returns the same order; conflicting payload is rejected; second request cannot reserve unavailable stock. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-ORDER-002 | Database/Transaction + Component | \`orders_production_paths.test.js::production confirmOrder issues...\` | Confirmation issues the reserved card and repeated confirmation does not create duplicate outbound messages. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-OUTBOUND-001 | Database/Transaction | \`outbound_production_paths.test.js::production enqueue, claim, and UNKNOWN...\` | Production queue functions persist UNKNOWN conservatively and prevent automatic re-claim. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-OUTBOUND-002 | Database/Transaction | \`outbound_production_paths.test.js::production result recording permits...\` | Only explicitly retryable definite failures can be claimed again. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-OUTBOUND-003 | Failure/Recovery | \`outbound_production_paths.test.js::production claim quarantines...\` | Expired in-flight lease is quarantined and is not automatically re-sent. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-DISPATCH-001 | Component | \`card_delivery.test.js::does not report SENT when...\` | Provider acceptance followed by lease_lost during persistence must not be reported as SENT. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-WEBHOOK-001 | Integration/Concurrency | \`webhook_idempotency_integration.test.js::processes only one...\` | Two concurrent deliveries of a new event produce one set of side effects. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-WEBHOOK-002 | Integration/Concurrency | \`webhook_idempotency_integration.test.js::compare-and-set permits...\` | Concurrent retries of FAILED event allow only one processor to claim it. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-WEBHOOK-003 | Integration/Idempotency | \`webhook_idempotency_integration.test.js::returns a processed duplicate...\` | A PROCESSED duplicate does not repeat conversation side effects. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-WEBHOOK-004 | Security/Integration | \`webhook_idempotency_integration.test.js::rejects an invalid Meta signature...\` | Invalid signature is rejected before event or audit persistence. | PROPOSED | BLOCKED / NOT RUN |
+| NC-BE-WEBHOOK-005 | Security/Integration | \`webhook_idempotency_integration.test.js::accepts a valid Meta signature...\` | Valid Meta signature reaches the Worker processing path. | PROPOSED | BLOCKED / NOT RUN |
+
+### Test environment and limitations
+- The tests call production functions or \`worker.fetch()\`; the database adapter is a local SQLite D1-compatible harness built for tests.
+- The harness is not Cloudflare D1 and does not prove multi-process concurrency or production Worker scheduling.
+- Unsigned mode is enabled only in the two concurrency/replay tests to isolate idempotency; the signature tests exercise signed and invalid-signed HTTP requests.
+- Suggested focused command: \`cd backend && node --test test/webhook_idempotency_integration.test.js\`.
+- Suggested full Node suite: \`cd backend && npm test\`.
+- Do not mark PASS until commands are run on the exact registered SHA in an approved environment and output is preserved.
