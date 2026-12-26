@@ -409,3 +409,8 @@
 - Corrected Backend working directory to `backend/` after inspecting the actual PR changed-file paths and package manifest.
 - Removed `npm ci`: no dependencies are declared and no package lockfile exists at the audited Backend head. This avoids a known failing or mutating install step.
 - Exact helper path confirmed for Android. Remaining issue is PowerShell syntax/runtime validation and execution on the owner's Windows machine; risk remains OPEN.
+
+
+### RISK-0041 — ID attribution boundary clarified (2026-12-26)
+- The WEBHOOK-002 mismatch is an ID/source mapping issue, not a command-level exclusion: full Node suite execution still runs all current test declarations. No test source was skipped or removed.
+- Android instrumentation ID NC-AND-SMOKE-003 remains outside the local helper and must be run on a device/emulator separately.
