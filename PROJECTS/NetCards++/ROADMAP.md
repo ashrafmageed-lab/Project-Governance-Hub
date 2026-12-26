@@ -340,3 +340,100 @@
 - No application source/tests/migrations/branches/PR metadata changed. No Gradle/PowerShell/schema/test/device/SAF/Drive operation was run.
 - Test packs remain NOT RUN / DEFERRED until 2026-12-27. No GitHub Actions/CircleCI, merge, deployment or real WhatsApp send.
 - **Phase 3 is NOT STARTED** and requires explicit owner direction. No remediation is authorized by this audit report.
+
+## AUDIT-MASTER-001 — Phase 3 detailed remediation plan — 2026-12-26
+**Status: PLAN COMPLETE / IMPLEMENTATION NOT AUTHORIZED.** Owner selected option 3. This section defines the proposed sequence only; it does not start application changes.
+
+### Planning baselines
+- Android PR #3: 7955e4f404614825311d8173f2d07cc827ab6bdf (Draft/open/unmerged).
+- Backend PR #7: 4a92c0f4b066a68b6a16e009a2f3691b853363bf (Draft/open/unmerged).
+- Governance PR #3 head before this plan: b72417fa706c3fe6ce2f102b63edf5b33fd9ad41 (Draft/open/unmerged).
+- DEC-0002, DEC-0007 and DEC-0008 remain binding: Android owns local Offline inventory; backend owns WhatsApp orders/reservation/issuance/delivery; customer fulfillment is WhatsApp-only; sync must be explicit, idempotent and non-destructive.
+- Gravity integration branch remains protected under APR-0006/DEC-0006. No PR chain, branch or source pin is changed by this plan.
+
+### Recommended remediation sequence
+
+#### Gate 0 — Preserve evidence and reconcile source lineage (no code change)
+- Freeze the exact Android PR #3 and Backend PR #7 source pins for each remediation task.
+- Review divergent/parallel PR chains and preserve the Gravity-generated integration branch; do not delete, force-push, merge or rewrite history.
+- Reconcile candidate diffs against the legacy app and current PR chain before selecting a single linear follow-on PR path per repository.
+- Exit: one documented task-to-branch/PR/SHA map, with no unreviewed source replacement. This gate does not require merging existing PRs.
+
+#### Wave 1 — Android inventory-state integrity (highest Android priority)
+- AUD-AND-004: correct trash round-trip so a previously ISSUED card cannot become AVAILABLE; retain the prior state and issuedAt or constrain trash eligibility with a reviewed reversible model. Handle existing TRASH rows with unknown prior state conservatively; never infer AVAILABLE.
+- AUD-AND-002 / RISK-0027: resolve the legacy Undo/local-issuance semantics under DEC-0008. Preserve history and legacy data; prevent Android from acting as a customer fulfillment channel. Do not silently delete old controls or rewrite historical ISSUED records.
+- AUD-AND-003: define and enforce an administrative-only export/share boundary. Preserve legitimate backup/export and inventory administration; do not allow this path to become a substitute WhatsApp customer fulfillment route.
+- Exit: no Android operation can turn a previously issued/centrally owned card into centrally eligible stock; existing history and export data remain recoverable.
+
+#### Wave 2 — Android at-rest protection and recovery
+- AUD-AND-001 / RISK-0001: choose a vetted Room-at-rest encryption design after compatibility, licensing, key-recovery and performance review. Use Android Keystore-backed key protection; define recovery before migration. Do not assume backup-file encryption protects Room.
+- RISK-0036 / RISK-0034: verify Room v1→v2 migration, UUID uniqueness, legacy V2 backup limitations, V3 merge semantics and replay receipts. No destructive migration; no username/password/category-name heuristic deduplication.
+- Require a verified pre-migration backup, transactional migration, row/relationship counts, rollback/recovery procedure and real restore drill before treating this gate as closed.
+- AUD-AND-005: define PIN background/timeout policy, then implement lifecycle-aware relocking and safe saved-state behavior. PIN remains an additional UI gate, not a substitute for database encryption.
+- Exit: old installs and backups remain recoverable; no credential loss; at-rest protection and PIN lifecycle are independently verified.
+
+#### Wave 3 — Android reliability and bounded resource use
+- AUD-AND-006: measure realistic inventory files, set owner-reviewed byte/row limits, enforce them during streaming, reject malformed UTF-8 and provide recoverable errors without changing accepted formats.
+- AUD-AND-007: move JSON/crypto CPU work off Main while preserving Room and document I/O boundaries; maintain cancellation/error safety and never log plaintext or passphrases.
+- AUD-AND-008: make full reset atomic while retaining explicit confirmation and existing user-visible behavior.
+- Exit: bounded import, responsive backup/restore and all-or-nothing reset; legacy import/export/backup functions preserved.
+
+#### Wave 4 — Backend security, webhook idempotency and recoverability
+- AUD-SEC-001: enforce unsigned-webhook rejection at the actual Worker entry/config boundary; allow unsigned requests only in an explicitly isolated local development mode. Verify deployed configuration separately before any production claim.
+- RISK-0016 / RISK-0020 / RISK-0027 / RISK-BE-WEBHOOK-RECOVERY-0001: retain unique provider-event identity, atomic claim/CAS, lease/token fencing and idempotent side effects; design bounded lease renewal/reclaim and an audited operator recovery path for quarantined legacy/FAILED rows. Never blindly replay partial side effects.
+- RISK-0029: inventory every session writer before relying on revision fencing.
+- Exit: duplicate webhook deliveries and worker crashes cannot repeat side effects; stale workers cannot commit; quarantined events have a controlled, auditable recovery process.
+
+#### Wave 5 — Backend card ingestion, encryption and key lifecycle
+- RISK-0026 / RISK-0031 / RISK-BE-CARD-ENCRYPTION-WIRING-0001 / RISK-BE-CARD-CRYPTO-WIRING-0001 / RISK-BE-CARD-KEY-LIFECYCLE-0001: inventory actual existing card rows, ciphertext formats, key IDs and key lineage without exposing plaintext. Define one approved ingestion boundary that encrypts before D1 persistence using AES-GCM with immutable card UUID as AAD.
+- Define key provisioning, protected backup/escrow, rotation, historical-key retention, restore and emergency recovery. Define a reversible/forward-only migration for any legacy rows and verify each record before retiring old material.
+- Do not connect customer issuance/decryption to unverified legacy ciphertext. Do not log credentials or return plaintext through admin APIs.
+- Exit: every centrally eligible card has a known identity, accepted category/plan, verified ciphertext format and recoverable key lineage; failure cannot partially import or lose stock.
+
+#### Wave 6 — Backend customer order and payment-policy gate
+- RISK-BE-CUSTOMER-ORDER-FLOW-0001: design the WhatsApp CONFIRM-to-order handoff with stable idempotency identity, atomic reservation/issuance and explicit state transitions. Customer-facing flow must not depend on admin-only routes.
+- RISK-BE-PAYMENT-SETTLEMENT-0001 / RISK-0033 / RISK-0040: owner decision is required before implementation. A payment-method declaration is not settlement evidence. Do not infer payment success.
+- RISK-0039: only after verified ingestion and the owner-approved inventory/sync contract, implement canonical plan filtering and cryptographically secure random selection within category + plan + AVAILABLE. Include plan in idempotency comparison and retain conditional atomic reservation.
+- Exit: duplicate customer confirmations cannot create duplicate orders or issue twice; plan isolation is exact; no issuance occurs under an unapproved payment policy.
+
+#### Wave 7 — Backend outbound dispatch and delivery reconciliation
+- RISK-BE-OUTBOUND-TRIGGER-0001 / RISK-0012 / RISK-0025 / RISK-0028: wire one bounded autonomous dispatcher trigger only after queue claim/result, lease, retry and uncertainty semantics pass review. Verify current free-tier limits/cost first; no paid service without approval.
+- RISK-0023: network errors, timeouts and ambiguous 5xx outcomes must enter UNKNOWN/uncertain quarantine, never an ordinary retry. Retry only definitive provider rejection classes under documented policy.
+- RISK-BE-WHATSAPP-WINDOW-0001: integrate service-window decision and approved template selection.
+- RISK-0032: define image/media source and lifecycle; admin notifications require recipient allowlist and payload minimization. Do not include plaintext credentials unless the owner explicitly approves necessity and access controls.
+- AUD-BE-001 / AUD-BE-002: reconcile provider callbacks to order/card delivery state and immutable delivery archive; handle callbacks arriving before provider_message_id persistence with a durable unmatched-callback/reconciliation path.
+- Exit: queued messages have a demonstrated trigger, delivery outcomes are auditable, uncertain sends are quarantined, and status callbacks cannot be silently lost.
+
+#### Wave 8 — Android-to-D1 synchronization (after Android recovery and Backend ingestion gates)
+- AUD-SYNC-001 / RISK-0026: design versioned authenticated sync with stable UUIDs, per-record revisions, local outbox, idempotency keys, server acceptance acknowledgements, tombstones, retry/backoff and explicit conflict ownership.
+- Android remains local source of truth while Offline. Backend/D1 alone owns central reservation/issuance/delivery state. Local ISSUED/Undo/Trash changes must never overwrite central state.
+- Server validates identity/category/plan and encrypts credentials before persistence; a card becomes centrally AVAILABLE only after acceptance. Sync is replay-safe and cannot erase or overwrite local records on conflict.
+- Do not add network permission or sync code until protocol, authentication, key handling, schema and conflict rules are reviewed and approved.
+- Exit: repeat sync, interrupted sync, cross-device restore and conflicting updates cause no loss, duplication or central re-opening of issued stock.
+
+#### Wave 9 — Integrated verification and staged release readiness
+- Execute only after the owner separately authorizes testing, on exact recorded SHAs. First run static/fast checks, then Android migration/backup/restore and state-transition packs, Backend unit/contract/database/queue/webhook packs, and finally cross-system failure/concurrency tests.
+- Distinguish SQLite harness evidence from actual Cloudflare D1 behavior; production D1 is not touched for tests without separate authorization.
+- GitHub Actions remains prohibited due exhausted quota; CircleCI is not authorized. Use a reviewed local/free runner only after explicit test authorization; preserve evidence outside the source checkout.
+- Staging uses synthetic inventory, test recipients and approved Meta test resources only. No production sends, deployment, paid service or production cutover without separate owner approval.
+- Exit: all critical acceptance criteria pass with exact-SHA evidence; failures and blocked tests are visible; backup/restore, duplicate issue, ambiguous send, webhook replay and concurrency scenarios are demonstrated safe.
+
+### Cross-wave hard gates
+1. No sync before Android backup/migration and Backend encrypted-ingestion gates close.
+2. No customer issuance before payment policy, card ciphertext/key lineage and atomic order flow are approved and verified.
+3. No autonomous outbound trigger before unknown-outcome quarantine, lease fencing, provider policy and delivery reconciliation are complete.
+4. No real customer send, production deployment, paid service, merge, destructive data change or branch deletion without separate explicit approval.
+5. All existing tests are inventoried and reused before adding new ones; proposed IDs in TEST_REGISTER.md remain proposals until mapped to existing coverage.
+
+### Owner decisions required before the relevant implementation waves
+- Payment policy: is selecting a payment method sufficient to issue, or is separate admin/provider confirmation required?
+- PIN lock: immediate relock on background, or a specified grace timeout?
+- Administrative export: which roles/actions may export credentials, and may the OS share sheet target messaging apps?
+- Card image: owner-approved media source and maintenance responsibility.
+- Admin notification: approved recipient(s) and whether credentials are ever required.
+- Import limits: confirm acceptable maximum inventory file size/row count after measuring current real-world files.
+- Encryption recovery: owner-approved key backup/escrow and recovery authority.
+- Test execution: explicit start authorization after the deferred date; no automatic run.
+
+### Phase 3 exit
+The remediation sequence, dependencies, acceptance gates and owner decisions are documented. **No implementation is started by Phase 3.** Phase 4 (first implementation wave) requires a separate explicit owner instruction identifying the authorized scope.
