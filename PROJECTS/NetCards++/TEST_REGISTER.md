@@ -1047,3 +1047,13 @@ No test source, selector, pack command, or test result was changed by registerin
 - Test source is written for NC-AND-CRYPT-001 through NC-AND-CRYPT-005. NC-AND-CRYPT-006 maps to existing BackupManagerRobolectricTest coverage plus a new cross-installation-key backup/restore test; tests use isolated test key providers.
 - No tests, builds, schema generation, CI, or device runs were executed. All statuses remain NOT RUN; no PASS is claimed.
 - Before release, require a pre-upgrade encrypted portable backup with a verified restore, generated Room schema review, exact-SHA test evidence, physical-device migration and restore, and independent Android/DB/Security/QA review.
+
+### APR-0011 independent-review follow-up tests (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-CRYPT-009 | Database/Migration | Migrate at least 257 cards across two keyset batches; assert exact IDs, UUIDs, category references, names, plans, statuses, timestamps and decryptability. | REV-AND-003 / APR-0011 | REQUIRED / NOT RUN |
+| NC-AND-CRYPT-010 | Database/Startup | Fresh Room database creation does not perform legacy plaintext cleanup/VACUUM; existing v2→v3 migration still performs checkpoint and cleanup exactly once. | REV-AND-001 / APR-0011 | REQUIRED / NOT RUN |
+| NC-AND-CRYPT-011 | Database/Failure | Simulate checkpoint busy/failure after migration and verify the documented startup/recovery behavior without data loss or silently claiming cleanup. | REV-AND-001 / APR-0011 | REQUIRED / NOT RUN |
+| NC-AND-CRYPT-012 | Schema/Build | Run KSP Room schema export at exact SHA; review v3 JSON and verify migration SQL/schema identity. | REV-AND-002 / APR-0011 | REQUIRED / NOT RUN |
+
+- No tests/build were run as part of this review. All rows remain NOT RUN.
