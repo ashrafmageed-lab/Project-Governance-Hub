@@ -199,3 +199,14 @@
 - A disconnected phone cannot inform D1 of a local dispense in real time. Therefore syncing the status later cannot prevent a central WhatsApp issue that happened first.
 - Before sync coding, obtain owner approval for mutually exclusive per-card ownership/pools (LOCAL_ANDROID vs CENTRAL_WHATSAPP) or another formally safe allocation mechanism. Do not change or remove legacy offline dispense behavior without approval.
 - Once approved, enforce the ownership invariant in Room UI/repository and D1 reservation SQL, then add race/failure tests proving no card can be issued by both paths.
+
+
+## مرحلة تطوير مستقبلية — أرشيف التسليم والتحصيل وتذكيرات WhatsApp
+**الحالة: PLANNED — متطلب معتمد من المالك، لم يبدأ التنفيذ.**
+- جميع عمليات تسليم العملاء تتم من WhatsApp فقط؛ لا صرف Offline أو صرف عملاء من Android.
+- Backend/D1 ينشئ سجل التسليم عند نجاح مسار الصرف المركزي، ويربطه بالعميل والطلب والكارت والفئة والقيمة ووقت التسليم.
+- Android يعرض أرشيف العملاء والمديونيات والتحصيلات والفلاتر والتقرير الأسبوعي، مع تسجيل التحصيلات الإدارية ومزامنتها بأمان.
+- تذكير أول بعد 72 ساعة من التسليم إذا بقي رصيد مستحق، مع إعادة التحقق من حالة التحصيل، ومنع التكرار وعزل DELIVERY_UNKNOWN.
+- إذا تعذر التأكد من حداثة حالة السداد بسبب انقطاع Android أو مزامنة معلقة، يوقف الإرسال التلقائي ويحول التذكير للمراجعة بدل إرسال تذكير قد يكون خاطئًا.
+- المرجع التفصيلي: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
+- لا تبدأ هذه المرحلة قبل تدقيق Android backup/export/restore، واعتماد عقد المزامنة، وإكمال/تأمين دورة WhatsApp issuance. لا اختبارات أو تنفيذ مثبت حتى الآن.
