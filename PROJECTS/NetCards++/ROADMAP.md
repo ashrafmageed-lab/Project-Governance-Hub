@@ -136,3 +136,13 @@
 - New regression tests were added for schema, backoff timing and dead-letter rules. They have NOT been executed.
 - Next work: operations dead-letter visibility; multi-event Webhook with safe claim/recovery; atomic idempotent conversation replies and CONFIRM; autonomous bounded Dispatcher; mandatory card-ID AAD; exact-SHA test batch.
 - No merge, deploy, CircleCI, GitHub Actions or WhatsApp send.
+
+
+
+### Checkpoint — multi-event Webhook processing added to PR #7 (2026-12-26)
+- The working branch now normalizes all messages/statuses from all entries/changes in a Meta webhook batch.
+- Each event uses an individual event hash, independent of its enclosing batch, to prevent false payload-conflict errors when the same event is retried in a differently composed batch.
+- Worker processes events sequentially and retains Gravity's unique `INSERT OR IGNORE ... PROCESSING` claim semantics; duplicates do not repeat side effects; FAILED/legacy RECEIVED remain quarantined.
+- New tests cover two-message batches and stable event identity across changed batch composition; tests NOT RUN.
+- Latest head SHA: `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`; PR #7 is Draft/open/mergeable, targeting Gravity baseline.
+- Do not implement naive timeout reclaim for PROCESSING. Design fenced claim tokens/checkpoints and atomic side-effect guards first.
