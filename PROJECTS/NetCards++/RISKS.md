@@ -95,3 +95,11 @@
 - Evidence: PR #6 head b9882904c3f20b99f4406e237c186186d880e720 is 4 commits ahead of master, 45 commits behind the PR #3 branch tip, and 8 commits behind integration/reconcile-pr1-pr2-pr3-2026-12-26; the integration branch itself is 8 commits ahead of master. Shared modified files include index.js, outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, and tests.
 - Impact: direct merge can overwrite or duplicate webhook/idempotency/UNKNOWN/lease fixes and create competing implementations, violating the linear branch-chain protocol.
 - Required action: choose one canonical integration head, reconcile PR #6 changes onto that head with a reviewed diff, and preserve existing UNKNOWN/lease behavior. Do not rebase, force-push, close, delete, or merge branches without owner approval.
+
+
+## RISK-0016 — Webhook PROCESSING duplicate can repeat side effects
+- Component: NC-BACKEND.
+- Status: OPEN — confirmed by PR #6 diff inspection; P0.
+- Evidence: in processSingleWebhookEvent, after INSERT OR IGNORE reports an existing event, the code reads its status and updates only FAILED to PROCESSING. An existing PROCESSING event is not rejected and there is no atomic compare-and-set claim/lease proving ownership before processConversation and its side effects execute.
+- Impact: two concurrent deliveries of the same providerEventId can both process the event and may duplicate order/session/outbound side effects.
+- Required action: preserve the atomic claim/CAS/lease logic from the existing PR #1→#2→#3 chain; add worker.fetch() concurrency and worker-crash/reclaim tests proving one processor only. This is a P0 merge blocker.
