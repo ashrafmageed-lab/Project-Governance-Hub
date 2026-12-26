@@ -391,3 +391,12 @@
 - Runner blocker: Android exact-SHA PowerShell script requires `gradlew.bat`, but the audited Android tree has no root `gradlew.bat` or `gradlew`. The script will stop before Gradle unless its invocation is corrected or wrapper launchers are added. No runner change made.
 - No tests/builds executed; no PASS/FAIL results produced. No source code changed. No GitHub Actions/CircleCI, merge, deployment or real WhatsApp send.
 - Inventory status: source tree and package commands inventoried; canonical Test ID mapping, duplicate adjudication, pack manifests and runner wiring remain IN PROGRESS / NOT IMPLEMENTED.
+
+
+## VER-0021 — Android Windows verification runner preflight repair (2026-12-26)
+- Re-fetched Android PR #3 and confirmed it remains Draft/open/unmerged on `android/room-v2-backup-v3` at the audited parent before this change; no work was made on `main` or protected branches.
+- Inspected the exact runner and project Gradle configuration. `gradle-wrapper.properties` declares Gradle `9.3.1`, but the tree lacks root `gradlew.bat` (and the wrapper launcher/JAR pair is incomplete), causing the prior script's unconditional wrapper check to exit before Gradle.
+- Updated `scripts/verify-room-v2-backup-v3.ps1` to prefer a complete project Wrapper, otherwise discover system Gradle, parse the required version from wrapper properties, and refuse mismatched versions. It records the selected Gradle source/version and Java version while preserving exact-SHA, clean-tree, separate test/build logs, summary, and schema-copy behavior.
+- Android change commit: `8182df783634e049c171349ffa327204997896ff`. Script blob SHA: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
+- Verification status: SOURCE UPDATED / NOT EXECUTED / NOT POWERSHELL-VALIDATED. No build, tests, KSP schema generation, CI, merge, or deployment occurred. User must run the script on Windows and return the generated `SUMMARY.txt` and logs.
+- Android PR #3 remains Draft/open/unmerged. No test source, application source, wrapper binaries, or test definitions were changed.
