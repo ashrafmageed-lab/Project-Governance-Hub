@@ -890,3 +890,39 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - \`PACK-QUICK\`: static checks and selected deterministic unit tests only after measured runtime and dependency graph are known. No arbitrary omission of critical tests.
 - \`PACK-RELEASE\`: full applicable platform packs plus separately evidenced real-device backup/restore, production-like D1/Worker integration, security/recovery, and owner-approved staging checks. It cannot be marked complete from local SQLite alone.
 - These are logical membership rules only. No manifest files, selectors, runners, CI configuration, or test executions have been created. Exact command/commit/environment/evidence capture must be implemented before a pack is considered executable.
+
+
+## VER-TEST-PACKS-0001 — Materialized local test-pack selectors and runner (2026-12-26)
+
+### Files
+- `TEST_PACKS/netcards-test-packs.json`: canonical pack selector definitions, source register reference, audited Android/Backend branch+SHA pins, command lists, exclusions, and manual gates.
+- `TEST_PACKS/Invoke-NetCardsTestPack.ps1`: Windows local runner; verifies clean working trees, exact branch and full SHA, captures command logs and JSON/text summaries. It never fetches, switches, resets, cleans, commits, or pushes application repositories.
+- `TEST_PACKS/README.md`: usage, limitations, safety behavior, and exit-code semantics.
+
+### Pack status and scope
+| Pack | Implemented scope | Important limitation |
+|---|---|---|
+| PACK-QUICK | Backend `npm run check` only | Static check; no behavioral tests. |
+| PACK-ANDROID | Existing exact-SHA Android helper | Runs JVM/Robolectric suite + debug build; instrumentation, physical Drive roundtrip, and Room schema review remain manual. |
+| PACK-BACKEND | `npm ci`, `npm run check`, `npm test`, and all four standalone Python scripts | `npm test` alone is incomplete. Real D1/Worker behavior remains outside local SQLite coverage. |
+| PACK-DATABASE | Android + Backend database-related ID selectors | Currently executes full platform suites as a safe superset; no per-ID filtering. |
+| PACK-CONTRACT | Backend contract-related ID selectors | Currently executes full Node test suite as a safe superset. |
+| PACK-CRITICAL | Critical Android + Backend ID selectors | Currently executes full platform suites as a safe superset. |
+| PACK-RELEASE | Manual release acceptance checklist | Intentionally non-executable and BLOCKED pending external gates and owner approval. |
+
+### Canonical-ID boundaries
+- Pack membership is expressed as selectors over the existing `NC-AND-*` / `NC-BE-*` IDs; the register remains the source of truth.
+- `NC-BE-WEBHOOK-002` remains excluded from runnable membership pending source-history mapping adjudication.
+- `NC-AND-SMOKE-003` remains a device/emulator instrumentation gate and is not covered by the local Android helper.
+- Runner output classifies command/pack status only. Individual Test IDs deliberately remain `NOT_INDIVIDUALLY_CLASSIFIED` until machine-readable Gradle/Node/Python evidence is reliably mapped to each canonical ID.
+- Database/Contract/Critical packs run broader suites than their selectors. A pack-level result must not be represented as individual Test ID results.
+
+### Exact audited source pins
+- Android: `android/room-v2-backup-v3` @ `8182df783634e049c171349ffa327204997896ff`.
+- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `91acf555586811e5f3e876147e3f28ee70bb8516`.
+
+### Validation status
+- Manifest and PowerShell runner source written on the Governance PR branch.
+- PowerShell syntax/runtime validation: NOT RUN (PowerShell unavailable in authoring environment).
+- Android/Backend builds and tests: NOT RUN.
+- No CI, no test execution, no application source changes, no merge, deployment, or WhatsApp send.
