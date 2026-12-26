@@ -35,3 +35,9 @@
 3. تثبيت اختبار Backend على SHA محدد ببيئة معتمدة.
 4. استكمال Android data-safety والاختبارات على فرع PR المتسلسل.
 5. اعتماد عقد المزامنة بعد اكتمال أمان الطرفين.
+
+
+### بوابة إضافية — توحيد سلسلة Backend
+- PR #6 ليس امتدادًا لسلسلة PR #1→#2→#3؛ فرعه متباعد عن رأس PR #3 بمقدار 45 commit وعن فرع integration بمقدار 8 commits.
+- توجد تعديلات متداخلة في index.js وoutbound.js وoutbound_dispatcher.js وwhatsapp_cloud_api.js والاختبارات.
+- يمنع الدمج المباشر أو تشغيل فرعين متوازيين لنفس الوظيفة. يجب أولًا اعتماد رأس سلسلة واحد ثم إجراء reconciliation موثق دون إسقاط UNKNOWN/lease/idempotency fixes.
