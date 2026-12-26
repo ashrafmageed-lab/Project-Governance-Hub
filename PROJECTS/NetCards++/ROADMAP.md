@@ -154,3 +154,12 @@
 - Manual requeue was deliberately not added in this batch; no admin-triggered retry/send operation is available yet.
 - Python operations harness now applies schema v5 and includes a dead-letter fixture; NOT RUN.
 - Latest PR #7 head `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`; 13 commits ahead / 0 behind protected Gravity baseline; Draft/open/mergeable and not merged.
+
+
+
+### Checkpoint — card-bound encryption helper and delivery composer hardening (2026-12-26)
+- Added versioned AES-256-GCM helper with mandatory stable card ID AAD and key-ring lookup for rotation.
+- Updated customer and admin delivery composers to require matching lease, ISSUED state, and card ID AAD on decrypt.
+- Added security and composer tests; NOT RUN.
+- This is not yet an end-to-end encrypted card ingestion/send feature: no card import path was wired to encrypt with card ID, existing ciphertext/key lineage is not inventoried, and Dispatcher has no scheduled trigger. Keep sending disabled.
+- Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
