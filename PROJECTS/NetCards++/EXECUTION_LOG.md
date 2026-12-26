@@ -272,3 +272,11 @@
 - PR #2 adds/changes `.github/workflows/android-ci.yml`; GitHub Actions remains prohibited and was not run, inspected for execution evidence, or relied upon.
 - Status: SOURCE AUDIT FINDINGS CONFIRMED; runtime behavior and Android build remain NOT VERIFIED. No Android source change, build, Robolectric run, merge, deployment, or real WhatsApp send occurred in this audit checkpoint.
 - Required next: design a forward-only Room migration for immutable category/card UUIDs and a versioned backup format preserving legacy v2 import; reject malformed/partial imports atomically; define explicit restore semantics and idempotency; add full BackupManager integration tests and migration fixtures; run exact-SHA tests on an approved local environment. Do not start sync implementation until this gate is closed.
+
+
+### VER-0013 follow-up — inventory text import/export paths
+- Extended the Android source audit to `CardsRepository.importCardsBatch()`, `HomeViewModel.rechargeFromText()/rechargeFromFile()`, `CategoriesViewModel.importBatch()`, `CardTextParser`, `CategoriesScreen`, `HomeScreen`, and `Components.kt`.
+- Confirmed import defect VER-0013-E: replace mode calls `deleteAvailableCards(categoryId)` before inserting parsed records, but the delete-plus-insert loop is not wrapped in a single Room transaction. A crash/exception after deletion can leave the category partially empty. The parser also separates invalid lines from valid cards; replace mode proceeds with only valid rows, so invalid source lines can cause existing available stock to be deleted and replaced by an incomplete subset.
+- Confirmed export path: card text export includes usernames/passwords and is shared as `text/plain` through the Sharesheet/WhatsApp. This is distinct from encrypted portable backup and must not be described as encrypted. Under DEC-0008, the reachable Android local dispense/share-to-customer path requires a separate enforcement review; preserve administrative inventory features.
+- Confirmed UI discrepancy: HomeScreen wires the Storage Access Framework file picker; CategoriesScreen passes a no-op `onPickFileClick` for its recharge dialog, although text import remains wired.
+- These are source-level findings only. No import/restore scenario was executed and no application source changed.
