@@ -330,7 +330,7 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 
 ## AUD-AND-001 / APR-0011 — Room credential-at-rest remediation source checkpoint — 2026-12-26
 - Owner authorized Android Room card-password encryption and a data-preserving migration (APR-0011).
-- Source implementation on android/room-v2-backup-v3 at commit bbbc4aa354fb3b515d2be5067d1ee64572d9842d:
+- Source implementation on android/room-v2-backup-v3 at commit 79c6025f86598eac3690528a7916617df30bdb55:
   - AES-256-GCM with an Android Keystore per-install key; randomized nonce and authentication tag.
   - Immutable card stable UUID bound into AES-GCM AAD and checked by the CardEntity accessor.
   - Room v3 BLOB password column through a property-scoped converter.
