@@ -437,3 +437,14 @@
 
 ### Phase 3 exit
 The remediation sequence, dependencies, acceptance gates and owner decisions are documented. **No implementation is started by Phase 3.** Phase 4 (first implementation wave) requires a separate explicit owner instruction identifying the authorized scope.
+
+
+## AUDIT-MASTER-001 — Phase 4 first Android inventory-integrity wave — 2026-12-26
+- Authorization: APR-0009, limited to the first Android inventory-integrity wave.
+- Android branch: `android/room-v2-backup-v3`; implementation head: `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`; PR #3 remains Draft/open/unmerged.
+- AUD-AND-004: trash restore state-preservation code written; verification pending.
+- AUD-AND-002: guarded local undo and explicit local-only confirmation written; verification pending.
+- AUD-AND-003: export warning confirmation written; true admin-role authorization remains an owner decision.
+- Added test source only. Tests/build/schema/device/CI NOT RUN.
+- No application data changed; no schema migration; no merge or deployment.
+- Next gate: independent source review and owner decision on actual admin export authorization. Test packs remain deferred and require explicit test-run authorization.
