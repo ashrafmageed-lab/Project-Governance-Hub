@@ -39,8 +39,17 @@
 - No Internet permission exists on the proposed PR #2 branch yet.
 
 
-### Offline double-issue boundary — decision required
-- Android exposes local offline dispense operations (`dispenseNextCard`, `dispenseNextCards`, undo/restore paths); Backend independently reserves D1 stock for WhatsApp.
-- When the phone is offline, the backend cannot know that Android has locally issued a card. Therefore no retry queue or idempotency key alone can guarantee no double issue across both writers.
-- Before implementing sync, define mutually exclusive card ownership/pools or an equivalent provable allocation protocol. Candidate model: each card is assigned either `LOCAL_ANDROID` (Android may dispense offline; never central WhatsApp stock) or `CENTRAL_WHATSAPP` (D1 owns reservation/issuance; Android may manage metadata but cannot locally dispense it). The assignment must be durable, visible, and enforced in both applications.
-- This candidate is a design proposal, NOT an approved change. Preserve current Android behavior until the owner decides. Track as RISK-0027.
+### Fulfillment boundary — owner decision DEC-0008 (2026-12-26)
+- Owner explicitly decided that all customer card fulfillment occurs through WhatsApp; Android is not a customer-issuance channel, online or offline.
+- Android may continue local/offline inventory administration and retain pending administrative changes for later sync, but it must not create a customer delivery, reserve a card for a customer, or mark a card issued through an offline/local dispense action.
+- Backend/D1 is the sole authority for WhatsApp order, reservation, issuance, delivery timestamp, and customer delivery archive.
+- Remove the previously proposed LOCAL_ANDROID vs CENTRAL_WHATSAPP dual-fulfillment pool model; it is no longer the intended architecture. Local inventory administration is distinct from customer fulfillment.
+- Before implementation, audit existing Android dispense/undo/restore UI and DAO call chains. Any disabling/removal or conversion of customer-facing local dispense behavior must be planned with compatibility and owner approval; do not silently delete legacy features.
+- This removes the cross-writer offline-issuance race only if every Backend/D1 reservation/issuance path is atomic and Android cannot issue locally. Tests must prove that invariant.
+
+
+### Customer delivery and payment archive — planned
+- Each confirmed WhatsApp issuance must create one immutable delivery record linked to customer, order, card UUID, category, delivered_at, and amount; D1 owns the canonical record.
+- Android presents the administrative archive, payment ledger, weekly debt filters, and reminder status. Local administrative payment edits may be queued offline but remain pending until D1 ACK.
+- Automated reminders after 72 hours must re-check balance and payment state before enqueue and before provider send. If the Android payment state may be stale or an offline payment update cannot be ruled out, pause automatic reminder and surface it for review rather than risk a false reminder.
+- Detailed feature contract: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
