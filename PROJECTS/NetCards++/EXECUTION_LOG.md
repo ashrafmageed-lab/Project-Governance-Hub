@@ -285,3 +285,13 @@
 ### VER-0013 limited reproduction evidence
 - An isolated in-memory SQLite script reproduced the current SQL semantics: replaying the same import sequence twice resulted in 2 categories and 2 cards; a simulated failure after deleting AVAILABLE stock and inserting only the first replacement row left a partial result.
 - This is a limited SQL semantics check only, not a Room/Android execution and not a project test PASS. Exact details are recorded in TEST_REGISTER.md.
+
+
+## VER-0014 — Room v2 / backup payload v3 design (2026-12-26)
+- Baseline rechecked from Android PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`: Room v1, local Long IDs, category-scoped NOCASE card-name uniqueness, encrypted envelope format v3 wrapping plaintext payload v2, and current restore/import code.
+- Read project master, engineering team roles, implementation roadmap, and testing/free-CI policy from the supplied project reference files.
+- Created design specification: `FEATURE_SPECS/ANDROID_BACKUP_V3_AND_ROOM_V2_DESIGN.md`, commit `0924541f55085906edc1864de0ee7c67fd7e222a`.
+- Design: additive Room 1→2 migration; stable UUIDs on category/card while retaining local Long PK/FK; unique UUID indices; export Room schema; payload backupVersion 3 distinct from existing encrypted envelope crypto version 3; strict whole-payload validation; merge-only idempotent restore; legacy v2 warning + SHA-256 import receipt for exact replay; atomic replace-mode text import.
+- Important compatibility limitation: legacy v2 exports do not contain stable identities. A receipt blocks exact payload replay only; it cannot prove that a separately re-exported v2 snapshot is the same logical inventory. No unsafe dedupe by names/passwords/category labels is allowed.
+- No Android source code changed in this design checkpoint. No migration, build, Room test, Robolectric run, merge, or deploy occurred.
+- Next execution: create one child branch from Android PR #2 head, implement Room migration + stable IDs + v3 backup/restore + strict validation + atomic replace import + tests; keep Draft/unmerged and record exact SHA evidence. No GitHub Actions or CircleCI.
