@@ -528,3 +528,15 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Status: SPECIFICATION ONLY / NOT IMPLEMENTED / NOT RUN. No PASS claims.
 - Execution gate: Android backup/restore exact-SHA build/tests/schema/Drive device roundtrip must close before feature source implementation; backend also remains blocked by inventory sync and issuance prerequisites.
 - Evidence protocol: record exact commit SHA, command, environment, logs/artifacts, and classify PASS/FAIL/BLOCKED. GitHub Actions prohibited; CircleCI not authorized by default.
+
+
+## TEST-GOV-0001 — Unified test-system implementation status audit (2026-12-26)
+- Scope: verify the owner-approved no-overlap layered testing governance against the live canonical register and feature acceptance matrix.
+- Source of truth: `GOVERNANCE/PROTOCOL.md` sections “معيار حوكمة الاختبارات الطبقي” and “حزم التشغيل”; this file remains the single canonical NetCards++ test register.
+- Confirmed: layered architecture and anti-duplication rules are APPROVED. Each test must have one stable unique Test ID, one clear responsibility, a source of truth, component/layer, requirement/risk link, owner, dependencies, trigger, command, expected result, lifecycle state, and separately recorded execution evidence.
+- Confirmed: execution packs (QUICK/ANDROID/BACKEND/DATABASE/CONTRACT/CRITICAL/RELEASE) are selectors only. They must reference canonical Test IDs and must never copy test definitions or create parallel results.
+- Important distinction: PLAN-001..PLAN-015 in the Al-Bahr feature specification are acceptance requirement IDs, NOT test IDs. They must be covered by mapping to existing canonical test IDs where possible; create a new Test ID only for a proven uncovered responsibility after source inventory. Do not create one test per PLAN item automatically.
+- Current implementation gap: the governance rules are approved, but the test-system implementation is still PROPOSED / NOT IMPLEMENTED. A complete current inventory, duplicate/overlap classification, orphan test classification, pack manifests, and runner wiring have not yet been demonstrated. Do not describe the unified system as fully implemented.
+- No tests were executed in this audit. No source code changed. No GitHub Actions, CircleCI, deployment, merge, or real WhatsApp send.
+- Next action on the computer: execute the existing Android exact-SHA verification script only after confirming clean worktree and branch/head; collect the generated summary/logs/schema. Do not run backend or broad project tests as part of the Android batch. Backend inventory and its own pack remain separate and blocked until the Android gate and roadmap prerequisites are addressed.
+- Lifecycle/execution: governance audit recorded; execution result for all application tests remains NOT RUN / BLOCKED until exact-SHA evidence is attached.
