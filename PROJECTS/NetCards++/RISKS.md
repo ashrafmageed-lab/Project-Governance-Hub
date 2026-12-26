@@ -171,3 +171,18 @@
 - Evidence: Draft PR #7 adds next_attempt_at, max_attempts and dead_lettered_at, and claimOutboundMessage respects these fields; the Worker still has no scheduled() or Queue consumer that periodically invokes the Dispatcher.
 - Impact: due retries and pending outbound messages will remain unprocessed unless an external/manual caller invokes the Dispatcher. This is not an end-to-end working delivery system.
 - Required action: implement a bounded scheduled or Queue consumer with safe leases, bounded batch size, per-message result persistence, and send disabled by default. Add worker-level tests. No real sends before owner approval.
+
+
+
+## RISK-0022 follow-up — Card-ID AAD mitigation drafted on PR #7
+- Status: PARTIALLY MITIGATED IN CODE / NOT VERIFIED.
+- PR #7 adds a card-bound AES-GCM helper with mandatory `cardId` AAD and updates customer/admin composers to read the stable card ID from the joined card row and pass it to decryption. Tests were added but not run.
+- Keep this risk open until all card encryption/import paths use the same stable card ID, existing ciphertext/key lineage is inventoried, migration/rotation behavior is verified, and exact-SHA tests pass.
+
+
+## RISK-0026 — Existing card ciphertext format and key lineage are not yet inventoried
+- Component: NC-BACKEND / Security / Data migration.
+- Status: OPEN — required before enabling decryption or real sending.
+- Evidence: the schema stores `password_ciphertext`, but no authoritative import/encryption workflow or inventory of existing ciphertext versions/key IDs has been verified in this stage. PR #7 adds a new `v1:keyId:iv:ciphertext` AES-GCM format with mandatory card-ID AAD.
+- Impact: enabling the new decryptor against legacy rows with another format/key/AAD convention could make cards unreadable; a naive conversion could lose credentials.
+- Required action: inventory formats and key sources without exposing plaintext; verify protected backup and restore; define a reversible/forward-only conversion with per-card verification and rollback plan; do not enable real sending until owner approval.
