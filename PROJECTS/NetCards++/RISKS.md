@@ -236,3 +236,9 @@
 - Evidence: Android main uses local auto-generated Long IDs for categories/cards, Room version 1 with destructive migration fallback, and no INTERNET permission. Backup restore remaps local IDs. Backend PR #7 expects TEXT IDs and ciphertext but has no production inventory ingestion/encryption path.
 - Impact: naive sync can duplicate cards across reinstalls/restores, map cards to the wrong category, lose or overwrite local stock during migration/conflicts, or store plaintext passwords in D1.
 - Required action: introduce immutable UUID identity with a non-destructive Room migration; define backward-compatible backup/restore semantics; implement authenticated versioned idempotent sync with revisions/outbox and conflict/tombstone rules; encrypt passwords server-side before D1 persistence using card UUID as AES-GCM AAD; only then mark validated records centrally eligible. No sync or schema change is approved by this risk entry itself.
+
+
+## RISK-0007 follow-up — Android PR #1/#2 mitigation reviewed (2026-12-26)
+- PR #1 and its child PR #2 remove `fallbackToDestructiveMigration(dropAllTables=true)` from the proposed Android branch chain. This is a CODE CHANGE IN OPEN DRAFT PRs, not merged or runtime-verified; the main branch still contains the fallback.
+- Room remains version 1 with `exportSchema=false`; adding sync UUID/outbox fields will require an explicit forward migration and tested upgrade/restore fixtures.
+- Status: PARTIALLY MITIGATED IN PROPOSED CODE; not closed until approved integration and migration tests.
