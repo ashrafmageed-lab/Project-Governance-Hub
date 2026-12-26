@@ -590,3 +590,70 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Evidence: Android PR #3 description reports head `b25841766ae917a8840995db3d8c672df879ab6e` and 28 commits ahead, while live PR head is `7955e4f404614825311d8173f2d07cc827ab6bdf` and current comparison is 32 ahead. Backend PR #7 description reports 26 commits ahead, while current comparison is 27 ahead.
 - Impact: reviewers may rely on stale summary metadata when assessing the current diff.
 - Required action: refresh PR descriptions only after reviewing the complete current diff and with owner authorization; no PR metadata was edited during Phase 0.
+
+
+## AUDIT-MASTER-001 — Phase 1 findings and revalidation — 2026-12-26
+
+### AUD-SYNC-001 — Android inventory has no implemented path to D1
+- Repository/component: Android PR #3 + Backend PR #7; cross-system synchronization.
+- Severity/status: CRITICAL — DISCOVERED / OPEN (source review).
+- Exact sources: Android `7955e4f404614825311d8173f2d07cc827ab6bdf`; Backend `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Evidence: Android `app/src/main/AndroidManifest.xml:7` has no INTERNET permission; recursive PR #3 tree contains no sync/network/API/outbox source path. Backend `backend/src/index.js:302-350` exposes webhook and admin category/inventory/order/outbound/operations routes only; no inventory-ingestion/sync route. Backend card schema requires `password_ciphertext`.
+- Root cause: synchronization contract and implementation have not been built.
+- Impact: locally imported Android cards cannot become centrally eligible for WhatsApp; no stable acknowledged transfer, replay, conflict, or deletion semantics exist.
+- Minimal plan: after Android backup gate and approved sync design, define versioned authenticated batch API, stable UUID mapping, field ownership, local durable outbox/revisions, server idempotency, tombstones/conflicts, encrypt-before-D1 persistence, and explicit server acceptance before central availability.
+- Acceptance: offline Android CRUD unaffected; interrupted/repeated sync has no loss/duplicates; server rejects invalid/duplicate identities; Android never overwrites central reservation/issuance state.
+- Tests: deferred; none run. Related existing risk: RISK-0026.
+- Residual/owner decision: no sync implementation or schema change is authorized by this audit.
+
+### AUD-AND-001 — Card passwords remain plaintext in Android Room
+- Repository/component: Android PR #3, local data security.
+- Severity/status: HIGH — DISCOVERED / OPEN.
+- Exact source: Android `7955e4f404614825311d8173f2d07cc827ab6bdf`, `Entities.kt:54`; `BackupManager.kt:29-74`; `CardsRepository.kt`.
+- Evidence: `CardEntity.password` is a String column and add/import paths write parsed passwords directly to Room. Backup serializes plaintext JSON in memory then encrypts the portable backup envelope; this protects the exported file, not the database file at rest.
+- Root cause: database-at-rest encryption/field protection is not implemented.
+- Impact: access to the app's private database or an unprotected extraction can expose all stored card credentials.
+- Minimal plan: threat-model local storage and Android Keystore-backed key lifecycle; design non-destructive migration with recovery/rollback and secure backup compatibility before coding.
+- Acceptance: no plaintext credentials in Room/WAL/temp/log/export; old inventory migrates and restores without loss; wrong/missing key fails closed.
+- Tests: deferred; none run. Related risk: RISK-0001.
+
+### AUD-AND-002 — Legacy local undo can reopen an ISSUED card locally
+- Repository/component: Android PR #3, History/Room status semantics.
+- Severity/status: MEDIUM — OWNER DECISION REQUIRED / IMPLEMENTATION ENFORCEMENT OPEN.
+- Exact source: Android `7955e4f404614825311d8173f2d07cc827ab6bdf`, `HistoryScreen.kt:157-158`, `HistoryViewModel.kt`, `CardsDao.kt:228`.
+- Evidence: HistoryScreen exposes Undo for each issued-card row; HistoryViewModel calls repository.undoDispense; DAO unconditionally sets the row to AVAILABLE and clears issuedAt. HomeViewModel's customer dispense actions display a WhatsApp-only warning, but lower-level DAO/repository dispense methods remain.
+- Root cause: legacy local issuance/history semantics remain alongside DEC-0008.
+- Impact: before sync, this changes only local Room. If blindly synchronized later, it could conflict with or reopen a card already reserved/issued centrally.
+- Minimal plan: owner must define whether Undo is retained only for legacy/local administrative corrections and how it is represented separately from central delivery state. Do not delete the legacy action or sync local AVAILABLE over central state without a reviewed policy.
+- Tests: deferred; no runtime behavior tested. Related risk: RISK-0027.
+
+### AUD-SEC-001 — Unsigned-webhook development bypass is not enforced by the Worker runtime config
+- Repository/component: Backend PR #7, webhook security.
+- Severity/status: HIGH — DISCOVERED / OPEN (conditional configuration risk).
+- Exact source: Backend `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, `backend/src/index.js:116-123`; `backend/src/runtime_config.js:28-36`.
+- Evidence: receiveWebhook skips HMAC verification when `ALLOW_UNSIGNED_WEBHOOKS === 'true'`. runtime_config.js rejects this setting outside development, but index.js does not import/call loadRuntimeConfig or assertProductionSafeConfig.
+- Root cause: runtime configuration validation is disconnected from the actual Worker entrypoint.
+- Impact: if this variable is set true in staging/production, unsigned forged webhook events can reach event persistence/conversation processing. Actual deployed variable state is UNKNOWN.
+- Minimal plan: enforce environment-bound configuration at Worker startup/request boundary; fail closed outside development; keep raw-body HMAC mandatory in staging/production.
+- Acceptance: production/staging rejects unsigned requests regardless of variable misconfiguration; valid raw-body signature succeeds; no unsigned bypass outside isolated development.
+- Tests: deferred; no runtime/config tests run.
+
+### AUD-BE-001 — Delivery status is not reconciled to the order/card delivery archive
+- Repository/component: Backend PR #7, D1 delivery lifecycle.
+- Severity/status: HIGH — DISCOVERED / OPEN.
+- Exact source: Backend `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, `backend/src/delivery_status.js:27-54`; `backend/migrations/0001_initial.sql:55-74`.
+- Evidence: applyDeliveryStatus updates only outbound_messages. Orders/cards are not advanced to DELIVERED/DELIVERY_FAILED and no delivered_at column or immutable delivery archive table exists in the reviewed migrations.
+- Root cause: provider callback reconciliation is limited to message-level status.
+- Impact: the system cannot provide the canonical per-customer delivery timestamp/archive required by DEC-0008 and ARCHITECTURE.md; dashboards may show message state without a canonical delivery record.
+- Minimal plan: design one immutable delivery record linked to order/customer/card UUID and provider message IDs; apply monotonic, idempotent status transitions and provider timestamps without changing issuance or reissuing cards.
+- Acceptance: duplicate/out-of-order callbacks converge to one accurate record; message status and order delivery archive reconcile; no credential re-delivery on callback.
+- Tests: deferred; none run.
+
+### Existing-risk revalidation notes
+- RISK-BE-CUSTOMER-ORDER-FLOW-0001 remains OPEN: current CONFIRM state only stores session/payment claim and queues a text response; it does not reserve or confirm an order.
+- RISK-BE-OUTBOUND-TRIGGER-0001, RISK-BE-CARD-DELIVERY-WIRING-0001, RISK-BE-CARD-ENCRYPTION-WIRING-0001, RISK-BE-WHATSAPP-WINDOW-0001, RISK-BE-WEBHOOK-RECOVERY-0001, RISK-BE-PAYMENT-SETTLEMENT-0001 and RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001 remain OPEN.
+- RISK-0027 remains policy-resolved but enforcement open: local History Undo/DAO path is still present and requires an explicit local-vs-central status contract.
+- RISK-0039 remains open: reserveCard currently selects FIFO by created_at/id and does not filter by plan; the approved category+plan random-selection specification is not implemented.
+- Historical RISK-0011 wording ("no reply is enqueued") is superseded by PR #7: commitConversationEvent now atomically enqueues CUSTOMER_TEXT replies, but the Worker still has no dispatcher/provider trigger. Use RISK-0028 and RISK-BE-OUTBOUND-TRIGGER-0001 for the current blocker.
+- Prior Gravity/PR #6 findings for batch webhook normalization, webhook fencing, and card-ID AAD have code-level mitigations in PR #7; they remain unverified because all tests are deferred and no D1 runtime was inspected. Do not mark them VERIFIED FIX.
+- All statements above are source-level only. No tests, builds, CI, deployment, D1 operations, or WhatsApp sends were run.
