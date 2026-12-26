@@ -50,7 +50,7 @@ Cross-repository packs such as `PACK-DATABASE` and `PACK-CRITICAL` require both 
 ## Current limitations
 - Audited heads are pinned in the manifest. If either application PR receives a new commit, do not run against the new head until the manifest is reviewed and updated to the exact new SHA.
 - Android helper runs JVM/Robolectric unit tests and assembleDebug. Instrumentation smoke (`NC-AND-SMOKE-003`), physical-device Google Drive save/restore, and generated Room schema review remain separate manual gates.
-- Backend full batch includes Node tests and four Python scripts. The runner uses the Windows Python launcher when available, then falls back to `python3` or `python`.
+- Backend full batch includes `npm run check`, Node tests, and four Python scripts. The runner uses the Windows Python launcher when available, then falls back to `python3` or `python`. The audited `backend/package.json` declares no npm dependencies and `backend/package-lock.json` is absent, so the runner deliberately does not run `npm ci`.
 - Database/Contract/Critical packs currently run a safe full-suite superset because per-Test-ID filtering has not been implemented. A pack-level PASS is not proof that each listed Test ID individually passed.
 - `NC-BE-WEBHOOK-002` remains excluded pending source-history mapping review.
 - Local SQLite/D1-compatible tests do not prove real Cloudflare D1 multi-process behavior, Worker scheduling, or provider delivery.
