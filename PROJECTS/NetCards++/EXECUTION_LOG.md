@@ -1007,3 +1007,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - secure_delete/checkpoint/VACUUM reduce ordinary SQLite remnants but cannot promise forensic erasure from flash storage or wear-levelled media.
 - Plaintext necessarily exists briefly in application memory when a card is displayed/exported. The existing owner-PIN-gated manual export remains an intentional plaintext share boundary; portable backup files remain passphrase-encrypted.
 - Performance at the maximum supported inventory, actual Keystore behavior, migration runtime, generated Room schema, and device restore remain unverified.
+
+### Bounded migration refinement
+- MIGRATION_2_3 now reads legacy cards in keyset batches of 256, closes each read cursor before inserting into the replacement table, and therefore avoids holding the full inventory or writing while a source cursor is active.
+- The rollback fixture injects a key-provider failure after the first encrypted row has been copied, so the intended test asserts transactional rollback after partial work. Test remains NOT RUN.
+- Latest Android source commit after this refinement: bbbc4aa354fb3b515d2be5067d1ee64572d9842d.
