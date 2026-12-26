@@ -138,3 +138,13 @@ No synchronization or field conflict policy is implemented. This matrix is a des
 - `WhatsAppShareHelper.kt:33-56` can explicitly target WhatsApp/WhatsApp Business and falls back to Android ACTION_SEND chooser.
 - The UI labels export as inventory administration, but the share surface can transmit credentials manually outside Backend/D1, without a central order/delivery record. This is a potential DEC-0008 bypass, not an automatic send.
 - Preserve the existing export/share capability pending owner policy; define an administrative-only export boundary and prevent it from becoming a customer fulfillment channel before sync or release.
+
+## Android local credential encryption boundary — APR-0011
+- Android Room v3 stores the card password column as BLOB ciphertext. AES-256-GCM uses a non-exportable Android Keystore key scoped to this app installation, a fresh 12-byte nonce, a 128-bit authentication tag, and the card stable UUID as AAD.
+- The ciphertext envelope is versioned and carries the stable UUID used for AAD. The app-facing CardEntity password accessor checks that the decrypted envelope UUID equals the row stableId; moving ciphertext between cards is rejected.
+- The Room TypeConverter is scoped to the password field. Existing repository, DAO, import and BackupManager flows continue to work with plaintext values only in process memory; Room writes encrypted bytes.
+- Migration 2→3 rebuilds only cards, preserving local IDs, stable UUIDs, category foreign keys, names, plans, statuses, timestamps and indexes. Existing v1 databases follow 1→2→3. Migration failure is intended to roll back transactionally.
+- SQLite secure_delete is enabled before the old plaintext table is dropped; after migration, the first-open callback truncates WAL and runs VACUUM once. This reduces ordinary SQLite remnants but is not a guarantee of forensic erasure on flash storage.
+- Portable backup remains separately encrypted with the user-supplied passphrase (BackupCrypto v3). A backup imported on another installation is decrypted in memory and re-encrypted with that installation's Keystore key. Android system backup is disabled; the Keystore key is not part of the portable backup.
+- Key-loss recovery depends on an owner-held encrypted portable backup and its passphrase. Key rotation/escrow and automated recovery are not implemented. Do not sync these credentials to D1 until the Android migration/backup gate and the Backend ciphertext/key-lineage gate are verified.
+- Implementation source: Android commit 713661a74fda243c6b3c4a8cf63280af4ac58790. Status CODED / VERIFICATION PENDING; tests/build/schema/device checks NOT RUN.
