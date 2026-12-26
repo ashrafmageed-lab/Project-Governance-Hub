@@ -272,3 +272,9 @@
 - No configured PIN means export is blocked with guidance to set one in Settings. Changing an existing PIN requires the current PIN.
 - This is strictly an Android export/share boundary. Automated customer delivery remains Backend/WhatsApp-only and never requires owner app entry or PIN.
 - No build/test/CI/device verification has run; implementation remains CODED / NOT VERIFIED. Four-digit PIN hardening (attempt throttling and Keystore protection) remains an open security improvement.
+
+## APR-0010 corrective checkpoint — 2026-12-26
+- Source review identified and corrected a pending-export state handoff defect: Android commit 780d1823645910fe7121414f51c24b3157c2bf24 preserves the export payload until successful PIN verification and clears it on cancellation or missing PIN.
+- Latest Android branch head: 780d1823645910fe7121414f51c24b3157c2bf24. PR #3 remains Draft/open/unmerged.
+- PIN implementation detail: PBKDF2-HMAC-SHA256, 120,000 iterations, four-digit PIN hash in SharedPreferences; no persistent attempt throttling or Keystore binding. Build/tests/device verification NOT RUN.
+- No change to Backend/WhatsApp fulfillment. No merge, CI, production, or real message send.
