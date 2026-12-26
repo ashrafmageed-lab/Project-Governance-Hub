@@ -283,3 +283,16 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
   5. existing tests continue to cover UNKNOWN quarantine, expired lease quarantine, and matching-attempt guards.
 - Execution status: NOT RUN. Test files exist; no PASS is claimed.
 - Required command batch: from `backend/`, `npm test`, `npm run check`, `npm run test:retry`, `npm run test:concurrency`, `npm run test:queue`, `npm run test:operations`; record each exit code/output and exact SHA. The SQLite single-connection harness is regression evidence only, not proof of D1 production concurrency.
+
+
+
+## AUD-WH-003 — Batched Webhook event normalization and idempotent replay
+- Component: NC-BACKEND / WhatsApp API.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Head SHA: `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`.
+- Added tests:
+  1. two independent messages in one Meta webhook batch each create one event/customer/session/audit record;
+  2. same provider message ID redelivered in a differently composed batch is recognized as duplicate using the individual message hash, while a second new message is processed.
+- Existing Webhook tests also cover concurrent duplicate delivery, payload conflict, FAILED/RECEIVED quarantine, processed duplicate, invalid signature and valid signature.
+- Execution status: NOT RUN. No PASS is claimed.
+- Required exact-SHA command: `cd backend && npm test`; additionally run `npm run check`. Test harness uses one SQLite connection and is not proof of production D1 concurrency.
