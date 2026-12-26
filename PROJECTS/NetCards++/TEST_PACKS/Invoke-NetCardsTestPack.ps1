@@ -205,8 +205,11 @@ foreach ($command in @($pack.commands)) {
                         if (-not (Test-Path -LiteralPath $relativeScript)) { throw "Android helper not found: $relativeScript" }
                         $powershell = Get-Command "powershell.exe" -ErrorAction SilentlyContinue
                         if ($null -eq $powershell) { $powershell = Get-Command "pwsh" -ErrorAction Stop }
-                        $display = "$($powershell.Source) -ExecutionPolicy Bypass -File $relativeScript"
-                        & $powershell.Source -ExecutionPolicy Bypass -File $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
+                        $helperEvidence = Join-Path $runDir "android-helper"
+                        New-Item -ItemType Directory -Path $helperEvidence -Force | Out-Null
+                        $helperArguments = @("-ExecutionPolicy", "Bypass", "-File", $relativeScript, "-EvidenceRoot", $helperEvidence)
+                        $display = "$($powershell.Source) $($helperArguments -join ' ')"
+                        & $powershell.Source @helperArguments 2>&1 | Tee-Object -FilePath $logPath | Out-Host
                         $exitCode = $LASTEXITCODE
                     }
                     default { throw "Unsupported command kind: $($command.kind)" }
