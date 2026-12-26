@@ -624,3 +624,13 @@ This section is the required status separation for all findings recorded in this
 - No Android or Backend application source, tests, migrations, CI configuration, branches, or PR state changed in this stage.
 - No audit phase has been executed yet. Phase 0 status: NOT STARTED. No tests/builds/CI/deployment/real WhatsApp sends were run.
 - Governance PR #3 remains Draft/open/unmerged; no merge approval is implied.
+
+
+## Owner instruction — defer all tests to 2026-12-27 — 2026-12-26
+
+- Owner explicitly directed that all tests be postponed until tomorrow and handled through the existing Test Packs.
+- Deferral date: 2026-12-27 (project date at time of instruction: 2026-12-26).
+- Scope: PACK-QUICK, PACK-ANDROID, PACK-BACKEND, PACK-DATABASE, PACK-CONTRACT, PACK-CRITICAL, PACK-RELEASE, and all associated manual/device/schema/backup/restore verification gates.
+- No tests were run as part of this action. All relevant test statuses remain NOT RUN / DEFERRED; no PASS/FAIL/VERIFIED status is inferred.
+- Tomorrow's execution must be initiated by the owner/operator through the approved Test Packs runner after exact-SHA, branch, clean-tree, and evidence-root preflight. Reconcile any changed repository pins before execution.
+- No automatic execution was scheduled. GitHub Actions remain prohibited; CircleCI remains unauthorized. No application source, test source, or runner logic changed in this deferral update.
