@@ -192,3 +192,11 @@
 - Canonical test inventory and source mapping: `TEST_REGISTER.md`.
 - Local pack selectors, Windows runner, and instructions: `TEST_PACKS/netcards-test-packs.json`, `TEST_PACKS/Invoke-NetCardsTestPack.ps1`, `TEST_PACKS/README.md`.
 - Current status: source written / PowerShell validation and pack execution NOT RUN. No test PASS claimed. See `EXECUTION_LOG.md` and `RISKS.md`.
+
+
+
+## Governance status classification — 2026-12-26
+- All project findings must be separated into: discovered/open; correction written/verification pending; verified fix with exact-SHA evidence; owner decision required; or blocked.
+- Current Backend PR #7 state: test-fixture-only correction committed, rerun NOT RUN; runtime integration/security/payment/recovery gaps remain OPEN as detailed in RISKS.md.
+- Current Android PR #3 state: source changes written, Android/Room/Windows/device verification NOT RUN; do not claim verified fixes.
+- No new application fix is classified VERIFIED in this checkpoint. See EXECUTION_LOG.md and RISKS.md for the full evidence-backed classification and risk IDs.
