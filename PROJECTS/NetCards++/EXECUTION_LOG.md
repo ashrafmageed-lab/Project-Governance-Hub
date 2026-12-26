@@ -178,3 +178,14 @@
 - Latest working branch SHA: `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`; compare to protected Gravity baseline: 13 commits ahead / 0 behind, 11 changed files.
 - Draft PR #7 remains open, Draft, mergeable=true, not merged; target/base SHA remains Gravity `7651def287e6d3d41fdab966d69f441c54a66dec`.
 - Tests remain NOT RUN. No CI runner, CircleCI, GitHub Actions, deployment, or real WhatsApp send used.
+
+
+
+## VER-0011 — Card-bound AES-GCM and lease-bound delivery composers (2026-12-26)
+- Component: NC-BACKEND / Security / WhatsApp delivery / QA.
+- Added `backend/src/card_cipher.js`: versioned AES-256-GCM format, key ID, IV, key-ring lookup for rotation, and mandatory card ID AAD on both encrypt and decrypt. Missing card ID fails closed; wrong card ID/key returns a stable decryption error.
+- Replaced the older Gravity `card_delivery.js` helper with the stronger lease-bound customer/admin composers from PR #6, corrected to select `c.id AS card_id`, require the card ID, and pass it as AAD to the decryptor. Both paths require matching outbound lease and ISSUED order/card state.
+- Added card cipher tests for wrong-card substitution, mandatory AAD, key rotation, malformed ciphertext and invalid key length; updated card delivery tests for customer/admin composers and missing card ID. Added card_cipher.js to syntax-check command.
+- Latest branch head: `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity, 16 changed files. PR #7 remains Draft/open/mergeable and not merged.
+- Tests NOT RUN. Encryption/decryption helper is not yet connected to a card import/seed path or autonomous Dispatcher. Existing stored ciphertext format/key lineage must be inventoried before enabling this decryptor in a live send path.
+- No CI, deployment, real WhatsApp send, or merge.
