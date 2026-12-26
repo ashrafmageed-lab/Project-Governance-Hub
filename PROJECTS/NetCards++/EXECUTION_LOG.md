@@ -612,3 +612,15 @@ This section is the required status separation for all findings recorded in this
 - Android implementation/helper source head: 7955e4f404614825311d8173f2d07cc827ab6bdf; Android PR #3 remains Draft/open/unmerged.
 - Governance PR #3 remains Draft/open/unmerged. No GitHub Actions, CircleCI, deployment, live D1/Worker execution, real WhatsApp send, or merge is claimed.
 - The detailed evidence and risk IDs remain in the preceding entries and RISKS.md; this classification section is an index, not a replacement for those records.
+
+
+## AUDIT-MASTER-001 — adoption of layered deep engineering audit protocol — 2026-12-26
+
+- Created canonical audit protocol: `PROJECTS/NetCards++/AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md`.
+- The protocol defines eight specialist review roles and ten gated layers: Phase 0 repository/evidence inventory; architecture/data flows; Android; Backend; database/concurrency; WhatsApp; security/privacy; Offline-first sync; independent adversarial/failure review; unified tests; controlled remediation.
+- Phase 0 is explicitly READ-ONLY and is the only phase authorized to begin under this protocol. It prohibits application/test/migration/workflow edits, PR/branch state changes, CI execution, deployment, and real WhatsApp sends.
+- Existing findings and historical records are retained; the audit restarts evidence validation from current repository/branch/commit state, not project implementation from scratch.
+- Governance document creation commit: `8434c9270827eb5907d3650baefe93c6ac83e753` on `governance/central-engineering-management-2026-12-26`.
+- No Android or Backend application source, tests, migrations, CI configuration, branches, or PR state changed in this stage.
+- No audit phase has been executed yet. Phase 0 status: NOT STARTED. No tests/builds/CI/deployment/real WhatsApp sends were run.
+- Governance PR #3 remains Draft/open/unmerged; no merge approval is implied.
