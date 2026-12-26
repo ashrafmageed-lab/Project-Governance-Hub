@@ -363,3 +363,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Confirmed source gaps: no immutable global card/category ID; Android Room destructive migration fallback; no INTERNET permission; backup restore remaps IDs; Backend has no production inventory ingestion/encryption endpoint.
 - Required test pack (not yet implemented): (1) Room v1→new schema migration preserves all cards/categories/statuses; (2) backup/restore preserves UUID identity and remains backward compatible; (3) same sync batch replay inserts no duplicates; (4) interrupted upload resumes without loss; (5) stale revision conflict never overwrites newer server state; (6) category tombstone cannot orphan or erase stock; (7) ciphertext decrypts only with matching card UUID AAD; (8) invalid ciphertext/duplicate identity is rejected without partial batch acceptance; (9) Android local operations continue Offline; (10) Android local issue vs central WhatsApp reservation cannot allocate one card twice.
 - Execution status: NOT RUN; no tests added or executed in this checkpoint. No PASS claimed. Required exact-SHA evidence and separate Android/Backend results.
+
+
+## AUD-SYNC-002 — Offline local dispense vs central WhatsApp reservation
+- Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
+- Classification: DESIGN BLOCKER identified by source review; no executable test yet.
+- Source evidence: Android DAO implements local `dispenseNextCard(s)`, undo and restore-to-AVAILABLE operations; Backend D1 independently reserves cards. While Android is disconnected, a local dispense is invisible to D1.
+- Required after owner approves exclusive ownership/allocation: (1) CENTRAL_WHATSAPP card cannot be locally dispensed or restored to local AVAILABLE; (2) LOCAL_ANDROID card is rejected by central reservation; (3) offline local issue remains functional for LOCAL_ANDROID cards; (4) concurrent/replayed central reservations issue once; (5) stale sync cannot change CENTRAL_WHATSAPP card back to AVAILABLE; (6) migration/backup preserves ownership and UUID; (7) reconnect uploads local issue without overwriting central state.
+- Execution: NOT RUN; contract and owner policy unresolved.
