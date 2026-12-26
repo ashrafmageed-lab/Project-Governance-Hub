@@ -675,3 +675,15 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Android `AVAILABLE/ISSUED/TRASH` is not equivalent to Backend's central `AVAILABLE/RESERVED/ISSUED/DELIVERY_PENDING/DELIVERED/DELIVERY_FAILED/TRASH`.
 - Legacy V2 Android backup restore creates new stable UUIDs; V3 preserves UUIDs. This distinction must be handled before any multi-device sync.
 - Backend plan selection is currently FIFO by `created_at,id` and category-only; the approved category+plan random-selection requirement remains unimplemented (RISK-0039).
+
+
+### AUD-AND-003 — Android inventory export can be manually sent to WhatsApp outside D1
+- Repository/component: Android PR #3 / credential export and DEC-0008 boundary.
+- Severity/status: HIGH — DISCOVERED / OPEN; OWNER POLICY CLARIFICATION REQUIRED.
+- Exact source: Android `7955e4f404614825311d8173f2d07cc827ab6bdf`, `app/src/main/java/com/example/cardsmanager/ui/CategoriesScreen.kt:165-166,305-306`; `app/src/main/java/com/example/cardsmanager/share/WhatsAppShareHelper.kt:33-56`.
+- Evidence: category export calls `getCardsExportText(..., availableOnly = false)` and sends the resulting credential text to `shareViaChooser`; pre-purge export does the same for available cards. The helper explicitly targets WhatsApp and WhatsApp Business and falls back to ACTION_SEND.
+- Root cause: legacy administrative export/share capability remains a general OS share action; UI text says inventory management only, but the operating system cannot enforce the intended recipient/purpose.
+- Impact: an operator can manually send card credentials to a customer from Android, bypassing Backend/D1 order/reservation/issuance/delivery audit and DEC-0008's WhatsApp-only central fulfillment authority. Export-all can include already-issued cards.
+- Minimal plan: preserve the export/backup function; owner must define permitted administrative export destinations and whether WhatsApp share remains allowed for administrative use. Separate administrative file export from customer fulfillment and ensure no Android action can be treated as a customer delivery or update central status.
+- Acceptance: Android retains approved inventory export; no customer credential delivery can bypass Backend/D1; any allowed admin transfer is explicit, auditable, and does not change central stock state.
+- Tests: deferred; none run. Related risks: RISK-0027 and RISK-0001.
