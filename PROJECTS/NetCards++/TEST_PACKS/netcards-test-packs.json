@@ -316,5 +316,9 @@
         "Explicit owner approval before any real WhatsApp send or production deployment"
       ]
     }
+  ],
+  "idMappingNotes": [
+    "NC-BE-WEBHOOK-002 is excluded from canonical ID-level attribution until its source-history mismatch is resolved; the full npm test command still executes all current Node test declarations in the suite.",
+    "NC-AND-SMOKE-003 is not executed by the local JVM/Robolectric helper; it remains a separate device/emulator instrumentation gate."
   ]
 }
