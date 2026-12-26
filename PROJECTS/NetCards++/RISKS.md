@@ -377,3 +377,12 @@
 - Remaining implementation gaps: Backend method-to-ID mapping; complete cross-component mapping and overlap adjudication; test-pack manifests and runner wiring; actual Android execution evidence and schema review.
 - Scope risks retained: DAO dispense/undo tests require DEC-0008 call-site/administrative-scope review; legacy DAO restore tests require reachability/lifecycle review against BackupManager v3; MessageTemplate call sites require DEC-0008 review; SAF/Drive physical-device test remains absent.
 - All mapped tests remain NOT RUN. Mapping completion is not test success. Do not close RISK-0041 or RISK-0037/0038.
+
+
+### RISK-0041 mitigation progress — Backend canonical test mapping
+- Status: ANDROID + BACKEND SOURCE-TO-ID MAPPING COMPLETE / EXECUTION AND GLOBAL TEST-SYSTEM IMPLEMENTATION OPEN.
+- Backend PR #7 source SHA \`91acf555586811e5f3e876147e3f28ee70bb8516\`: all 92 Node test declarations and four Python executable scripts were mapped to 96 unique canonical IDs in TEST_REGISTER. Source file blob SHAs and responsibilities are recorded there. No test source or application source changed.
+- Existing registry mismatch \`NC-BE-WEBHOOK-002\` is preserved as MAPPING_MISMATCH; the described concurrent FAILED-event retry claim case is absent from the exact current source. Requires source-history review; do not silently retire or repurpose.
+- Python overlap candidate preserved: direct-SQL retry/quarantine script versus production-function JS tests. Migration scopes differ across Python scripts (0001–0002, 0001–0005, 0001–0006). Real D1/Worker runtime remains unverified because tests use local SQLite harness or standalone SQLite.
+- Remaining system work: complete assertion-level overlap adjudication, define canonical namespace and lifecycle for historical AUD records, materialize pack manifests/selectors and runner wiring, and execute separate exact-SHA Android/Backend batches on approved local environment.
+- No test was run. All 96 Backend artifacts remain NOT RUN. No CI, merge, deployment or customer message.
