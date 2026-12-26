@@ -414,3 +414,18 @@
 ### RISK-0041 — ID attribution boundary clarified (2026-12-26)
 - The WEBHOOK-002 mismatch is an ID/source mapping issue, not a command-level exclusion: full Node suite execution still runs all current test declarations. No test source was skipped or removed.
 - Android instrumentation ID NC-AND-SMOKE-003 remains outside the local helper and must be run on a device/emulator separately.
+
+## RISK-TESTPACK-0002 — Android helper writes evidence inside application checkout
+- Severity: Medium (workflow/policy compliance; ignored output does not normally dirty Git).
+- Evidence: `scripts/verify-room-v2-backup-v3.ps1` creates `test-results/...` under the Android repository; Android `.gitignore` ignores `/test-results/`.
+- Impact: Android evidence is not consolidated under the central evidence root; this complicates one-place archival and review.
+- Mitigation: Governance runner centralizes its own logs and rejects evidence roots inside repositories. Android helper output is explicitly documented as an unresolved exception.
+- Required action: Owner approval for a narrowly scoped change to the Android helper to accept an external evidence directory, followed by exact-SHA review. Do not execute PACK-ANDROID under the central-evidence policy until resolved.
+- Status: OPEN / OWNER APPROVAL REQUIRED.
+
+## RISK-TESTPACK-0003 — Heuristic secret scan is not a DLP guarantee
+- Severity: Medium.
+- Evidence: Runner scans text logs using patterns for Bearer tokens, WhatsApp-like access tokens, and credential assignments.
+- Impact: False positives and false negatives are possible; binary, encoded, split, or novel secret formats may evade detection.
+- Mitigation: Any match blocks the pack and writes only a redacted finding; no match is explicitly labeled as not a security certification. Human review remains mandatory before sharing logs.
+- Status: MITIGATED / RESIDUAL RISK OPEN.
