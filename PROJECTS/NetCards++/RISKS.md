@@ -242,3 +242,12 @@
 - PR #1 and its child PR #2 remove `fallbackToDestructiveMigration(dropAllTables=true)` from the proposed Android branch chain. This is a CODE CHANGE IN OPEN DRAFT PRs, not merged or runtime-verified; the main branch still contains the fallback.
 - Room remains version 1 with `exportSchema=false`; adding sync UUID/outbox fields will require an explicit forward migration and tested upgrade/restore fixtures.
 - Status: PARTIALLY MITIGATED IN PROPOSED CODE; not closed until approved integration and migration tests.
+
+
+## RISK-0027 — تعارض الصرف المحلي Offline مع الصرف المركزي عبر WhatsApp
+- Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
+- Status: OPEN — blocking architecture decision required.
+- Confirmed behavior: Android can dispense cards locally through `dispenseNextCard(s)` while offline; Backend can reserve cards from D1 independently. A locally issued status change cannot reach D1 while the phone is disconnected.
+- Impact: if the same card is centrally eligible in D1 and locally dispensed while Android is offline, WhatsApp may reserve/issue it before the local issue sync arrives. This can produce an irreversible double-issue; replay/idempotency alone cannot prevent it because the two systems act without observing each other's state.
+- Required owner decision: define mutually exclusive per-card fulfillment ownership/pools (for example, LOCAL_ANDROID-only vs CENTRAL_WHATSAPP-only), or another explicit allocation protocol that prevents simultaneous eligibility. A CENTRAL_WHATSAPP-owned card must not be locally dispensed by Android; LOCAL_ANDROID-owned cards must not be eligible in D1. Do not silently disable or alter existing Android dispense behavior.
+- No implementation may proceed until the owner selects the ownership model and its UI/operational implications.
