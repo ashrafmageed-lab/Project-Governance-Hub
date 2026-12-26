@@ -540,3 +540,76 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - No tests were executed in this audit. No source code changed. No GitHub Actions, CircleCI, deployment, merge, or real WhatsApp send.
 - Next action on the computer: execute the existing Android exact-SHA verification script only after confirming clean worktree and branch/head; collect the generated summary/logs/schema. Do not run backend or broad project tests as part of the Android batch. Backend inventory and its own pack remain separate and blocked until the Android gate and roadmap prerequisites are addressed.
 - Lifecycle/execution: governance audit recorded; execution result for all application tests remains NOT RUN / BLOCKED until exact-SHA evidence is attached.
+
+
+## VER-TEST-GOV-0002 — Live source inventory and overlap classification (2026-12-26)
+
+### Audit scope and immutable source checkpoints
+- Android repository: `ashrafmageed-lab/NetCards`, PR #3 head `b25841766ae917a8840995db3d8c672df879ab6e`, branch `android/room-v2-backup-v3`.
+- Backend repository: `ashrafmageed-lab/netcards-whatsapp-automation`, PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`, branch `feat/backend-reconcile-gravity-2026-12-26`.
+- Governance repository: `ashrafmageed-lab/Project-Governance-Hub`, PR #3 head before this audit update `83947c4e7040d7ee5bb1ec75ee78c6b437a9910b`, branch `governance/central-engineering-management-2026-12-26`.
+- Method: recursive Git tree inspection at the exact application PR heads, then reading every discovered Android test file, every Backend JS/Python test file, the Backend package scripts, the Android Gradle test configuration and the local PowerShell verification script. This is source inventory, not execution evidence.
+
+### Android source inventory — NC-ANDROID
+- Found 11 files under `app/src/test`, containing 48 JUnit test methods, plus one `app/src/androidTest` file containing one instrumentation smoke test. Total: 12 files / 49 test methods.
+- File inventory:
+  - `ExampleRobolectricTest.kt`: 1.
+  - `ExampleUnitTest.kt`: 1.
+  - `BackupCryptoRobolectricTest.kt`: 5.
+  - `BackupDocumentIOTest.kt`: 4.
+  - `BackupManagerRobolectricTest.kt`: 9.
+  - `CardsDaoRobolectricTest.kt`: 8.
+  - `CardsDatabaseMigrationRobolectricTest.kt`: 3.
+  - `CardsRepositoryImportRobolectricTest.kt`: 4.
+  - `SettingsRepositoryRobolectricTest.kt`: 4.
+  - `CardTextParserTest.kt`: 7.
+  - `MessageTemplateTest.kt`: 2.
+  - `app/src/androidTest/.../ExampleInstrumentedTest.kt`: 1.
+- Existing granular registry mapping is present for `NC-AND-UNIT-001..009` (parser/template) and `NC-AND-SMOKE-001..003` (example smoke tests). `NC-AND-DB-001..006` map to the earlier DAO behaviors. New migration, backup v3, import, PIN and document-I/O methods are partly represented by `AUD-BACKUP-010..018` and `AUD-IMPORT-002`, but a complete method-to-canonical-Test-ID map has not yet been produced.
+- Scope conflict requiring review: `CardsDaoRobolectricTest.atomicDispense_marksCardAsIssuedAndSetsTimestamp` and `undoDispense_restoresCardToAvailable` still test local dispense/undo at DAO level, while owner decision DEC-0008 assigns customer fulfillment exclusively to WhatsApp and Android to inventory administration. Do not delete these tests; first establish whether the DAO behavior is still an allowed internal/admin operation or an obsolete customer-dispense path.
+- Current tree has no root `gradlew` or `gradlew.bat`. The existing `scripts/verify-room-v2-backup-v3.ps1` explicitly requires `.\gradlew.bat` and exits before invoking Gradle if it is absent. Therefore the script is not runnable on a clean checkout of this exact tree as written. The repository has Gradle configuration/wrapper metadata, but not the wrapper launcher scripts in the tree. A runner correction or approved wrapper addition is required before tomorrow's scripted batch. No correction was made in this audit.
+- Instrumentation coverage is only the example package-name check. No Android SAF/Google Drive device test exists; `AUD-BACKUP-018` remains not written/not run for physical-device provider interaction.
+
+### Backend source inventory — NC-BACKEND
+- Found 15 Node `*.test.js` files containing 92 `node:test` test declarations:
+  - `card_cipher.test.js`: 4.
+  - `card_delivery.test.js`: 8.
+  - `conversation.test.js`: 4.
+  - `delivery_status.test.js`: 5.
+  - `operations.test.js`: 3.
+  - `orders.test.js`: 4.
+  - `orders_production_paths.test.js`: 2.
+  - `outbound.test.js`: 3.
+  - `outbound_dispatcher.test.js`: 8.
+  - `outbound_production_paths.test.js`: 9.
+  - `runtime_config.test.js`: 7.
+  - `webhook.test.js`: 7.
+  - `webhook_idempotency_integration.test.js`: 12.
+  - `whatsapp_cloud_api.test.js`: 10.
+  - `whatsapp_delivery_policy.test.js`: 6.
+- Also found four standalone Python SQLite/assertion scripts: `reservation_concurrency.py`, `outbound_queue.py`, `outbound_retry_failures.py`, and `operations_dashboard.py`. They are not pytest/unittest test cases; each runs top-level database scenarios and assertions. `helpers/d1_sqlite_harness.js` is a shared test harness, not a test file.
+- Actual package commands at this SHA:
+  - `npm test` runs `node --test test/*.test.js` (the 15 JS files); it does NOT run the Python scripts.
+  - `npm run check` performs `node --check` on the listed production source modules.
+  - `npm run test:concurrency`, `npm run test:queue`, `npm run test:retry`, and `npm run test:operations` run the four Python scripts separately.
+- Existing canonical Backend IDs include `NC-BE-ORDER-001..002`, `NC-BE-OUTBOUND-001..003`, `NC-BE-DISPATCH-001`, and `NC-BE-WEBHOOK-001..005`. Other audit entries (`AUD-OUT-005`, `AUD-WH-003..007`, `AUD-OPS-004`, `AUD-SEC-006`) describe groups of source tests/requirements. A complete one-method/one-responsibility map is not yet established.
+- Confirmed registry mismatch: `NC-BE-WEBHOOK-002` currently describes a concurrent FAILED-event retry claim test, but no matching test declaration exists in the 12 methods of the current `webhook_idempotency_integration.test.js` at the audited SHA. Treat as MAPPING_MISMATCH / needs source-history review; do not silently create a replacement test or retire the ID.
+- SQLite harness limitation: production-path JS tests call application functions through a local SQLite D1-compatible harness, not Cloudflare D1 itself. Existing records already state this does not prove production D1 multi-process concurrency or Worker scheduling.
+
+### Overlap, staleness and layer classification
+- OVERLAP_CANDIDATE: `outbound_retry_failures.py` covers retryable explicit failure, permanent failure, UNKNOWN quarantine and expired-lease quarantine, which overlap with cases in `outbound_production_paths.test.js`. The Python script applies migrations 0001–0005 and reproduces SQL directly; the JS tests call production functions through the current D1-compatible harness and include migration v6. Do not delete the Python script yet; first map any unique assertions and decide whether it is a historical SQL reproduction or should be retired in favor of production-path coverage.
+- COMPLEMENTARY / NOT EQUIVALENT: `outbound_queue.py` exercises an eight-thread direct-SQL claim race; the JS production-path tests cover application functions and lease/result invariants but do not replace that exact concurrent-thread scenario. Keep it distinct until a concurrency test exercises the production functions under an appropriate harness.
+- COMPLEMENTARY BUT NOT PRODUCTION-PATH: `reservation_concurrency.py` exercises eight-thread reserve/confirm SQL races, but writes SQL directly rather than calling `reserveCard`/`confirmOrder`; it applies only migrations 0001–0002. It is useful as a DB-level reproduction, not proof that current production functions are concurrency-safe.
+- `operations_dashboard.py` checks aggregate SQL metrics; `operations.test.js` checks API input bounds/filters/dashboard shell. These are different responsibilities, not a confirmed duplicate.
+- Python schema freshness differs: `reservation_concurrency.py` applies migrations 0001–0002; `outbound_retry_failures.py` and `operations_dashboard.py` apply 0001–0005; `outbound_queue.py` applies 0001–0006. These scripts do not all test the same schema head. Their intended historical/current scope must be recorded before putting them in a common pack.
+- Historical Android records `AUD-BACKUP-003`, `AUD-BACKUP-007`, and `AUD-IMPORT-001` describe defects that later implementation records address. Preserve the history, but reconcile their current lifecycle/status against `AUD-BACKUP-010..014` and `AUD-IMPORT-002`; do not leave historical defect statements looking like current source status.
+- The broad `TEST-0001..0005` entries are suite/acceptance umbrellas, while `NC-AND-*`, `NC-BE-*`, and `AUD-*` identifiers coexist. The register has not yet explicitly defined which are canonical Test IDs versus requirement/risk/audit IDs versus pack selectors. Resolve this namespace and mapping before wiring packs.
+- The Python retry script is the only confirmed overlap candidate in this pass. Other apparent overlap is either different test layers or not yet proven equivalent. No test was deleted, disabled, renamed or run.
+
+### Implementation status and next gate
+- Source-tree inventory at the three exact SHAs: COMPLETE for discovered test files and declared package commands.
+- Mapping every source test to one canonical Test ID and one responsibility: IN PROGRESS.
+- Duplicate/overlap adjudication and historical lifecycle reconciliation: IN PROGRESS; only candidates above are recorded, not retired.
+- PACK-QUICK / ANDROID / BACKEND / DATABASE / CONTRACT / CRITICAL / RELEASE manifests and runner wiring: NOT IMPLEMENTED / NOT VERIFIED.
+- Execution: NOT RUN. No build, test, CI, CircleCI, GitHub Actions, merge, deployment or WhatsApp send occurred in this audit.
+- No application source or test source was changed. Continue by resolving the Windows Android runner precondition, then complete the canonical ID map and pack selectors without adding duplicate test definitions.
