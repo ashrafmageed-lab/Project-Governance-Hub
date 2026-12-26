@@ -278,3 +278,13 @@
 - Latest Android branch head: 780d1823645910fe7121414f51c24b3157c2bf24. PR #3 remains Draft/open/unmerged.
 - PIN implementation detail: PBKDF2-HMAC-SHA256, 120,000 iterations, four-digit PIN hash in SharedPreferences; no persistent attempt throttling or Keystore binding. Build/tests/device verification NOT RUN.
 - No change to Backend/WhatsApp fulfillment. No merge, CI, production, or real message send.
+
+## APR-0011 — Android Room password encryption checkpoint — 2026-12-26
+- Owner approval: APR-0011 authorizes Android Room at-rest credential encryption and a safe legacy-data migration.
+- Android branch: android/room-v2-backup-v3; latest source commit: 713661a74fda243c6b3c4a8cf63280af4ac58790; PR #3 remains Draft/open/unmerged.
+- Room version 3 stores the existing password column as encrypted BLOB using AES-256-GCM and an Android Keystore per-install key. Ciphertext AAD binds to each card stable UUID.
+- MIGRATION_2_3 rebuilds only the cards table and preserves row IDs, category references, stable IDs, card status/timestamps, plan/name and indexes. Room v1 upgrades through v1→v2→v3. The migration checks row counts, authenticates every converted record and runs foreign_key_check.
+- First-open cleanup enables SQLite secure_delete, truncates WAL and VACUUMs once. Portable encrypted backup v3 remains unchanged; legacy v2 imports are explicitly confirmed and encrypted on local insert.
+- Test source added/updated for migration success/rollback, at-rest BLOB, randomized/tamper/wrong-key behavior and stable-ID substitution. All tests NOT RUN; build/schema/device validation NOT RUN.
+- AUD-AND-001 / RISK-0001 remains CODED / VERIFICATION PENDING, not resolved. Before updating existing stock, require an encrypted portable backup with verified restore, exact-SHA tests, generated Room schema review and physical-device migration/restore.
+- Keystore key recovery depends on the encrypted portable backup/passphrase. Hardware backing varies by device; key rotation/escrow is not implemented. No app data was accessed or changed. No merge, CI, deployment, Backend/D1 change or WhatsApp send.
