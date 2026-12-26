@@ -963,3 +963,11 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Existing PIN is four digits and uses the existing PBKDF2-HMAC-SHA256 preference hash. No attempt throttling or Android Keystore wrapping was added in this scope; this remains a security-hardening risk and must not be represented as strong device-bound authentication.
 - No Room schema/migration, inventory data, Backend, D1, Worker, Meta API, WhatsApp send, deployment, or paid service was changed.
 - No merge, branch deletion, force push, or production action occurred.
+
+## APR-0010 corrective source review — 2026-12-26
+- A source-level control-flow review found a defect in the first PIN-gate implementation: the export payload was cleared when the warning dialog was confirmed, before PIN success, so the share callback had no payload to share.
+- Corrected in Android commit 780d1823645910fe7121414f51c24b3157c2bf24: preserve the export in a separate short-lived UI state while PIN is pending; consume and clear it only after successful PIN verification; clear it on cancel or missing PIN.
+- Re-fetched the committed source and checked the state handoff, success-only share call, missing-PIN path, and cancel cleanup. These are source-inspection checks only, not runtime tests.
+- Correct PIN now reaches the share chooser by the reviewed control flow; wrong PIN/cancel/missing PIN do not call the share helper. Build, UI/Robolectric tests, device test remain NOT RUN.
+- Correction to the earlier security note: SettingsRepository.kt currently uses PBKDF2-HMAC-SHA256 with 120,000 iterations for the four-digit PIN hash (not 600,000; that figure belongs to a different backup-key derivation context). The PIN hash is stored in SharedPreferences. No persistent failed-attempt throttling or Keystore-bound protection is present.
+- Latest Android branch head: 780d1823645910fe7121414f51c24b3157c2bf24. PR #3 remains Draft/open/unmerged. No merge, CI, test run, deployment, or WhatsApp send.
