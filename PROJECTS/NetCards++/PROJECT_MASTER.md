@@ -132,3 +132,13 @@
 - The source audit also covered text/file stock import and card export. Replace-mode import has a delete-then-insert sequence without one transaction and may apply only valid parsed rows; see RISK-0035 / AUD-IMPORT-001.
 - Individual card text export shares username/password content as plaintext text/plain and is separate from encrypted portable backup. Android customer dispense/share paths remain subject to DEC-0008 enforcement.
 - No Android source changes or runtime tests were made. Limited SQLite reproduction only; no Room/Android PASS.
+
+
+## Android backup v3 / Room v2 design gate — 2026-12-26
+- Design proposal: `FEATURE_SPECS/ANDROID_BACKUP_V3_AND_ROOM_V2_DESIGN.md`.
+- Proposed Room schema v2 adds immutable stable UUIDs to categories and cards while retaining current local Long primary keys and foreign-key relationships.
+- Proposed backup plaintext payload schema v3 carries stable UUIDs and category UUID references. Existing encrypted envelope crypto format v3 remains unchanged; the two version numbers are separate.
+- Restore v3 is additive MERGE-ONLY: exact UUID/content matches skip; same UUID with different content or a unique category/name conflict rejects the entire transaction. No clearing/replacing existing inventory.
+- Legacy v2 remains importable only after the explicit plaintext warning. SHA-256 receipt blocks exact replay only; different v2 exports cannot be reliably recognized as the same logical dataset.
+- Replace-mode text import must be prevalidated and executed in one Room transaction; invalid lines reject by default.
+- Status: DESIGN PROPOSED; no Android source implementation/build/tests yet. Keep Android PRs Draft/unmerged.
