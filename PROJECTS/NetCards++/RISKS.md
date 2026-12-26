@@ -435,3 +435,10 @@
 - The helper now writes by default to `%LOCALAPPDATA%\NetCardsPP\TestEvidence` and rejects a path equal to or inside the Android repository.
 - The Governance runner passes the active pack evidence directory to the helper.
 - Residual verification: PowerShell parser/runtime and Windows execution remain NOT RUN. Closure is limited to source-level path behavior; runtime acceptance remains pending.
+
+
+### RISK-0013 follow-up — META_4 fixture corrected on Backend PR #7 (2026-12-26)
+- The earlier supplied 76/77 run remains unattributed because it contains no commit SHA; this risk is not closed.
+- Source review of Backend PR #7 confirmed production HTTP 429 classification is retryable. The failing dispatcher test fixture omitted the `retryable: true` property expected by the dispatcher's explicit error contract.
+- Corrected the fixture only in Backend commit `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- No test rerun has been performed after the correction. Exact-SHA execution evidence is still required; status remains OPEN.
