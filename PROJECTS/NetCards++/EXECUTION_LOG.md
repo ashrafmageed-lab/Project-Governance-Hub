@@ -205,3 +205,15 @@
 - Full project tests, `npm run check`, D1 production concurrency, and real WhatsApp dispatch were NOT RUN. No CircleCI or GitHub Actions execution.
 - Latest Backend head at this checkpoint: `91acf555586811e5f3e876147e3f28ee70bb8516`. PR #7 remains Draft/open/unmerged; no deployment or real sends.
 - Remaining: review full diff, run exact-SHA test batch in an approved local runner, implement WhatsApp CONFIRM→reservation/issuance with idempotency, then design bounded autonomous Dispatcher scheduling. Preserve Gravity and keep sending disabled.
+## TASK-0010 — Customer CONFIRM / reservation / issuance path audit (2026-12-26)
+- Backend repo: `ashrafmageed-lab/netcards-whatsapp-automation`.
+- Reviewed PR #7 branch `feat/backend-reconcile-gravity-2026-12-26`, head `91acf555586811e5f3e876147e3f28ee70bb8516`.
+- PR #7 remains Draft/open/unmerged; no code changes were made in this audit stage.
+- Confirmed: `orders.js` already has `reserveCard` and `confirmOrder`; HTTP endpoints are admin-only. `confirmOrder` uses a DB batch and the unique `(order_id, kind)` index to avoid duplicate text/image queue rows for an issued order.
+- Confirmed: `conversation_transaction.js` moves PAYMENT_METHOD to CONFIRM and queues a preview that explicitly says no card has been issued; subsequent CONFIRM-state input currently falls through to a generic START reply. There is no WhatsApp customer command that calls reserveCard/confirmOrder.
+- Confirmed: the card text composer decrypts with cardId-bound AES-GCM, but the backend branch tree contains no production card-import/seed endpoint or service that calls `encryptCardPassword`. The ciphertext format and key lineage of any preloaded inventory are not established.
+- Confirmed: image rows can be queued by `confirmOrder`, but no image-content composer/configuration was found in the reviewed delivery path; dispatcher requires an image media ID or link. Admin notification composer exists, but order issuance does not enqueue ADMIN_NOTIFICATION and no configured admin recipient contract was found.
+- Payment semantics: `paymentMenu()` explicitly tells customers that their payment method is a declaration, not proof of payment. Automatically issuing immediately on that declaration is a payment-policy decision and must be confirmed by the owner before implementation.
+- Safety decision: do not connect WhatsApp conversation input to issuance yet. Without an approved payment rule and a verified encrypted-card ingestion/key contract, doing so could issue stock that cannot be safely delivered or may be issued without the intended payment control.
+- No tests were run in this audit; it is a source-code review only. No GitHub Actions/CircleCI, deployment, real WhatsApp sends, merge, or Gravity changes.
+- Next gate: owner confirms whether a self-declared payment method is sufficient for immediate automatic issue or whether admin payment approval is required. In parallel, design the encrypted card-ingestion contract and image/admin delivery configuration; then implement the complete atomic customer journey and tests.

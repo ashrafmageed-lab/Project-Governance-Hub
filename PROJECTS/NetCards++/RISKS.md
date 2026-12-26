@@ -209,3 +209,22 @@
 - Component: NC-BACKEND / DB / QA.
 - Local SQLite harness models DB.batch with one connection and BEGIN IMMEDIATE. The new atomicity/lease tests have not been executed, and even passing SQLite tests would not prove independent Cloudflare D1 request concurrency or production Worker behavior.
 - Status: OPEN / NOT PROVEN. Requires approved exact-SHA test execution and, where possible, a controlled D1 integration test without real customer data or sends.
+## RISK-0031 — No verified production card-ingestion/encryption path
+- Component: NC-BACKEND / Inventory / Security.
+- Evidence: PR #7 branch tree contains `card_cipher.js` and delivery composers, but no production card import/seed endpoint or service invoking `encryptCardPassword`. Existing test fixtures insert placeholder ciphertext. The format and key lineage of any preloaded card inventory are unknown.
+- Impact: customer delivery decrypts fail closed; enabling issue without validating the selected card can strand an issued card in the outbound queue or expose legacy-data assumptions.
+- Required: inventory the real card-loading mechanism and existing ciphertext/backup lineage; define and implement a forward-only encrypted ingestion path; verify round-trip with cardId AAD before allowing customer issue.
+- Status: OPEN / BLOCKING FOR CUSTOMER ISSUANCE.
+
+## RISK-0032 — Customer image and admin notification delivery are incomplete
+- Component: NC-BACKEND / WhatsApp API / Operations.
+- Evidence: `confirmOrder` queues CUSTOMER_TEXT and CUSTOMER_IMAGE. No image composer or configured media ID/link contract was found in the reviewed branch. Admin composer exists, but no ADMIN_NOTIFICATION is enqueued and no admin-recipient configuration contract was found.
+- Required: owner-approved image source/media lifecycle; admin recipient secret/config; notification payload minimization and access controls; tests for text/image/admin queue idempotency.
+- Status: OPEN / BLOCKING FOR COMPLETE DELIVERY EXPERIENCE. Text-only can be considered only if the owner approves the behavior change.
+
+## RISK-0033 — Payment method declaration vs payment authorization is unresolved
+- Component: NC-BACKEND / Business Rules / Orders.
+- Evidence: `paymentMenu()` states that the submitted method is a customer declaration, not proof of payment. Current conversation state stops at CONFIRM and does not issue.
+- Impact: automatically issuing on a declaration may dispense stock before payment has been verified, depending on the owner's intended policy.
+- Required: explicit owner decision: (A) automatic issue immediately after the customer selects a payment method, accepting that the field is a declaration only; or (B) hold the reservation until an admin confirms payment. Do not implement issuance until approved.
+- Status: OPEN / OWNER DECISION REQUIRED.

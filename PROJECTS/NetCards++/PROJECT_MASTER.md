@@ -88,10 +88,16 @@
 
 
 
-- Security follow-up in PR #7 adds card-bound AES-GCM with mandatory card ID AAD, key ID/key ring support, and lease-bound customer/admin composers that read the card ID from DB. Tests were added but NOT RUN. No card ingestion/encryption workflow is connected yet; existing ciphertext format/key lineage must be inventoried before enabling the decryptor. Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`, 20 commits ahead / 0 behind Gravity; Draft/open/mergeable and unmerged.
+- Security follow-up in PR #7 adds card-bound AES-GCM with mandatory card ID AAD, key ID/key ring support, and lease-bound customer/admin composers that read the card ID from DB. Tests were added but NOT RUN. No card ingestion/encryption workflow is connected yet; existing ciphertext format/key lineage must be inventoried before enabling the decryptor. Latest PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`, 20 commits ahead / 0 behind Gravity; Draft/open/mergeable and unmerged.
 ## Backend atomic conversation checkpoint — 2026-12-26
 - Backend PR #7 head: `91acf555586811e5f3e876147e3f28ee70bb8516`; Draft/open/unmerged.
 - Added v6 fenced event claims and recovery, session revision/last-event CAS, atomic conversation reply outbox, and database completion guard.
 - Reviewed `confirmOrder` session completion now increments revision and clears last-event ID.
 - Regression tests are written but NOT RUN. Only an isolated SQLite DDL/trigger smoke check was performed; no claim of full test success or D1 concurrency proof.
 - Conversation replies are queued but not autonomously dispatched. WhatsApp CONFIRM→order issue path remains incomplete. No real WhatsApp sends, no deployment, no merge.
+## Customer issuance path — audit gate (2026-12-26)
+- Backend PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`; no code changes from this audit.
+- Existing reservation and confirmation functions are admin-only; WhatsApp conversation does not invoke them. CONFIRM currently does not issue a card.
+- Customer issuance is blocked pending: owner payment-policy decision; verified production card encryption-on-ingest and key lineage; image media source; admin notification recipient/config.
+- Do not issue stock based only on a customer-declared payment method until owner explicitly approves that rule.
+- No tests run in this audit; no merge, deployment, real sends, or Gravity modifications.

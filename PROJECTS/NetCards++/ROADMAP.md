@@ -162,7 +162,7 @@
 - Updated customer and admin delivery composers to require matching lease, ISSUED state, and card ID AAD on decrypt.
 - Added security and composer tests; NOT RUN.
 - This is not yet an end-to-end encrypted card ingestion/send feature: no card import path was wired to encrypt with card ID, existing ciphertext/key lineage is not inventoried, and Dispatcher has no scheduled trigger. Keep sending disabled.
-- Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
+- Latest PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`; 26 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
 ## Backend continuation checkpoint — conversation reply transaction (2026-12-26)
 - Completed in code on the existing Gravity-derived PR #7 branch: v6 forward-only migration, fenced Webhook claims/recovery, session revision + last-event CAS, atomic customer/session/reply-outbox/audit/event completion, and source-event uniqueness.
 - Reviewed order-completion session writer now increments the session revision to prevent stale Webhook state from overwriting COMPLETED.
@@ -173,3 +173,12 @@
   2. Implement WhatsApp CONFIRM→idempotent reservation/issuance and enqueue card text/image/admin notification without double issuance.
   3. Design a bounded autonomous Dispatcher trigger with lease/backoff/unknown-outcome protections; keep real sends disabled.
   4. Run the exact-SHA test batch in an approved local runner and record each result separately.
+## Backend customer journey audit gate — 2026-12-26
+- Reviewed current PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`; no backend code changes in this audit stage.
+- Existing `reserveCard` / `confirmOrder` are only exposed through admin-authenticated endpoints. WhatsApp CONFIRM state is not connected to them.
+- Blocking prerequisites discovered:
+  1. Owner approval of payment policy: immediate issue on customer declaration vs hold until admin payment verification.
+  2. Identify the real card ingestion path and ciphertext/key lineage; current branch has AES-GCM card-bound delivery decryptor but no production encrypt-on-ingest service.
+  3. Define image media source and admin notification recipient/configuration. Existing queue/composer path is incomplete for those outputs.
+- Next implementation must place reservation, issuance, order/session state, audit, and idempotent outbound records in one atomic DB transaction; preserve cardId-bound decryption; never reissue because of send failure/unknown outcome.
+- No tests or runtime checks were run in this source audit. No merge, deployment, real sends, or GitHub Actions.

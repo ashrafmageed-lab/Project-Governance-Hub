@@ -349,3 +349,9 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Component: NC-BACKEND / Outbound.
 - Test: `outbound_dispatcher.test.js::builds provider input without storing card credentials` extended to assert that a queued message body can be used when no composed card content is supplied.
 - Classification: TEST WRITTEN; NOT RUN.
+## AUD-WH-007 — Customer issuance path source audit
+- Component: NC-BACKEND / Orders / Inventory / WhatsApp.
+- Reviewed: `conversation_transaction.js`, `conversation.js`, `orders.js`, `card_cipher.js`, `card_delivery.js`, `outbound_dispatcher.js`, migration v3 and v6, and recursive branch file tree.
+- Findings: no customer WhatsApp call into reserve/confirm; no production card encryption-on-ingest path; no complete image-content configuration; no admin recipient contract.
+- Classification: SOURCE REVIEW ONLY; no executable tests run.
+- Required test batch after implementation: duplicate CONFIRM event; same customer concurrent confirmations; two customers competing for final card; idempotency-key collision/conflict; rollback after each transaction statement; selected-card ciphertext invalid/wrong-card AAD; duplicate order confirmation; text/image/admin queue uniqueness; delivery failure and unknown outcome without second issue.
