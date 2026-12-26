@@ -53,3 +53,64 @@
 - Android presents the administrative archive, payment ledger, weekly debt filters, and reminder status. Local administrative payment edits may be queued offline but remain pending until D1 ACK.
 - Automated reminders after 72 hours must re-check balance and payment state before enqueue and before provider send. If the Android payment state may be stale or an offline payment update cannot be ruled out, pause automatic reminder and surface it for review rather than risk a false reminder.
 - Detailed feature contract: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
+
+
+## Phase 1 — observed implementation/data-flow trace (2026-12-26)
+**Review type:** READ-ONLY source inspection. This section records implementation reality; it does not replace or weaken the approved target architecture above.
+
+### Exact application snapshots
+- Android candidate: `ashrafmageed-lab/NetCards`, branch `android/room-v2-backup-v3`, commit `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Backend candidate: `ashrafmageed-lab/netcards-whatsapp-automation`, branch `feat/backend-reconcile-gravity-2026-12-26`, commit `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Neither candidate is merged. No deployed Worker/D1 or Meta environment was inspected.
+
+### Android local inventory path
+`HomeScreen/CategoriesScreen/HistoryScreen → ViewModel → CardsRepository → CardsDao → Room`.
+- Category/card CRUD, text/file import, inventory views, history, trash/restore, and backup are local Room operations; no network/sync/outbox source file exists in the PR #3 tree.
+- `AndroidManifest.xml` has no INTERNET permission (line 7 contains only VIBRATE).
+- `CardEntity.password` is a plaintext String field (`Entities.kt:54`). Add/import paths create `CardEntity(password=...)` directly. Portable backup serializes the password into JSON then encrypts the backup envelope with PBKDF2/AES-256-GCM; this does not encrypt the Room database at rest.
+- PR #3 adds UUID stable IDs and Room v1→v2 migration. V3 backup preserves stable IDs and performs merge-only restore. Legacy V2 backup import creates new entities with newly generated UUIDs; restoring the same legacy backup on different devices therefore does not preserve cross-device card identity.
+- The UI's HomeViewModel dispense methods show a WhatsApp-only warning, but DAO/repository dispense and undo methods remain. HistoryScreen still exposes Undo for ISSUED cards; DAO undo sets status back to AVAILABLE. This is a local legacy correction path whose meaning must be constrained before synchronization.
+
+### Backend webhook/conversation path
+`POST /webhooks/whatsapp → raw-body signature check → normalizeWebhookEvents → claimWebhookEvent → commitConversationEvent → D1 session + CUSTOMER_TEXT outbox`.
+- Current normalizer iterates entries, changes, messages, and statuses; event identity is based on individual provider message/status identifiers.
+- New events are claimed as PROCESSING with token/lease. Expired token-owned PROCESSING rows can be reclaimed by compare-and-set. Conversation writes use token/session-revision guards and one D1 batch for customer/session/event completion/reply-outbox/audit.
+- Customer state machine: START → SELECT_CATEGORY → PAYMENT_METHOD → CONFIRM. The CONFIRM response explicitly says no card was issued and no payment was confirmed. This path does not call `reserveCard` or `confirmOrder`.
+- FAILED and legacy RECEIVED events are quarantined and acknowledged; no admin recovery route is exposed in the reviewed Worker entrypoint.
+
+### Backend reservation/issuance path (admin-only)
+`POST /api/admin/orders/reserve → reserveCard → POST /api/admin/orders/confirm → confirmOrder`.
+- Both routes require the ADMIN bearer secret. They are not called by the customer conversation path.
+- Reservation uses conditional AVAILABLE→RESERVED update and an idempotency key; selection is oldest by created_at/id and only filters category, not plan.
+- Confirmation changes card/order to ISSUED and atomically queues CUSTOMER_TEXT and CUSTOMER_IMAGE rows with audit/session updates. The payment method is stored as a customer claim, not settlement evidence.
+
+### Outbound/provider path
+- `outbound.js` contains lease-bound claims, attempt ledger, bounded retries, dead-letter metadata, and UNKNOWN/uncertain quarantine logic.
+- `outbound_dispatcher.js`, `whatsapp_cloud_api.js`, `card_cipher.js`, and `card_delivery.js` are not imported by the Worker entrypoint. `index.js` exports fetch only; there is no scheduled handler or Queue consumer. `wrangler.toml.example` configures D1 only and no Cron/Queue trigger.
+- Therefore the queued conversation replies and order messages have no demonstrated automatic provider-send path in this repository snapshot.
+- The 24-hour service-window/template helper and sendTemplate client method exist, but the dispatcher uses only sendText/sendImage and does not resolve the policy/template.
+- CUSTOMER_IMAGE is enqueued, but no runtime media ID/link resolver is wired. Admin composer exists but no admin recipient/queue contract is wired; it includes plaintext card credentials if invoked.
+
+### Delivery-status path
+`status webhook → normalizeDeliveryStatus → applyDeliveryStatus`.
+- `applyDeliveryStatus` updates only `outbound_messages.status/last_error/updated_at`. It does not update `orders.status`, `cards.status`, or persist provider `delivered_at`. The initial orders schema has no delivered_at field or immutable delivery archive table. This falls short of the approved delivery-archive target.
+
+### Cross-system integration boundary
+- Android uses local Long primary keys plus stable UUID fields; Backend uses TEXT IDs. A mapping contract is not implemented.
+- Android card password is plaintext in Room; Backend cards require password_ciphertext. No Android→D1 endpoint, authentication contract, encryption-on-ingest path, revision/outbox, tombstone, conflict policy, or server acceptance acknowledgement exists.
+- Local card status values AVAILABLE/ISSUED/TRASH differ from Backend lifecycle AVAILABLE/RESERVED/ISSUED/DELIVERY_PENDING/DELIVERED/DELIVERY_FAILED/TRASH. No state mapping or ownership enforcement is implemented.
+- A restored V3 Android backup can preserve ISSUED status; History Undo can locally set that record to AVAILABLE. Such local status must never reopen a centrally reserved/issued card when sync is designed.
+
+### Security configuration observation
+- Worker webhook code bypasses HMAC verification whenever `ALLOW_UNSIGNED_WEBHOOKS === 'true'`.
+- `runtime_config.js` contains a non-development prohibition, but it is not imported or invoked by `index.js`. Actual deployed environment variables are UNKNOWN; this is a source-level fail-open configuration path, not proof that production currently accepts unsigned webhooks.
+
+### Phase 1 disposition
+- Android local CRUD/backup flow: SOURCE-TRACED.
+- Backend webhook/session/outbox flow: SOURCE-TRACED.
+- Customer self-service order/issuance: INCOMPLETE / BLOCKED.
+- Provider dispatch and image/template delivery: NOT WIRED / BLOCKED.
+- Android→D1 synchronization: NOT IMPLEMENTED / BLOCKED.
+- Delivery archive/status reconciliation: INCOMPLETE.
+- Payment settlement policy: OWNER DECISION REQUIRED.
+- Runtime/deployed behavior: NOT VERIFIED; no tests or live resources were used.
