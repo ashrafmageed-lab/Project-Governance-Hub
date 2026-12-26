@@ -338,3 +338,17 @@
 - The Android app uses Storage Access Framework CreateDocument/OpenDocument and does not call Google Drive APIs. Google Drive appears only if its app/account exposes a document provider on the device; availability and upload completion are provider-managed and not guaranteed by source code alone.
 - Mitigation: save only encrypted AES-GCM envelope; user explicitly selects provider and destination; bound file reads/writes to 14 MiB; preserve manual paste and generic share alternatives. Verify actual save and subsequent restore on device with Google Drive installed and signed in, including cancel/offline/failure behavior.
 - No automatic cloud sync, OAuth token, direct Drive SDK, or additional cloud cost introduced. Android tests/build and real-device validation NOT RUN.
+
+
+## RISK-0039 — plan-isolation and random-selection correctness not implemented
+- Component: NC-BACKEND / D1 / WhatsApp issuance.
+- Status: OPEN — REQUIREMENT SPECIFIED, SOURCE NOT IMPLEMENTED.
+- Risk: current reservation source selects the oldest AVAILABLE card by `created_at, id` and does not filter by `plan`. Without plan-aware filtering, a 5 GB request could receive a 10 GB card; deterministic FIFO also exposes inventory order. A naive random offset can introduce modulo bias, and a non-conditional update can double-reserve under concurrency.
+- Required mitigation: canonical allow-listed plan values; category+plan+AVAILABLE filtering; Web Crypto CSPRNG with rejection sampling; conditional atomic claim and bounded collision retry; idempotency comparison includes plan; concurrency and replay tests.
+- Gate: do not implement until Android backup/restore verification gate and approved inventory ingestion/sync contract are closed. No customer sends or production activation.
+
+## RISK-0040 — payment-method declaration is not payment settlement evidence
+- Component: NC-WHATSAPP / Orders / Payment policy.
+- Status: OPEN — OWNER POLICY DECISION REQUIRED BEFORE ISSUANCE.
+- Risk: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY only declares a method; it does not prove receipt or settlement. Treating it as proof may issue stock without payment.
+- Required mitigation: owner must explicitly define whether the declaration is sufficient for reservation/issuance or whether separate admin/provider verification is required. Do not infer this policy from the feature request.
