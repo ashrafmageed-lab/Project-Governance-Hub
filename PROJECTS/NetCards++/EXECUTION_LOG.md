@@ -166,3 +166,15 @@
 - Updated Draft PR #7 title/body and verified GitHub now reports mergeable=true; it remains Draft, open, and not merged.
 - Tests remain NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or production changes.
 - Important remaining liveness gap: a worker crash after claiming an event can leave PROCESSING indefinitely. This patch intentionally does not reclaim it; safe recovery needs fencing/checkpoints so a stale worker cannot commit side effects after another worker takes over.
+
+
+
+## VER-0010 — Dead-letter visibility added to operations dashboard (2026-12-26)
+- Component: NC-BACKEND / Operations / QA.
+- Updated `operations.js` summary and message listing to expose `dead_letter_messages`, `max_attempts`, `next_attempt_at`, `dead_lettered_at`, and `isDeadLetter`; added optional `deadLetter=true` filter.
+- Updated Worker operations messages route to pass the filter.
+- Updated dashboard to display dead-letter count, next retry time, and dead-letter status. No manual requeue or send action was added.
+- Updated Python operations regression harness to apply migration 0005 and include a dead-letter record in expected metrics.
+- Latest working branch SHA: `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`; compare to protected Gravity baseline: 13 commits ahead / 0 behind, 11 changed files.
+- Draft PR #7 remains open, Draft, mergeable=true, not merged; target/base SHA remains Gravity `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- Tests remain NOT RUN. No CI runner, CircleCI, GitHub Actions, deployment, or real WhatsApp send used.
