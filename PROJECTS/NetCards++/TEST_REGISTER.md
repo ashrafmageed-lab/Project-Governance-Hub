@@ -505,3 +505,9 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - AUD-BACKUP-014: legacy exact replay and injected import failure/receipt rollback test sources added. NOT RUN.
 - AUD-IMPORT-002: added empty-source replace guard/test; fixed CategoriesScreen file picker to route through TextFiles and the same import parser/repository. Atomic trigger rollback, invalid-row rejection, empty-source guard, and non-replace append tests are all WRITTEN / NOT RUN.
 - No Android build, Room schema generation, Robolectric or UI test was executed.
+
+
+### Local verification runner — 2026-12-26
+- Added scripts/verify-room-v2-backup-v3.ps1. It records branch/HEAD SHA, checks clean worktree, runs testDebugUnitTest and assembleDebug, captures logs and summary, and copies generated app/schemas JSON into the local evidence folder.
+- Script itself NOT RUN / NOT PowerShell-validated here. No test/build result exists yet. Run only on the exact branch checkout and report the SHA printed in SUMMARY.txt.
+- Local output directory test-results/ is gitignored; generated Room schema in app/schemas is not ignored and must be reviewed before committing.

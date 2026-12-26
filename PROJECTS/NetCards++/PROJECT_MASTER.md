@@ -166,3 +166,7 @@
 - Replace mode rejects invalid rows and empty/all-duplicate input before deleting AVAILABLE stock.
 - Additional test sources cover category UUID uniqueness, dangling references, legacy receipt rollback, empty source protection. All Android tests/build/schema generation remain NOT RUN.
 - Latest Android source head: 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3; Draft PR #3 targets PR #2 branch and remains unmerged.
+
+
+### Local test execution support — 2026-12-26
+- Added a Windows PowerShell helper scripts/verify-room-v2-backup-v3.ps1 to run the exact local test/build batch and collect logs/schema output. It is not a CI service and has not been executed. All Android tests/build/schema generation remain NOT RUN.

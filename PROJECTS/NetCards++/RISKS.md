@@ -327,3 +327,7 @@
 
 ### RISK-0035 additional mitigation — empty source
 - Replace mode now also rejects an empty or all-duplicate source when no valid cards remain, preventing accidental deletion of all AVAILABLE stock from an empty file. UI exposes a synthetic validation message. Test source added, NOT RUN.
+
+
+### RISK-0037 mitigation progress — local evidence runner
+- Added a local PowerShell runner to capture exact SHA, Android test/build logs, and generated Room schema JSON in one evidence directory. The script is not yet executed or validated; risk remains OPEN until local build/schema/test evidence is inspected.

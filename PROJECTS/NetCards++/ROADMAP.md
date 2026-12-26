@@ -258,3 +258,7 @@
 - Empty/all-duplicate replace source is rejected to prevent accidental clearing of AVAILABLE stock.
 - Added tests for category UUID uniqueness, dangling category references, legacy receipt rollback, and empty replace source. All remain NOT RUN.
 - Latest source head 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3; Draft Android PR #3 remains open/unmerged.
+
+
+### Exact-SHA local verification support — 2026-12-26
+- Added scripts/verify-room-v2-backup-v3.ps1 for the owner’s Windows checkout. It runs unit/Robolectric tests and assembleDebug, records branch/HEAD SHA, captures logs, and collects generated Room schema JSON. The script has not been run; this does not change test status.

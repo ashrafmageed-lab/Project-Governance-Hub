@@ -345,3 +345,10 @@
 - DEC-0008 review wording corrected in Home empty state and History empty state; administrative export is explicitly labeled as inventory administration, not customer delivery.
 - Repeated independent source inspection of Entities, migration, DAO, BackupManager, import ViewModels, Compose screens, and new test fixtures. Python/SQLite reproduction confirms migration index names, row preservation, FK check, receipt index, and four fresh seed categories with distinct UUIDs. Separate SQL transaction reproduction confirms rollback restores old stock. These are isolated SQL checks only.
 - Tests/build remain NOT RUN; Room schema JSON remains pending KSP generation by a real build. No Actions/CircleCI, no merge, no deployment, no real WhatsApp send.
+
+
+## VER-0018 — local exact-SHA verification runner (2026-12-26)
+- Added scripts/verify-room-v2-backup-v3.ps1 to Android child branch. It requires the intended branch and a clean worktree, captures the current branch + exact HEAD SHA, runs testDebugUnitTest and assembleDebug separately, saves per-command logs and SUMMARY.txt under test-results/room-v2-backup-v3-<sha>-<timestamp>, and copies generated Room schema JSON files from app/schemas into the evidence folder.
+- Added /test-results/ to .gitignore so local logs do not pollute Git status; generated app/schemas remains visible for review/commit after KSP generation.
+- The script is a local helper only. It has NOT been executed or PowerShell-validated in this environment. It does not use GitHub Actions or CircleCI and does not upload/send anything.
+- Latest Android source head: 628f4a7e10d31558180af04336143b85c1c45185. Draft Android PR #3 remains open/unmerged.

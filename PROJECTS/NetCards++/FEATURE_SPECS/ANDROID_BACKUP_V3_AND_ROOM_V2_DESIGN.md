@@ -161,3 +161,7 @@ Tests written but NOT RUN: migration preservation/rollback; backup v3 export/rep
 - Replace-mode import also rejects empty/all-duplicate source to avoid clearing AVAILABLE stock from an empty file.
 - CategoriesScreen document picker now routes selected files through TextFiles and the same validation/atomic import path; the earlier no-op callback is removed.
 - Additional source tests remain NOT RUN. Android build, generated Room schema JSON, Robolectric and Compose UI tests remain NOT RUN. These corrections do not close the implementation gate.
+
+
+## 16. Local verification runner — 2026-12-26
+A Windows PowerShell helper was added at scripts/verify-room-v2-backup-v3.ps1. It verifies branch and clean worktree, records current HEAD SHA, runs testDebugUnitTest and assembleDebug, captures logs/summary, and copies generated Room schema JSON into test-results. The output directory is gitignored; app/schemas is intentionally not ignored. The helper itself has not been executed or PowerShell-validated here; it is not evidence of a test or build PASS.
