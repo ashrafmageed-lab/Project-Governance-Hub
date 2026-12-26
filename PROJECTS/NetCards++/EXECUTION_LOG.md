@@ -488,3 +488,34 @@
 - Android/Backend tests and builds: NOT RUN.
 - No GitHub Actions, CircleCI, app code changes, merge, deployment, or WhatsApp send.
 - Independent post-change review and live Windows acceptance remain outstanding.
+
+## VER-TEST-PACKS-0003 — Android helper evidence isolation (2026-12-26)
+
+### Owner authorization
+The owner explicitly approved a narrowly scoped change to the single Android helper file `scripts/verify-room-v2-backup-v3.ps1`, solely to move verification evidence outside the Android repository. No other Android application/source file was authorized or changed.
+
+### Android change
+- Added optional `-EvidenceRoot` parameter.
+- Default evidence root is now `%LOCALAPPDATA%\NetCardsPP\TestEvidence`; if LOCALAPPDATA is unavailable, the script requires an explicit external path.
+- Rejects an evidence root equal to or inside the Android repository.
+- Writes the run directory, logs, SUMMARY.txt, and copied Room schema JSON under the selected external root.
+- Existing test/build commands, branch/SHA/clean-tree preflight, and Gradle version checks were not intentionally changed.
+
+### Governance runner integration
+- The Test Packs runner now creates `android-helper` under the active pack evidence directory and passes it to the Android helper using `-EvidenceRoot`.
+- The Android audited head in the Test Packs manifest was updated to the actual helper-change commit.
+
+### Commits
+- Android helper external evidence support: `cc49ae4696edc10bc13764134f31f277c99a2ec5`.
+- Android evidence path guard: `ecf0230f08b841fab8ae5e493854b723ee346db5`.
+- Android external default: `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Governance runner integration: `d175220f4fd7731dac2e14b2b4b371ecfff7b566`.
+- Governance manifest Android SHA pin: `d380e72ca47dfa0e782d5eea973592d1edaf9e4d`.
+
+### Verification
+- GitHub source files re-fetched after updates; exact content and latest PR heads checked.
+- Static source inspection: completed.
+- PowerShell parser validation: NOT RUN.
+- Windows execution: NOT RUN.
+- Android tests/build/Room schema generation: NOT RUN.
+- No CI, merge, deployment, or WhatsApp send.
