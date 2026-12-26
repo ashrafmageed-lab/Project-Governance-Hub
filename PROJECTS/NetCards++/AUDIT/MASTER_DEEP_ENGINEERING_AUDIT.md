@@ -321,3 +321,9 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - No Gradle build, Room schema generation, test, CI, PowerShell/device/backup restore verification, or test pack was run.
 - No data was read or changed; no migration, merge, branch deletion, force push, production action, D1/Worker/Meta operation, real WhatsApp send, or paid service.
 - Next review must verify that all soft-delete paths retain `issuedAt`, the restore semantics match legacy data, and the warning barrier does not get mislabeled as admin authorization.
+
+## APR-0010 — Android credential export PIN gate — 2026-12-26
+- Owner approved requiring administrator PIN before every card export.
+- Source changes are on Android PR #3 at eaec31b573f49a9cad1ed760e4912aa6e1080508: PIN verification before share, no-PIN fail-closed guidance, and current-PIN verification before changing an existing PIN.
+- The PIN gate does not touch the Backend/WhatsApp fulfillment path; customers still receive cards automatically without Android app entry or PIN.
+- Source wiring was inspected, but build/tests/device checks are NOT RUN. Four-digit PIN with no persistent throttling or Keystore-bound protection remains a residual risk. Status CODED / VERIFICATION PENDING, not VERIFIED.
