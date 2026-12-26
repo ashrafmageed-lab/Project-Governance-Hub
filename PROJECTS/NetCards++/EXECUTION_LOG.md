@@ -452,3 +452,8 @@
 - `backend/package.json` has no declared dependencies and `backend/package-lock.json` is absent; removed `npm ci` rather than invoking a command that would fail or modify dependency state.
 - Confirmed Android helper exists at `scripts/verify-room-v2-backup-v3.ps1` on the pinned Android branch.
 - Runner now records available local toolchain versions in its evidence summary. Still NOT PowerShell-validated or executed.
+
+
+### Test ID attribution clarification — 2026-12-26
+- `NC-BE-WEBHOOK-002` is excluded only from canonical ID-level attribution until historical mapping is resolved. The full Node test suite still executes all current declarations; no source test was skipped or removed.
+- `NC-AND-SMOKE-003` remains a separate instrumentation/device gate and is not executed by the JVM/Robolectric helper.
