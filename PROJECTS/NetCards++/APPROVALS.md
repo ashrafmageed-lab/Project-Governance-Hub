@@ -45,3 +45,13 @@
 - Allowed: read existing governance records and source snapshots; define remediation order, dependencies, acceptance criteria, owner decisions, and deferred test coverage; update Governance Hub planning records.
 - Not allowed by this approval: changing Android or Backend source, tests, schemas, migrations, runtime configuration, branches or PR metadata; running tests/builds/CI; changing deployed services or D1; sending WhatsApp messages; merging PRs; production deployment; enabling real customer fulfillment; paid services.
 - Any implementation stage, test execution, business-policy choice, destructive action, merge, or deployment requires its own explicit authorization under the project constitution.
+
+
+## APR-0009 — Phase 4 first Android inventory-integrity wave
+- Status: APPROVED / LIMITED IMPLEMENTATION SCOPE
+- Date: 2026-12-26.
+- Owner authorization: the owner's response "٤" authorized the first Phase 4 implementation wave only, as proposed: Android inventory-state integrity.
+- Allowed scope: source changes on the existing Android implementation PR branch for AUD-AND-004 (trash restore state preservation), AUD-AND-002 (guarded local undo and explicit local-only confirmation), and a protective confirmation before credential export/share under AUD-AND-003; add corresponding test source without executing it; update this Governance Hub.
+- Constraints: preserve the existing Android app and Offline operation; no Room schema/migration change unless separately authorized; no user-data access or mutation; no build, test execution, CI, or device operation; no GitHub Actions or CircleCI; no merge, branch deletion, force push, deployment, real WhatsApp send, or paid service.
+- Explicit limitation: this authorization does not approve inventing or enabling a role-based admin authorization model. The export confirmation is a warning barrier only; actual role enforcement remains an owner decision.
+- Test execution remains separately gated and deferred; all newly written tests are NOT RUN.
