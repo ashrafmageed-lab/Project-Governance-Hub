@@ -933,3 +933,8 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Verified `backend/package.json` declares no dependencies and `backend/package-lock.json` is absent. The manifest therefore does NOT run `npm ci`; it invokes the declared Node check/test scripts and four standalone Python scripts directly.
 - Runner now records PowerShell, OS, Git, Node, npm, Python launcher/interpreter, and Java version metadata where available.
 - Android helper path was verified at the pinned Android branch. PowerShell execution remains NOT RUN.
+
+
+### ID attribution clarification
+- `NC-BE-WEBHOOK-002` is not used as a canonical ID-level PASS claim until source-history review resolves the mismatch. This does NOT remove or skip the corresponding current Node test declaration: full `npm test` still executes all current test declarations.
+- `NC-AND-SMOKE-003` is excluded from the Android JVM helper because it is an instrumentation/device test; it remains a separate device/emulator gate.
