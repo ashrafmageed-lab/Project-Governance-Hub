@@ -458,7 +458,7 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 - Owner approved implementation of AUD-AND-001 / RISK-0001.
 - Android source now contains a Keystore-backed AES-256-GCM field-encryption design with stable UUID AAD, Room v2→v3 transactional table rebuild, v1→v2→v3 migration path, and one-time SQLite secure-delete/WAL/VACUUM cleanup.
 - Portable encrypted backup v3 remains unchanged; legacy v2 import is still explicitly confirmed and writes encrypted local rows.
-- Implementation is CODED / VERIFICATION PENDING. Android source commit: 713661a74fda243c6b3c4a8cf63280af4ac58790. Android PR #3 remains Draft/open/unmerged.
+- Implementation is CODED / VERIFICATION PENDING. Android source commit: bbbc4aa354fb3b515d2be5067d1ee64572d9842d. Android PR #3 remains Draft/open/unmerged.
 - No build, test, generated Room schema, CI, physical-device migration or restore drill has run. No user data was read or changed.
 - Wave 2 is NOT COMPLETE. Before any release/update to existing stock, require a verified encrypted portable backup, exact-SHA migration and backup tests, generated schema review, physical-device upgrade/restore and independent security/DB review. Do not start Android→D1 sync before these gates close.
 - Keystore recovery remains dependent on the owner-held encrypted portable backup/passphrase; key escrow/rotation is not implemented. No merge, deployment or production action is authorized.
