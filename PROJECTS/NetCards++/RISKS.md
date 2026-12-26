@@ -87,3 +87,11 @@
 - Evidence: CONTINUATION_PROMPT_AR.md still describes schema version 3 and 57 tests, calls Android repository read-only, and proposes an Android L7 copy inside Backend.
 - Impact: future agents may work from false status or create a duplicate Android implementation, violating the project constitution.
 - Required action: replace with a prompt grounded in live repository state and canonical governance documents; Android work must remain in the original Android repository.
+
+
+## RISK-0015 — Backend PR #6 diverges from existing PR/integration chain
+- Component: NC-BACKEND / Governance.
+- Status: OPEN — confirmed by GitHub compare.
+- Evidence: PR #6 head b9882904c3f20b99f4406e237c186186d880e720 is 4 commits ahead of master, 45 commits behind the PR #3 branch tip, and 8 commits behind integration/reconcile-pr1-pr2-pr3-2026-12-26; the integration branch itself is 8 commits ahead of master. Shared modified files include index.js, outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, and tests.
+- Impact: direct merge can overwrite or duplicate webhook/idempotency/UNKNOWN/lease fixes and create competing implementations, violating the linear branch-chain protocol.
+- Required action: choose one canonical integration head, reconcile PR #6 changes onto that head with a reviewed diff, and preserve existing UNKNOWN/lease behavior. Do not rebase, force-push, close, delete, or merge branches without owner approval.
