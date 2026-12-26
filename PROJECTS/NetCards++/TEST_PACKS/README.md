@@ -82,3 +82,12 @@ Direct invocation example:
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-room-v2-backup-v3.ps1 -EvidenceRoot "$env:LOCALAPPDATA\NetCardsPP\TestEvidence\manual-android-run"
 ```
 The helper still validates its pinned branch, exact HEAD SHA, and clean working tree before running. Its test/build execution remains separate from source review; do not call it successful until the actual SUMMARY.txt and logs have been inspected.
+
+
+## Owner-directed test deferral — 2026-12-26
+
+- Owner instruction: defer **all test execution** until 2026-12-27. Do not execute any test pack or standalone/manual test today.
+- Scope includes PACK-QUICK, PACK-ANDROID, PACK-BACKEND, PACK-DATABASE, PACK-CONTRACT, PACK-CRITICAL, and all PACK-RELEASE/manual gates (including device/emulator, physical backup/restore, and schema-verification tests).
+- Tomorrow's execution must use the approved pack runner and exact pinned repository SHAs, with clean working trees and evidence captured outside repositories. Recheck current branch/HEAD pins and prerequisites before running; if any pin differs, stop and update governance first.
+- This is a deferral, not a test result: all tests remain NOT RUN / PENDING. No test is marked passed, failed, or verified by this scheduling note.
+- No automatic or scheduled execution is configured. The owner/operator must initiate the packs tomorrow. GitHub Actions remain prohibited and CircleCI remains unauthorized.
