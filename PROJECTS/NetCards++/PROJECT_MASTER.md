@@ -176,3 +176,13 @@
 - Android backup export now offers saving the encrypted JSON through the system document picker (Google Drive can be selected if its provider is installed/configured) as well as the existing generic share action. Restore supports opening a backup file through the system picker or manual paste.
 - This is SAF provider integration, not direct Google Drive API integration or automatic cloud synchronization. Device/provider roundtrip must be tested before calling it verified.
 - BackupDocumentIO bounded I/O and unit tests are source-written; Android build/tests and physical-device Drive validation NOT RUN.
+
+
+## Owner-approved feature requirement — Al-Bahr Al-Mabni plans and random card selection (2026-12-26)
+- Category: `المبنى البحري`; plans: `5 GB` and `10 GB` stored as the card `plan` attribute, not separate top-level categories.
+- WhatsApp customer flow: choose category, choose plan, declare payment method, then confirm according to owner-approved payment policy.
+- Random selection applies to existing AVAILABLE card records only; do not generate or alter stored passwords. Selection must be uniform within exact category+plan using Web Crypto CSPRNG/rejection sampling, followed by an atomic conditional claim.
+- Android remains offline inventory administration only; all customer fulfillment remains WhatsApp-only (DEC-0008).
+- Full specification: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`.
+- Status: REQUIREMENT APPROVED / SPECIFICATION RECORDED / IMPLEMENTATION NOT STARTED. Android backup/restore gate remains open; no backend work or sync before closure unless the owner explicitly approves an exception.
+- Payment-method declaration is not proof of settlement. Owner must decide the payment policy before issuance is implemented.
