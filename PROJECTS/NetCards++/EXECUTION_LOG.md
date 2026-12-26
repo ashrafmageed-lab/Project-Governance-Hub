@@ -769,3 +769,13 @@ This section is the required status separation for all findings recorded in this
 - Complete webhook and outbound failure/recovery path trace, including stale lease, UNKNOWN outcomes, and callback ordering.
 - Complete backup/export/restore edge-case trace and status ownership rules.
 - Independent specialist challenge review, then publish a consolidated Phase 1 exit report. Phase 2/implementation is not authorized by this in-progress report.
+
+
+### Phase 1 — field ownership and callback edge-case trace
+- Category/card identity: Android UUID stable IDs vs Backend TEXT IDs; no mapping/sync acceptance exists.
+- Content ownership: Android owns local username/password/plan source data; Backend must encrypt password before D1 persistence. Current Room password remains plaintext.
+- Status ownership: Android local AVAILABLE/ISSUED/TRASH must not overwrite Backend's central reservation/issuance/delivery lifecycle. Legacy V2 restore generates new UUIDs; V3 preserves UUIDs.
+- Central-only entities: customer, session, order, payment claim, provider message ID, attempts, provider status.
+- Delivery callback race: `applyDeliveryStatus` returns `not_found` when provider_message_id is unknown; Worker ignores that result and marks the webhook event PROCESSED. A callback arriving before provider ID persistence can be lost. Recorded as AUD-BE-002.
+- Backend reservation remains FIFO/category-only; no plan filter or random selection. Approved plan-isolation/random-selection requirement remains unimplemented (RISK-0039).
+- These are source-level observations only; no D1 runtime or concurrency test was run.
