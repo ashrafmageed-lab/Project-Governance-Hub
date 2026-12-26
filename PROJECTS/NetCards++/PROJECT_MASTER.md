@@ -218,3 +218,13 @@
 - Governance test-pack pins and stale test-register details were corrected. No application repository was changed.
 - All tests remain NOT RUN / DEFERRED until 2026-12-27. No build, CI, deployment, live D1, or WhatsApp send was run.
 - Phase 1 architecture/data-flow audit is NOT STARTED and remains gated on explicit owner direction.
+
+
+## Live checkpoint — AUDIT-MASTER-001 Phase 1 — 2026-12-26
+- Owner authorized Phase 1 after Phase 0. Phase 1 is IN PROGRESS / READ-ONLY.
+- Current source pins: Android PR #3 `7955e4f404614825311d8173f2d07cc827ab6bdf`; Backend PR #7 `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Android local Room CRUD/import/backup is source-traced; no Android→D1 sync/network/outbox path is present in PR #3 tree and INTERNET permission is absent. Card passwords remain plaintext in Room; backup envelope encryption is separate.
+- Backend inbound webhook/session/reply-outbox path is source-traced. Customer CONFIRM does not create an order. Admin-only reservation/confirmation exists. Outbound dispatcher/provider client/card composer are not wired to the Worker or an automatic trigger. Delivery callbacks update outbound_messages only; no order/card delivered_at archive is present.
+- New Phase 1 findings: AUD-SYNC-001 (critical), AUD-AND-001 (high), AUD-AND-002 (owner decision), AUD-SEC-001 (high, conditional configuration), AUD-BE-001 (high). Existing risks are cross-referenced in RISKS.md.
+- No app source/tests/migrations/branches/PR metadata were changed. No tests/build/CI/deploy/live D1/Meta/WhatsApp send was run. All packs remain deferred until 2026-12-27.
+- Phase 1 remains IN PROGRESS; Phase 2 has not started.
