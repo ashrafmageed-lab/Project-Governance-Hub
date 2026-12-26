@@ -779,3 +779,10 @@ This section is the required status separation for all findings recorded in this
 - Delivery callback race: `applyDeliveryStatus` returns `not_found` when provider_message_id is unknown; Worker ignores that result and marks the webhook event PROCESSED. A callback arriving before provider ID persistence can be lost. Recorded as AUD-BE-002.
 - Backend reservation remains FIFO/category-only; no plan filter or random selection. Approved plan-isolation/random-selection requirement remains unimplemented (RISK-0039).
 - These are source-level observations only; no D1 runtime or concurrency test was run.
+
+
+### Phase 1 — additional Android fulfillment-boundary finding
+- Android `CategoriesScreen.kt:165-166` exports all category cards and invokes WhatsAppShareHelper.shareViaChooser; `305-306` shares available cards before purge.
+- `WhatsAppShareHelper.kt:33-56` can explicitly target WhatsApp/WhatsApp Business or open ACTION_SEND chooser.
+- This is a manual credential-sharing route outside D1 and can bypass DEC-0008 central delivery audit. It is not an automatic send, but it is reachable and export-all includes issued credentials.
+- Recorded as AUD-AND-003 (HIGH / OPEN / OWNER POLICY CLARIFICATION REQUIRED). Preserve the legacy export/share capability until the owner defines the administrative-only boundary; no code changed.
