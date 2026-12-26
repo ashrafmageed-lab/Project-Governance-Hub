@@ -371,3 +371,12 @@
 - Existing Android backup/restore gate remains OPEN: Android build/Robolectric tests, generated Room schema review, and physical-device Google Drive save→restore are NOT RUN. Backend inventory sync and issuance prerequisites also remain open.
 - Payment-method selection is a declaration, not settlement proof; owner policy decision required before customer issuance.
 - No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp sends, and no change to protected Gravity.
+
+
+## VER-TEST-GOV-0001 — Audit of unified layered testing and feature test overlap (2026-12-26)
+- Reviewed live Governance Protocol, canonical TEST_REGISTER, and Al-Bahr feature specification on the current governance branch.
+- Confirmed the anti-overlap design is already approved: one test has one responsibility; prove behavior at the lowest suitable layer; higher layers verify component collaboration rather than repeat the same assertion; packs are selectors of canonical IDs, not duplicated test inventories.
+- Confirmed important status distinction: policy is APPROVED, but implementation is still PROPOSED / NOT IMPLEMENTED. Complete source inventory, duplicate/orphan classification, pack manifests, and runner wiring are not yet evidenced.
+- Clarified PLAN-001..PLAN-015 are feature acceptance requirement IDs, not Test IDs. They must map to canonical tests; no one-to-one test creation is allowed without demonstrating a gap.
+- No application files or test files changed; no test/build was run. No CI, merge, deployment, or WhatsApp send.
+- Tomorrow's computer session is reserved for the Android exact-SHA local verification batch only; backend remains a separate component and must not be mixed into Android results.
