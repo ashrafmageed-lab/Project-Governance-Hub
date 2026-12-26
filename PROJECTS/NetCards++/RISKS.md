@@ -369,3 +369,11 @@
 - Android PR #3 runner now supports system Gradle fallback when the project Wrapper launcher/JAR are absent, while enforcing the exact Gradle version declared by the repository (`9.3.1`). It records the selected toolchain and Java version.
 - Android source commit: `8182df783634e049c171349ffa327204997896ff`; script blob: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
 - The script has not been run or PowerShell-validated. The runner precondition is corrected in source, but the overall unified test-system risk remains OPEN because canonical ID mapping, pack manifests, and actual test execution remain incomplete. Android build/test/schema evidence is still pending.
+
+
+### RISK-0041 mitigation progress — Android canonical test mapping
+- Status: ANDROID SOURCE-TO-ID MAPPING COMPLETE / EXECUTION AND GLOBAL TEST-SYSTEM IMPLEMENTATION OPEN.
+- At Android PR #3 exact source SHA \`8182df783634e049c171349ffa327204997896ff\`, all 48 local JUnit methods and the one instrumentation method were inspected and mapped one-to-one to canonical IDs in TEST_REGISTER. Existing IDs were retained; new IDs were assigned to existing test methods only. No test definitions were duplicated or removed.
+- Remaining implementation gaps: Backend method-to-ID mapping; complete cross-component mapping and overlap adjudication; test-pack manifests and runner wiring; actual Android execution evidence and schema review.
+- Scope risks retained: DAO dispense/undo tests require DEC-0008 call-site/administrative-scope review; legacy DAO restore tests require reachability/lifecycle review against BackupManager v3; MessageTemplate call sites require DEC-0008 review; SAF/Drive physical-device test remains absent.
+- All mapped tests remain NOT RUN. Mapping completion is not test success. Do not close RISK-0041 or RISK-0037/0038.
