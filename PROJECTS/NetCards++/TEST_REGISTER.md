@@ -1057,3 +1057,15 @@ No test source, selector, pack command, or test result was changed by registerin
 | NC-AND-CRYPT-012 | Schema/Build | Run KSP Room schema export at exact SHA; review v3 JSON and verify migration SQL/schema identity. | REV-AND-002 / APR-0011 | REQUIRED / NOT RUN |
 
 - No tests/build were run as part of this review. All rows remain NOT RUN.
+
+### APR-0011 exact-SHA verification batch — Android source 4d63aef786ef83c2ef2de03a64f867e3d2820cad
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-CRYPT-009 | Database/Migration | Migrate 257 cards across two keyset batches and verify all IDs, stable UUIDs, category refs, names, passwords, plans, statuses and timestamps. | REV-AND-003 / APR-0011 | SOURCE ADDED / NOT RUN |
+| NC-AND-CRYPT-010 | Database/Startup | Verify fresh database onCreate marks legacy cleanup complete and does not invoke the old-data cleanup path; upgraded legacy database still runs cleanup once. | REV-AND-001 / APR-0011 | SOURCE ADDED / NOT RUN |
+| NC-AND-CRYPT-011 | Database/Failure | Verify WAL checkpoint busy/failure is fail-closed and recoverable without data loss or falsely marking cleanup complete. | REV-AND-001 / APR-0011 | REQUIRED / NOT RUN |
+| NC-AND-CRYPT-012 | Schema/Build | Run KSP schema generation, inspect Room v3 JSON and validate schema/migration alignment. | REV-AND-002 / APR-0011 | SCRIPT PREPARED / NOT RUN |
+
+- Windows batch: `.scripts/verify-room-v2-backup-v3.ps1 -ExpectedCommitSha 4d63aef786ef83c2ef2de03a64f867e3d2820cad`
+- The script requires the exact branch and SHA, clean worktree and project's Gradle version; runs KSP, unit/Robolectric tests and assembleDebug; stores evidence and generated schemas outside the repo.
+- Script itself is NOT PowerShell-validated. No Gradle command or test has been run. All results remain NOT RUN.
