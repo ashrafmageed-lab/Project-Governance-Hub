@@ -285,3 +285,9 @@
 - After that, run Backend and Android batches separately on their pinned clean checkouts and retain the exact evidence folders. Do not infer individual Test ID PASS from a suite-level result.
 - Remaining manual/release gates remain unchanged: Android instrumentation and physical Drive roundtrip, generated Room schema review, real D1/Worker integration/scheduling, security/recovery review, and owner-approved staging.
 - No test/build/CI was run as part of creating the pack system.
+
+
+### Test pack implementation audit correction — 2026-12-26
+- Backend command paths were checked against the actual PR #7 changed-file list and `backend/package.json`; commands now run from `backend/`.
+- Removed dependency installation because the audited Backend package has no dependencies and no lockfile. Runner captures local toolchain metadata.
+- Next action remains PowerShell validation, then PACK-QUICK before full test batches.
