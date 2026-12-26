@@ -138,6 +138,10 @@ foreach ($command in @($pack.commands)) {
     $commandIndex++
     $repoKey = [string]$command.repository
     $repoPath = $repoPaths[$repoKey]
+    $workingDirectory = $repoPath
+    if (-not [string]::IsNullOrWhiteSpace([string]$command.workingDirectory)) {
+        $workingDirectory = Join-Path $repoPath ([string]$command.workingDirectory)
+    }
     $logPath = Join-Path $runDir ("{0:D2}-{1}.log" -f $commandIndex, $command.kind)
     $display = ""
     $exitCode = 1
@@ -147,7 +151,14 @@ foreach ($command in @($pack.commands)) {
         $commandStatus = "SKIPPED"
         $display = "Skipped because an earlier command failed."
     } else {
-        Push-Location $repoPath
+        if (-not (Test-Path -LiteralPath $workingDirectory)) {
+            $commandStatus = "BLOCKED"
+            $display = "Working directory not found: $workingDirectory"
+            $exitCode = 2
+            $failed = $true
+            $display | Set-Content -LiteralPath $logPath -Encoding UTF8
+        } else {
+        Push-Location $workingDirectory
         try {
             switch ([string]$command.kind) {
                 "npm" {
@@ -201,6 +212,7 @@ foreach ($command in @($pack.commands)) {
             $failed = $true
         } finally {
             Pop-Location
+        }
         }
     }
 
