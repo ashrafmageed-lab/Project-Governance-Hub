@@ -995,7 +995,7 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 
 ### Current source pin and status
 - Android branch: android/room-v2-backup-v3.
-- Latest Android source commit: 713661a74fda243c6b3c4a8cf63280af4ac58790.
+- Latest Android source commit: bbbc4aa354fb3b515d2be5067d1ee64572d9842d.
 - Android PR #3 remains Draft/open/unmerged.
 - Source-level review only. No Gradle build, KSP/Room schema generation, unit/Robolectric/UI test, PowerShell test pack, physical-device migration, backup restore drill, CI, or runtime operation was performed.
 - No user inventory or production data was accessed or changed. No merge, deployment, real WhatsApp send, or paid service.
