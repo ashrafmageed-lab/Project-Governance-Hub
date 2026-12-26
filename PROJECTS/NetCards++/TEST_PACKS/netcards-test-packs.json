@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "cc49ae4696edc10bc13764134f31f277c99a2ec5"
+      "commit": "ecf0230f08b841fab8ae5e493854b723ee346db5"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
