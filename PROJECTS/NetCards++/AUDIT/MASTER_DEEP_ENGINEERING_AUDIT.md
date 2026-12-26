@@ -357,3 +357,10 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - Added fresh database startup test and cleanup-marker isolation.
 - Prepared exact-SHA Windows script requiring branch, SHA and clean worktree; it runs KSP, unit/Robolectric tests and assembleDebug and captures generated Room schemas/logs outside the repo. Script NOT executed or PowerShell-validated.
 - REV-AND-002 remains open pending generated schema JSON. Checkpoint-busy behavior and physical-device migration/restore remain unverified.
+
+
+## APR-0012 source review addendum — 2026-12-27
+- Android: AUD-AND-005/006/007/008 have source corrections on PR #3: lifecycle PIN relock; 10 MiB strict UTF-8 streaming import with IO dispatcher; backup JSON/crypto on Default dispatcher; atomic Room full reset with accurate failure reporting. Latest head d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd. All CODED / VERIFICATION PENDING.
+- Backend: AUD-SEC-001 source correction on PR #7 connects fail-closed runtime config validation to Worker entry and defaults APP_ENV to production. Conversation CAS projection defect also corrected by selecting last_event_id. Latest head 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
+- Remaining critical customer fulfillment and sync gaps remain blocked by missing payment policy, card ingestion/key lifecycle, trigger/service-window/media wiring and D1 concurrency evidence. No speculative live order/issuance behavior added.
+- No tests, builds, CI, device checks, D1 operations, deployment, WhatsApp sends, or merge occurred.
