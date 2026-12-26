@@ -295,3 +295,9 @@
 - Important compatibility limitation: legacy v2 exports do not contain stable identities. A receipt blocks exact payload replay only; it cannot prove that a separately re-exported v2 snapshot is the same logical inventory. No unsafe dedupe by names/passwords/category labels is allowed.
 - No Android source code changed in this design checkpoint. No migration, build, Room test, Robolectric run, merge, or deploy occurred.
 - Next execution: create one child branch from Android PR #2 head, implement Room migration + stable IDs + v3 backup/restore + strict validation + atomic replace import + tests; keep Draft/unmerged and record exact SHA evidence. No GitHub Actions or CircleCI.
+
+
+### Implementation branch prepared
+- Created Android child branch `android/room-v2-backup-v3` from exact PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
+- Branch is currently source-identical to PR #2; no Android source files or commits have been added yet.
+- It is reserved for the Room v2 / backup payload v3 implementation described in the design spec. Do not merge PR #1/#2 or change main.
