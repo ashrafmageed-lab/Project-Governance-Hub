@@ -4,6 +4,10 @@ param(
     [ValidateSet("PACK-QUICK", "PACK-ANDROID", "PACK-BACKEND", "PACK-DATABASE", "PACK-CONTRACT", "PACK-CRITICAL", "PACK-RELEASE")]
     [string]$PackId,
 
+    [Parameter(Mandatory = $true)]
+    [ValidatePattern("^[0-9a-fA-F]{40}$")]
+    [string]$ExpectedGovernanceSha,
+
     [string]$AndroidRepoPath = "",
     [string]$BackendRepoPath = "",
     [string]$EvidenceRoot = ""
@@ -11,279 +15,243 @@ param(
 
 $ErrorActionPreference = "Stop"
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$governanceRoot = (Resolve-Path (Join-Path $scriptRoot "..\..\..")).Path
 $manifestPath = Join-Path $scriptRoot "netcards-test-packs.json"
-if (-not (Test-Path -LiteralPath $manifestPath)) {
-    throw "Pack manifest not found: $manifestPath"
-}
+if (-not (Test-Path -LiteralPath $manifestPath)) { throw "Pack manifest not found: $manifestPath" }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 $pack = @($manifest.packs | Where-Object { $_.id -eq $PackId }) | Select-Object -First 1
 if ($null -eq $pack) { throw "Unknown pack: $PackId" }
 
-if ([string]::IsNullOrWhiteSpace($EvidenceRoot)) {
-    $EvidenceRoot = Join-Path $scriptRoot "evidence"
+$governanceExpectedBranch = [string]$manifest.governance.branch
+$governanceExpectedRemote = [string]$manifest.governance.remote
+if ([string]::IsNullOrWhiteSpace($governanceExpectedBranch) -or [string]::IsNullOrWhiteSpace($governanceExpectedRemote)) {
+    throw "Manifest governance branch/remote identity is missing."
 }
+if ([string]::IsNullOrWhiteSpace($EvidenceRoot)) {
+    if ([string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { throw "LOCALAPPDATA is unavailable; provide -EvidenceRoot outside all repositories." }
+    $EvidenceRoot = Join-Path $env:LOCALAPPDATA "NetCardsPP\TestEvidence"
+}
+$EvidenceRoot = [System.IO.Path]::GetFullPath($EvidenceRoot)
 New-Item -ItemType Directory -Path $EvidenceRoot -Force | Out-Null
-$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$runDir = Join-Path $EvidenceRoot "$PackId-$stamp"
-New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 
+$repoPaths = @{ governance = $governanceRoot; android = $AndroidRepoPath; backend = $BackendRepoPath }
+$repoMeta = @{ android = $manifest.auditedHeads.android; backend = $manifest.auditedHeads.backend }
 $results = New-Object System.Collections.Generic.List[object]
 $preflightErrors = New-Object System.Collections.Generic.List[string]
-$repoPaths = @{
-    android = $AndroidRepoPath
-    backend = $BackendRepoPath
-}
-$repoMeta = @{
-    android = $manifest.auditedHeads.android
-    backend = $manifest.auditedHeads.backend
-}
+$securityFindings = New-Object System.Collections.Generic.List[string]
 
+function Get-GitValue([string]$RepoPath, [string[]]$GitArgs) {
+    $value = & git -C $RepoPath @GitArgs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw "git $($GitArgs -join ' ') failed in $RepoPath : $value" }
+    return (($value | Out-String).Trim())
+}
 function Add-PreflightError([string]$Message) {
     $preflightErrors.Add($Message)
     Write-Warning $Message
 }
-
-function Get-GitValue([string]$RepoPath, [string[]]$GitArgs) {
-    $value = & git -C $RepoPath @GitArgs 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        throw "git $($GitArgs -join ' ') failed in $RepoPath : $value"
+function Assert-GovernanceIdentity {
+    $branchNow = Get-GitValue $governanceRoot @("branch", "--show-current")
+    $shaNow = Get-GitValue $governanceRoot @("rev-parse", "HEAD")
+    $dirtyNow = Get-GitValue $governanceRoot @("status", "--porcelain")
+    $remoteNow = Get-GitValue $governanceRoot @("remote", "get-url", "origin")
+    if ($branchNow -ne $governanceExpectedBranch) { throw "Governance branch changed: $branchNow" }
+    if ($shaNow -ne $ExpectedGovernanceSha) { throw "Governance SHA changed/mismatch: $shaNow" }
+    if ($remoteNow.TrimEnd("/") -ne $governanceExpectedRemote.TrimEnd("/")) { throw "Governance origin mismatch." }
+    if (-not [string]::IsNullOrWhiteSpace($dirtyNow)) { throw "Governance working tree is not clean." }
+}
+function Assert-ApplicationIdentity([string]$RepoKey) {
+    $pathNow = $repoPaths[$RepoKey]
+    $expected = $repoMeta[$RepoKey]
+    $branchNow = Get-GitValue $pathNow @("branch", "--show-current")
+    $shaNow = Get-GitValue $pathNow @("rev-parse", "HEAD")
+    $dirtyNow = Get-GitValue $pathNow @("status", "--porcelain")
+    if ($branchNow -ne $expected.branch) { throw "$RepoKey branch changed/mismatch: $branchNow" }
+    if ($shaNow -ne $expected.commit) { throw "$RepoKey SHA changed/mismatch: $shaNow" }
+    if (-not [string]::IsNullOrWhiteSpace($dirtyNow)) { throw "$RepoKey working tree is not clean." }
+}
+function Test-PathInside([string]$Candidate, [string]$Root) {
+    $candidateFull = [System.IO.Path]::GetFullPath($Candidate).TrimEnd("\") + "\"
+    $rootFull = [System.IO.Path]::GetFullPath($Root).TrimEnd("\") + "\"
+    return $candidateFull.StartsWith($rootFull, [System.StringComparison]::OrdinalIgnoreCase)
+}
+function Scan-EvidenceForSecrets([string]$Directory) {
+    $patterns = @(
+        @{ name = "Bearer token"; regex = "(?i)Bearer\s+[A-Za-z0-9._~+/-]{12,}" },
+        @{ name = "WhatsApp access token"; regex = "(?i)EA[A-Z0-9]{20,}" },
+        @{ name = "credential assignment"; regex = "(?i)(access[_-]?token|api[_-]?key|password|card[_-]?password|pin)\s*[:=]\s*[^\s,;]{4,}" }
+    )
+    foreach ($file in @(Get-ChildItem -LiteralPath $Directory -File -Recurse)) {
+        if ($file.Name -eq "SECURITY_REVIEW.txt") { continue }
+        $lineNo = 0
+        foreach ($line in Get-Content -LiteralPath $file.FullName) {
+            $lineNo++
+            foreach ($pattern in $patterns) {
+                if ($line -match $pattern.regex) {
+                    $relative = $file.FullName.Substring($Directory.Length).TrimStart("\")
+                    $securityFindings.Add("$relative : line $lineNo : possible $($pattern.name) (value withheld)")
+                }
+            }
+        }
     }
-    return (($value | Out-String).Trim())
 }
 
-# This runner never fetches, checks out, resets, cleans, commits, or pushes.
-# The owner must prepare each checkout. The runner only verifies it.
+try { Assert-GovernanceIdentity } catch { Add-PreflightError "Governance preflight: $($_.Exception.Message)" }
 foreach ($repoKey in @($pack.repositories)) {
-    $path = $repoPaths[$repoKey]
-    if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) {
+    $pathNow = $repoPaths[$repoKey]
+    if ([string]::IsNullOrWhiteSpace($pathNow) -or -not (Test-Path -LiteralPath $pathNow)) {
         Add-PreflightError "$repoKey repository path is missing or invalid."
         continue
     }
-    try {
-        $expected = $repoMeta[$repoKey]
-        $actualBranch = Get-GitValue $path @("branch", "--show-current")
-        $actualSha = Get-GitValue $path @("rev-parse", "HEAD")
-        $dirty = Get-GitValue $path @("status", "--porcelain")
-        if ($actualBranch -ne $expected.branch) {
-            Add-PreflightError "$repoKey branch mismatch. Expected '$($expected.branch)', found '$actualBranch'."
-        }
-        if ($actualSha -ne $expected.commit) {
-            Add-PreflightError "$repoKey SHA mismatch. Expected '$($expected.commit)', found '$actualSha'."
-        }
-        if (-not [string]::IsNullOrWhiteSpace($dirty)) {
-            Add-PreflightError "$repoKey working tree is not clean; refusing to run."
-        }
-    } catch {
-        Add-PreflightError "$repoKey git preflight failed: $($_.Exception.Message)"
+    try { Assert-ApplicationIdentity $repoKey } catch { Add-PreflightError "$repoKey preflight: $($_.Exception.Message)" }
+}
+foreach ($root in @($governanceRoot, $AndroidRepoPath, $BackendRepoPath)) {
+    if (-not [string]::IsNullOrWhiteSpace($root) -and (Test-Path -LiteralPath $root) -and (Test-PathInside $EvidenceRoot $root)) {
+        Add-PreflightError "EvidenceRoot must be outside every repository; rejected path: $EvidenceRoot"
     }
 }
+if ($preflightErrors.Count -gt 0) { throw ("Preflight failed; no test commands were run. " + ($preflightErrors -join " | ")) }
 
+$stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$runDir = Join-Path $EvidenceRoot "$PackId-$stamp"
+New-Item -ItemType Directory -Path $runDir -Force | Out-Null
 $environment = [ordered]@{
     powershell = $PSVersionTable.PSVersion.ToString()
     os = [Environment]::OSVersion.VersionString
-    git = "NOT FOUND"
-    node = "NOT FOUND"
-    npm = "NOT FOUND"
-    python = "NOT FOUND"
-    java = "NOT FOUND"
+    git = "NOT FOUND"; node = "NOT FOUND"; npm = "NOT FOUND"; python = "NOT FOUND"; java = "NOT FOUND"
 }
 try { $environment.git = ((& git --version 2>&1 | Out-String).Trim()) } catch { }
 foreach ($toolName in @("node", "npm", "py", "python3", "python", "java")) {
     $tool = Get-Command $toolName -ErrorAction SilentlyContinue
     if ($null -ne $tool) {
         try {
-            if ($toolName -eq "py") {
-                $versionText = (& $tool.Source --version 2>&1 | Out-String).Trim()
-            } else {
-                $versionText = (& $tool.Source --version 2>&1 | Out-String).Trim()
-            }
+            $versionText = (& $tool.Source --version 2>&1 | Out-String).Trim()
             if ($toolName -in @("python3", "python", "py")) { $environment.python = "$toolName $versionText" }
             elseif ($toolName -eq "java") { $environment.java = $versionText }
             else { $environment[$toolName] = $versionText }
         } catch { }
     }
 }
-
 $summary = [ordered]@{
-    project = $manifest.project
-    packId = $PackId
-    startedAt = (Get-Date).ToString("o")
-    environment = $environment
-    manifestPath = $manifestPath
-    githubActions = "NOT USED / PROHIBITED"
-    circleCi = "NOT USED / NOT AUTHORIZED"
-    realWhatsAppSends = "NOT PERFORMED"
-    productionDeployment = "NOT PERFORMED"
-    preflightErrors = @($preflightErrors)
-    repositories = @()
-    commands = @()
-    packStatus = "BLOCKED"
-    individualTestIdStatus = "NOT_INDIVIDUALLY_CLASSIFIED"
-    testIdPatterns = @($pack.testIdPatterns)
-    excludedTestIds = @($pack.excludedTestIds)
-    manualGates = @($pack.manualGates)
-    evidenceDirectory = $runDir
+    project = $manifest.project; packId = $PackId; startedAt = (Get-Date).ToString("o")
+    governance = [ordered]@{ branch = $governanceExpectedBranch; commit = $ExpectedGovernanceSha; remote = $governanceExpectedRemote }
+    environment = $environment; manifestPath = $manifestPath
+    githubActions = "NOT USED / PROHIBITED"; circleCi = "NOT USED / NOT AUTHORIZED"
+    realWhatsAppSends = "NOT PERFORMED"; productionDeployment = "NOT PERFORMED"
+    preflightErrors = @(); repositories = @(); commands = @()
+    packStatus = "BLOCKED"; individualTestIdStatus = "NOT_INDIVIDUALLY_CLASSIFIED"
+    testIdPatterns = @($pack.testIdPatterns); excludedTestIds = @($pack.excludedTestIds)
+    manualGates = @($pack.manualGates); evidenceDirectory = $runDir
 }
-
 foreach ($repoKey in @($pack.repositories)) {
-    if ($repoPaths[$repoKey] -and (Test-Path -LiteralPath $repoPaths[$repoKey])) {
-        try {
-            $summary.repositories += [ordered]@{
-                key = $repoKey
-                path = (Resolve-Path -LiteralPath $repoPaths[$repoKey]).Path
-                branch = Get-GitValue $repoPaths[$repoKey] @("branch", "--show-current")
-                commit = Get-GitValue $repoPaths[$repoKey] @("rev-parse", "HEAD")
-                clean = [string]::IsNullOrWhiteSpace((Get-GitValue $repoPaths[$repoKey] @("status", "--porcelain")))
-            }
-        } catch { }
+    $pathNow = $repoPaths[$repoKey]
+    $summary.repositories += [ordered]@{
+        key = $repoKey; path = (Resolve-Path -LiteralPath $pathNow).Path
+        branch = Get-GitValue $pathNow @("branch", "--show-current")
+        commit = Get-GitValue $pathNow @("rev-parse", "HEAD")
+        clean = [string]::IsNullOrWhiteSpace((Get-GitValue $pathNow @("status", "--porcelain")))
     }
 }
-
-if ($preflightErrors.Count -gt 0) {
-    $summary.packStatus = "BLOCKED"
-    $summary.finishedAt = (Get-Date).ToString("o")
-    $summary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $runDir "summary.json") -Encoding UTF8
-    @("Pack: $PackId", "Status: BLOCKED", "Reason: preflight failed", "Evidence: $runDir") |
-        Set-Content -LiteralPath (Join-Path $runDir "SUMMARY.txt") -Encoding UTF8
-    Write-Host "BLOCKED. No commands were run. Evidence: $runDir"
-    exit 2
-}
-
 if (@($pack.commands).Count -eq 0) {
     $summary.packStatus = "BLOCKED"
     $summary.finishedAt = (Get-Date).ToString("o")
     $summary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $runDir "summary.json") -Encoding UTF8
-    @("Pack: $PackId", "Status: BLOCKED", "Reason: manual acceptance gates; no executable commands", "Evidence: $runDir") |
-        Set-Content -LiteralPath (Join-Path $runDir "SUMMARY.txt") -Encoding UTF8
-    Write-Host "BLOCKED by manual acceptance gates. No commands were run. Evidence: $runDir"
+    "Pack $PackId is a manual gate; no commands executed." | Set-Content -LiteralPath (Join-Path $runDir "SUMMARY.txt") -Encoding UTF8
     exit 2
 }
 
 $failed = $false
+$blocked = $false
 $commandIndex = 0
 foreach ($command in @($pack.commands)) {
     $commandIndex++
     $repoKey = [string]$command.repository
     $repoPath = $repoPaths[$repoKey]
     $workingDirectory = $repoPath
-    if (-not [string]::IsNullOrWhiteSpace([string]$command.workingDirectory)) {
-        $workingDirectory = Join-Path $repoPath ([string]$command.workingDirectory)
-    }
+    if (-not [string]::IsNullOrWhiteSpace([string]$command.workingDirectory)) { $workingDirectory = Join-Path $repoPath ([string]$command.workingDirectory) }
     $logPath = Join-Path $runDir ("{0:D2}-{1}.log" -f $commandIndex, $command.kind)
-    $display = ""
-    $exitCode = 1
-    $commandStatus = "BLOCKED"
-
-    if ($failed) {
-        $commandStatus = "SKIPPED"
-        $display = "Skipped because an earlier command failed."
+    $display = ""; $exitCode = 2; $commandStatus = "BLOCKED"
+    if ($failed -or $blocked) {
+        $commandStatus = "SKIPPED"; $display = "Skipped after earlier failure/block."
     } else {
-        if (-not (Test-Path -LiteralPath $workingDirectory)) {
-            $commandStatus = "BLOCKED"
-            $display = "Working directory not found: $workingDirectory"
-            $exitCode = 2
-            $failed = $true
-            $display | Set-Content -LiteralPath $logPath -Encoding UTF8
-        } else {
-        Push-Location $workingDirectory
         try {
-            switch ([string]$command.kind) {
-                "npm" {
-                    $npm = Get-Command "npm" -ErrorAction Stop
-                    $argsList = @($command.args)
-                    $display = "npm $($argsList -join ' ')"
-                    & $npm.Source @argsList 2>&1 | Tee-Object -FilePath $logPath | Out-Host
-                    $exitCode = $LASTEXITCODE
-                }
-                "python" {
-                    $relativeScript = [string]$command.path
-                    if (-not (Test-Path -LiteralPath $relativeScript)) {
-                        throw "Python script not found: $relativeScript"
+            Assert-GovernanceIdentity
+            Assert-ApplicationIdentity $repoKey
+            if (-not (Test-Path -LiteralPath $workingDirectory)) { throw "Working directory not found: $workingDirectory" }
+            Push-Location $workingDirectory
+            try {
+                switch ([string]$command.kind) {
+                    "npm" {
+                        $npm = Get-Command "npm" -ErrorAction Stop
+                        $argsList = @($command.args); $display = "npm $($argsList -join ' ')"
+                        & $npm.Source @argsList 2>&1 | Tee-Object -FilePath $logPath | Out-Host
+                        $exitCode = $LASTEXITCODE
                     }
-                    $py = Get-Command "py" -ErrorAction SilentlyContinue
-                    $python3 = Get-Command "python3" -ErrorAction SilentlyContinue
-                    $python = Get-Command "python" -ErrorAction SilentlyContinue
-                    if ($null -ne $py) {
-                        $display = "py -3 $relativeScript"
-                        & $py.Source -3 $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
-                    } elseif ($null -ne $python3) {
-                        $display = "python3 $relativeScript"
-                        & $python3.Source $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
-                    } elseif ($null -ne $python) {
-                        $display = "python $relativeScript"
-                        & $python.Source $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
-                    } else {
-                        throw "No Python interpreter found (py, python3, or python)."
+                    "python" {
+                        $relativeScript = [string]$command.path
+                        if (-not (Test-Path -LiteralPath $relativeScript)) { throw "Python script not found: $relativeScript" }
+                        $py = Get-Command "py" -ErrorAction SilentlyContinue
+                        $python3 = Get-Command "python3" -ErrorAction SilentlyContinue
+                        $python = Get-Command "python" -ErrorAction SilentlyContinue
+                        if ($null -ne $py) { $display = "py -3 $relativeScript"; & $py.Source -3 $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host }
+                        elseif ($null -ne $python3) { $display = "python3 $relativeScript"; & $python3.Source $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host }
+                        elseif ($null -ne $python) { $display = "python $relativeScript"; & $python.Source $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host }
+                        else { throw "No Python interpreter found." }
+                        $exitCode = $LASTEXITCODE
                     }
-                    $exitCode = $LASTEXITCODE
-                }
-                "android-helper" {
-                    $relativeScript = [string]$command.path
-                    if (-not (Test-Path -LiteralPath $relativeScript)) {
-                        throw "Android verification helper not found: $relativeScript"
+                    "android-helper" {
+                        $relativeScript = [string]$command.path
+                        if (-not (Test-Path -LiteralPath $relativeScript)) { throw "Android helper not found: $relativeScript" }
+                        $powershell = Get-Command "powershell.exe" -ErrorAction SilentlyContinue
+                        if ($null -eq $powershell) { $powershell = Get-Command "pwsh" -ErrorAction Stop }
+                        $display = "$($powershell.Source) -ExecutionPolicy Bypass -File $relativeScript"
+                        & $powershell.Source -ExecutionPolicy Bypass -File $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
+                        $exitCode = $LASTEXITCODE
                     }
-                    $powershell = Get-Command "powershell.exe" -ErrorAction SilentlyContinue
-                    if ($null -eq $powershell) { $powershell = Get-Command "pwsh" -ErrorAction Stop }
-                    $display = "$($powershell.Source) -ExecutionPolicy Bypass -File $relativeScript"
-                    & $powershell.Source -ExecutionPolicy Bypass -File $relativeScript 2>&1 | Tee-Object -FilePath $logPath | Out-Host
-                    $exitCode = $LASTEXITCODE
+                    default { throw "Unsupported command kind: $($command.kind)" }
                 }
-                default { throw "Unsupported command kind: $($command.kind)" }
-            }
+            } finally { Pop-Location }
             if ($exitCode -eq 0) { $commandStatus = "PASS" } else { $commandStatus = "FAIL"; $failed = $true }
         } catch {
             $display = if ($display) { $display } else { [string]$command.kind }
-            $_ | Out-String | Set-Content -LiteralPath $logPath -Encoding UTF8
-            $commandStatus = "BLOCKED"
-            $exitCode = 2
-            $failed = $true
-        } finally {
-            Pop-Location
-        }
+            ($_ | Out-String) | Set-Content -LiteralPath $logPath -Encoding UTF8
+            $commandStatus = "BLOCKED"; $exitCode = 2; $blocked = $true
         }
     }
-
-    $results.Add([ordered]@{
-        index = $commandIndex
-        repository = $repoKey
-        command = $display
-        status = $commandStatus
-        exitCode = $exitCode
-        log = (Split-Path -Leaf $logPath)
-    })
+    $results.Add([ordered]@{ index = $commandIndex; repository = $repoKey; command = $display; status = $commandStatus; exitCode = $exitCode; log = (Split-Path -Leaf $logPath) })
+    try {
+        Assert-GovernanceIdentity
+        Assert-ApplicationIdentity $repoKey
+    } catch {
+        $blocked = $true
+        $results.Add([ordered]@{ index = $commandIndex; repository = $repoKey; command = "post-command identity verification"; status = "BLOCKED"; exitCode = 2; log = "" })
+    }
 }
-
+Scan-EvidenceForSecrets $runDir
+if ($securityFindings.Count -gt 0) {
+    $securityFindings | Set-Content -LiteralPath (Join-Path $runDir "SECURITY_REVIEW.txt") -Encoding UTF8
+    $blocked = $true
+}
 $summary.commands = @($results)
-if ($failed) {
-    $hasCommandFailure = @($results | Where-Object { $_.status -eq "FAIL" }).Count -gt 0
-    if ($hasCommandFailure) { $summary.packStatus = "FAIL" } else { $summary.packStatus = "BLOCKED" }
-} elseif (@($pack.manualGates).Count -gt 0 -or @($pack.excludedTestIds).Count -gt 0) {
-    $summary.packStatus = "PASS_WITH_MANUAL_GATES_OPEN"
-} else {
-    $summary.packStatus = "PASS"
-}
+$summary.securityReview = if ($securityFindings.Count -gt 0) { "REVIEW_REQUIRED_POTENTIAL_SECRET_MATCHES" } else { "NO_PATTERN_MATCHES_DETECTED_NOT_A_SECURITY_CERTIFICATION" }
+if ($blocked) { $summary.packStatus = "BLOCKED" }
+elseif ($failed) { $summary.packStatus = "FAIL" }
+elseif (@($pack.manualGates).Count -gt 0 -or @($pack.excludedTestIds).Count -gt 0) { $summary.packStatus = "PASS_WITH_MANUAL_GATES_OPEN" }
+else { $summary.packStatus = "PASS" }
 $summary.finishedAt = (Get-Date).ToString("o")
 $summary | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $runDir "summary.json") -Encoding UTF8
-
 $summaryLines = New-Object System.Collections.Generic.List[string]
-$summaryLines.Add("Project: $($manifest.project)")
-$summaryLines.Add("Pack: $PackId")
+$summaryLines.Add("Project: $($manifest.project)"); $summaryLines.Add("Pack: $PackId")
 $summaryLines.Add("Pack status: $($summary.packStatus)")
 $summaryLines.Add("Individual Test ID status: NOT_INDIVIDUALLY_CLASSIFIED")
-$summaryLines.Add("Started: $($summary.startedAt)")
-$summaryLines.Add("Finished: $($summary.finishedAt)")
-$summaryLines.Add("GitHub Actions: NOT USED")
-$summaryLines.Add("CircleCI: NOT USED")
-foreach ($entry in $summary.repositories) {
-    $summaryLines.Add("Repository $($entry.key): $($entry.branch) @ $($entry.commit) | clean=$($entry.clean)")
-}
-foreach ($entry in $results) {
-    $summaryLines.Add("[$($entry.status)] $($entry.repository): $($entry.command) (exit $($entry.exitCode))")
-}
+$summaryLines.Add("Governance: $governanceExpectedBranch @ $ExpectedGovernanceSha")
+$summaryLines.Add("Started: $($summary.startedAt)"); $summaryLines.Add("Finished: $($summary.finishedAt)")
+$summaryLines.Add("Security review: $($summary.securityReview)")
+$summaryLines.Add("GitHub Actions: NOT USED"); $summaryLines.Add("CircleCI: NOT USED")
+foreach ($entry in $summary.repositories) { $summaryLines.Add("Repository $($entry.key): $($entry.branch) @ $($entry.commit) | clean=$($entry.clean)") }
+foreach ($entry in $results) { $summaryLines.Add("[$($entry.status)] $($entry.repository): $($entry.command) (exit $($entry.exitCode))") }
 foreach ($gate in @($pack.manualGates)) { $summaryLines.Add("MANUAL GATE: $gate") }
 $summaryLines.Add("Evidence directory: $runDir")
 $summaryLines | Set-Content -LiteralPath (Join-Path $runDir "SUMMARY.txt") -Encoding UTF8
-
 Write-Host "Pack status: $($summary.packStatus)"
 Write-Host "Evidence: $runDir"
 if ($summary.packStatus -eq "BLOCKED") { exit 2 }
