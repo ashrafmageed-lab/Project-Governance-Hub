@@ -300,3 +300,11 @@
 - Fixed fresh-install cleanup path at source level and added test source for 257-card batch-boundary migration and fresh database startup. Both NOT RUN.
 - Windows exact-SHA batch is prepared; command: `.scripts/verify-room-v2-backup-v3.ps1 -ExpectedCommitSha 4d63aef786ef83c2ef2de03a64f867e3d2820cad`.
 - No PowerShell validation, Gradle/KSP build, tests, device restore or CI run. Generated Room schema JSON remains pending. No merge/deployment or user-data change.
+
+
+## Latest engineering checkpoint — 2026-12-27
+- Owner APR-0012 authorizes continuous source/documentation remediation and explicitly excludes tests.
+- Android PR #3 latest head: 032313564cf2fdf55edba6f9ffcfda0931f3c767; source-only corrections: atomic full reset, accurate reset failure message, PIN relock on background/process recreation, bounded strict-UTF8 text import, and background backup JSON/crypto.
+- Backend PR #7 latest head: 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c; source-only corrections: conversation session last_event_id projection and Worker runtime configuration fail-closed enforcement.
+- Both PRs remain Draft/open/unmerged. All tests/builds/CI/device checks remain NOT RUN. No user data, live D1, production service, or WhatsApp customer send was touched.
+- Critical fulfillment, key lifecycle, dispatcher, payment policy, sync, and delivery reconciliation blockers remain open; see RISKS.md and ROADMAP.md.
