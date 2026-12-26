@@ -268,3 +268,18 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Findings requiring tests: concurrent duplicate Webhook event with existing RECEIVED/PROCESSING state must result in exactly one active processor; worker crash/recovery must not replay partial side effects; accepted-but-response-lost send must be quarantined and never automatically resent; message result update must not occur when matching CLAIMED attempt is missing/mismatched.
 - Required exact-SHA test cases: event claim concurrency + crash checkpoints; provider 408/5xx/network ambiguous outcome; explicit 429 retry policy; attempt/message atomicity with deleted and mismatched attempt rows.
 - Classification: P0 blockers confirmed by code review; execution NOT RUN; no PASS claimed.
+
+
+
+## AUD-OUT-005 — Schema v5 and outbound retry policy regression tests
+- Component: NC-BACKEND / Outbound / DB.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Head SHA: `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
+- Added coverage:
+  1. schema metadata version 5, default max_attempts=5, null schedule/dead-letter fields, preservation of v4 uncertainty/retryable defaults, and retry index.
+  2. explicit retryable META_4 rejection records 30-second first backoff and cannot be claimed before next_attempt_at.
+  3. permanent HTTP_401 rejection is dead-lettered and cannot be claimed again.
+  4. retryable failure at max_attempts is dead-lettered and not scheduled again.
+  5. existing tests continue to cover UNKNOWN quarantine, expired lease quarantine, and matching-attempt guards.
+- Execution status: NOT RUN. Test files exist; no PASS is claimed.
+- Required command batch: from `backend/`, `npm test`, `npm run check`, `npm run test:retry`, `npm run test:concurrency`, `npm run test:queue`, `npm run test:operations`; record each exit code/output and exact SHA. The SQLite single-connection harness is regression evidence only, not proof of D1 production concurrency.
