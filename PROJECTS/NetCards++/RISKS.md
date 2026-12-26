@@ -362,3 +362,10 @@
 - Impact: running an informal subset can omit Python checks, repeat assertions at different layers, use stale schema fixtures, or fail before Android tests begin. Current inventory does not prove tests have passed.
 - Mitigation: complete canonical Test ID mapping and source-of-truth/layer ownership; classify overlap candidates before retiring anything; reconcile stale registry references and historical defect statuses; implement pack manifests as selectors only; correct the Android runner precondition before the Windows batch. Preserve separate Android and Backend evidence and exact-SHA records.
 - No tests were run and no test/source files were changed in this audit. Do not use GitHub Actions or CircleCI without explicit authorization.
+
+
+### RISK-0041 mitigation progress — Android runner launcher precondition corrected
+- Status: PARTIAL MITIGATION / VERIFICATION OPEN.
+- Android PR #3 runner now supports system Gradle fallback when the project Wrapper launcher/JAR are absent, while enforcing the exact Gradle version declared by the repository (`9.3.1`). It records the selected toolchain and Java version.
+- Android source commit: `8182df783634e049c171349ffa327204997896ff`; script blob: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
+- The script has not been run or PowerShell-validated. The runner precondition is corrected in source, but the overall unified test-system risk remains OPEN because canonical ID mapping, pack manifests, and actual test execution remain incomplete. Android build/test/schema evidence is still pending.
