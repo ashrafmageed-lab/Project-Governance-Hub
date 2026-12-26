@@ -64,3 +64,6 @@
 - PR #6 and Gravity diverge (PR #6 is 5 commits ahead / 8 behind Gravity) and have conflicting migration 0004 files. No direct merge is permitted.
 - PR #6 cipher delivery caller does not pass card ID as AES-GCM AAD; security fix required before acceptance.
 - Current state: code review only; no source changes, no PR merge, no deploy, no WhatsApp send. Continue under the approved eight-discipline roadmap.
+
+
+- Additional PR #6 P0 blockers confirmed: Webhook duplicates can process existing RECEIVED/PROCESSING rows; network/408/5xx outcomeUnknown can be retried and duplicate card delivery; outbound result update is not guarded by the matching CLAIMED attempt. Preserve Gravity's unique-claim, uncertain-delivery quarantine, and attempt consistency protections. Review comment: 8096889646.
