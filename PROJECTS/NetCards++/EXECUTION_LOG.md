@@ -411,3 +411,15 @@
 - Adjudications left open, with no deletion: DAO dispense/undo tests versus DEC-0008; legacy DAO restore tests versus current BackupManager v3 restore; legacy MessageTemplate use versus DEC-0008; SAF/Google Drive physical-device coverage remains absent.
 - Android test execution, Gradle build, KSP schema generation, device tests, CI, merge, deployment and WhatsApp sends were NOT performed.
 - Governance TEST_REGISTER update commit: \`f3c33baac7e11af3826e1c74ac34202cc4dfa7b9\`.
+
+
+## VER-TEST-BE-0001 — Backend test-to-ID mapping (2026-12-26)
+- Backend source PR #7 exact SHA: \`91acf555586811e5f3e876147e3f28ee70bb8516\`; tree SHA \`7f83ed846cfc564e96123645272293a9c12d37f1\`; branch \`feat/backend-reconcile-gravity-2026-12-26\`.
+- Inspected 15 \`backend/test/*.test.js\` files, four Python executables, package scripts, D1 SQLite harness, and migrations 0001–0006 at that exact SHA.
+- Mapped all 92 individual Node \`node:test\` declarations to 92 unique canonical \`NC-BE-*\` IDs and all four Python script-level executables to four unique \`NC-BE-PY-*\` IDs. Total mapped artifacts = 96. Python files are standalone scripts with top-level SQL/assertions, not pytest/unittest test methods.
+- Existing IDs retained where a matching source declaration exists: ORDER-001..002, OUTBOUND-001..003, DISPATCH-001, WEBHOOK-001, WEBHOOK-003..005. \`NC-BE-WEBHOOK-002\` remains a mapping mismatch: registry describes a concurrent FAILED-event retry claim test absent from this exact source SHA; not reassigned or retired.
+- \`AUD-*\` records remain audit/requirement bundles; \`TEST-0003\` remains a suite umbrella. They are not individual canonical Test IDs.
+- Important schema/overlap distinctions: reservation concurrency Python script applies migrations 0001–0002 and direct SQL; outbound queue Python applies 0001–0006 and direct SQL; retry and operations Python scripts apply 0001–0005. Retry Python assertions overlap conceptually with JS production-path retry/quarantine tests but use a different layer and migration head; no test was deleted.
+- JS production-path tests use local Node SQLite through a D1-compatible harness, not real Cloudflare D1. They do not establish deployed Worker scheduling or real D1 multi-process concurrency.
+- Exact-SHA package commands are documented in TEST_REGISTER. No test, Node check, Python script, Worker, D1 deployment, CI, or WhatsApp send was run. All 96 artifacts remain NOT RUN.
+- Governance TEST_REGISTER mapping commit: \`8a06ab70785df0c8557169036d5a52569cc21a54\`; follow-up ID normalization commit is recorded in the same file history.
