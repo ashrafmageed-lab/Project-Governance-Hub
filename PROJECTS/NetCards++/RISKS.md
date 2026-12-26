@@ -260,3 +260,12 @@
 - If an administrator records payment in Android while offline, D1 may still show an outstanding balance when the 72-hour reminder becomes due.
 - Impact: an automated reminder could be sent after the customer has already paid, creating a false or confusing notification.
 - Mitigation requirement: pending local payment entries must be durable and visibly unconfirmed; reminder dispatch must have a freshness/lease gate and re-check balance immediately before enqueue/send. If current payment state cannot be proven, hold the reminder for manual review. Do not claim a freshness mechanism is safe until race tests cover offline edits, disconnect timing, reconnect, and provider dispatch.
+
+
+## RISK-0034 — Android backup restore can duplicate stock on repeated import
+- Component: NC-ANDROID / DB / Backup & Restore / Sync.
+- Status: OPEN — confirmed by source review on 2026-12-26; no runtime reproduction or fix yet.
+- Evidence: PR #2 `BackupManager.kt` exports Room-local Long IDs; `restoreBackupJson()` creates `CategoryEntity` records without preserving their IDs; `CardsDao.restoreBackupData()` inserts each category with a newly generated ID and remaps imported cards to it. The unique card index is scoped to `(categoryId, name)`, so replaying the same backup creates new category IDs and bypasses the existing duplicate-card constraint.
+- Impact: repeated restore can inflate category/card inventory and cause the same credential to appear more than once, making future sync/stock accounting unsafe.
+- Required action: add immutable category/card UUIDs with a non-destructive Room migration; include UUIDs in a versioned backup payload; define restore as an explicit, documented merge/replace operation; enforce UUID-based idempotency and preserve legacy v2 compatibility without guessing identities. Add replay tests for same backup, re-exported unchanged inventory, cross-device restore, and mixed existing/new records.
+- Guardrail: do not deduplicate legacy v2 records by category name or username alone; that could merge legitimate distinct inventory. Do not clear/replace current stock as a shortcut.
