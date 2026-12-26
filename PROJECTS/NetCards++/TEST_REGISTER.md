@@ -613,3 +613,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - PACK-QUICK / ANDROID / BACKEND / DATABASE / CONTRACT / CRITICAL / RELEASE manifests and runner wiring: NOT IMPLEMENTED / NOT VERIFIED.
 - Execution: NOT RUN. No build, test, CI, CircleCI, GitHub Actions, merge, deployment or WhatsApp send occurred in this audit.
 - No application source or test source was changed. Continue by resolving the Windows Android runner precondition, then complete the canonical ID map and pack selectors without adding duplicate test definitions.
+
+
+### Android verification runner correction — 2026-12-26
+- Updated `scripts/verify-room-v2-backup-v3.ps1` on Android PR #3 branch. The runner now prefers the project Wrapper only when both `gradlew.bat` and `gradle-wrapper.jar` exist; otherwise it discovers an installed system Gradle.
+- The project declares Gradle `9.3.1` in `gradle/wrapper/gradle-wrapper.properties`. The runner reads that requirement and refuses to run unless the selected Gradle version matches exactly. It records Gradle source/version and Java version in the evidence summary.
+- The runner no longer fails solely because the Wrapper launcher is absent. It still fails safely with actionable instructions if neither a complete Wrapper nor a compatible system Gradle is available.
+- Android source branch commit: `8182df783634e049c171349ffa327204997896ff`; updated script blob: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
+- Status: SOURCE UPDATED / NOT EXECUTED / NOT POWERSHELL-VALIDATED. No Android tests, build, schema generation, or CI ran. This repairs the known launcher precondition only; it does not close the Android verification gate.
