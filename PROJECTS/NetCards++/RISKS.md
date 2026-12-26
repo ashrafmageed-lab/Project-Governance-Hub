@@ -826,3 +826,22 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Required release gate: create a portable encrypted backup before upgrading a real existing installation and verify restore; run exact-SHA migration/backup tests and physical-device upgrade/restore; independently review generated Room schema and migration.
 - Residual risks: Keystore key loss while the DB survives makes local ciphertext unreadable; recovery depends on the encrypted portable backup and passphrase. Hardware-backed Keystore support varies by device. Key rotation/escrow is not implemented. secure_delete/WAL checkpoint/VACUUM do not guarantee forensic erasure from flash wear-levelled media. Plaintext remains transiently in application memory and in the intentional owner-PIN-gated manual export path.
 - Do not mark AUD-AND-001 or RISK-0001 resolved until the exact-SHA test and recovery evidence gates pass.
+
+## REV-AND-001 — First-open cleanup runs on fresh databases
+- Severity: P2 reliability/performance; status OPEN.
+- Evidence: CardsDatabaseCallback.onOpen checks a SharedPreferences flag and, when absent, executes PRAGMA wal_checkpoint(TRUNCATE) and VACUUM. The onCreate path does not mark a fresh database as already clean, so new installations also perform this cleanup.
+- Impact: avoidable work on first database open; if checkpoint reports busy/error, the callback throws and can prevent Room from opening.
+- Mitigation: distinguish onCreate from an upgrade of an existing plaintext database; test fresh install, upgraded database, zero-row database, and checkpoint-busy behavior. Do not weaken cleanup of legacy plaintext remnants without a safe alternative.
+- No fix applied; source review only.
+
+## REV-AND-002 — Generated Room schema snapshots missing
+- Severity: P1 release gate; status OPEN.
+- Evidence: KSP schemaLocation is configured to app/schemas, but no generated Room schema JSON appears in the current Android PR branch tree/file list.
+- Impact: migration validation and review cannot be completed from source alone; generated v3 schema must match the entity and migration SQL.
+- Mitigation: run authorized Gradle/KSP build at exact SHA, review generated schema and migration validation, then commit generated schema artifacts on the same PR. Do not hand-author schema JSON.
+
+## REV-AND-003 — Migration batch-boundary coverage missing
+- Severity: P2 verification; status OPEN.
+- Evidence: current migration fixtures contain one/two card rows; MIGRATION_2_3 uses 256-row keyset batches.
+- Impact: no test evidence covers continuation across the batch boundary or preservation of all rows over multiple batches.
+- Mitigation: add a 257+ row fixture and assert exact count, IDs, stable UUIDs, status/timestamps and decryptability for every row. Test remains NOT RUN.
