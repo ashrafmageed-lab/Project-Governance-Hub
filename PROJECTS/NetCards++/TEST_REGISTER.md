@@ -1040,10 +1040,10 @@ No test source, selector, pack command, or test result was changed by registerin
 | NC-AND-CRYPT-003 | Security/Storage | New and migrated Room password values are BLOB ciphertext; normal database and post-migration WAL/free-page cleanup do not retain searchable plaintext. | AUD-AND-001 / APR-0011 | IMPLEMENTED / NOT RUN |
 | NC-AND-CRYPT-004 | Security/Cryptography | AES-GCM uses randomized nonces; modified ciphertext and a wrong key fail closed. | AUD-AND-001 / APR-0011 | IMPLEMENTED / NOT RUN |
 | NC-AND-CRYPT-005 | Security/Integrity | Moving one card's ciphertext to a different stable UUID is rejected by the per-card AAD/identity check. | AUD-AND-001 / APR-0011 | IMPLEMENTED / NOT RUN |
-| NC-AND-CRYPT-006 | Component/Backup | Encrypted backup v3 export/restore and explicit legacy v2 import remain compatible; imported credentials are re-encrypted under the local Keystore key. | AUD-AND-001 / APR-0011 | EXISTING COVERAGE / NOT RUN |
+| NC-AND-CRYPT-006 | Component/Backup | Encrypted backup v3 export/restore across different installation keys and explicit legacy v2 import remain compatible; imported credentials are re-encrypted under the destination local Keystore key. | AUD-AND-001 / APR-0011 | EXISTING COVERAGE / NOT RUN |
 | NC-AND-CRYPT-007 | Performance/Recovery | Measure migration time, memory, disk-space headroom and backup/restore behavior at the maximum supported inventory on a physical device. | AUD-AND-001 / APR-0011 | PROPOSED / NOT RUN |
 | NC-AND-CRYPT-008 | Device/Key lifecycle | Verify upgrade persistence, app reinstall/key-loss recovery from encrypted portable backup, and device-specific Android Keystore behavior. | AUD-AND-001 / APR-0011 | PROPOSED / NOT RUN |
 
-- Test source is written for NC-AND-CRYPT-001 through NC-AND-CRYPT-005. NC-AND-CRYPT-006 maps to existing BackupManagerRobolectricTest coverage updated to use the test key provider.
+- Test source is written for NC-AND-CRYPT-001 through NC-AND-CRYPT-005. NC-AND-CRYPT-006 maps to existing BackupManagerRobolectricTest coverage plus a new cross-installation-key backup/restore test; tests use isolated test key providers.
 - No tests, builds, schema generation, CI, or device runs were executed. All statuses remain NOT RUN; no PASS is claimed.
 - Before release, require a pre-upgrade encrypted portable backup with a verified restore, generated Room schema review, exact-SHA test evidence, physical-device migration and restore, and independent Android/DB/Security/QA review.
