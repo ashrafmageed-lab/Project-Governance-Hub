@@ -265,3 +265,10 @@
 - Inventory export/share now requires a warning confirmation, but actual role-based admin-only authorization remains unresolved.
 - Test source added; all tests NOT RUN. No build, schema generation, CI, device validation, or data mutation.
 - No merge, deployment, real WhatsApp send, paid service, or change to Backend.
+
+## Owner-approved Android export PIN gate — 2026-12-26
+- APR-0010 authorizes requiring the existing administrator PIN before every category credential export and pre-purge export.
+- Implementation is on Android branch android/room-v2-backup-v3 at eaec31b573f49a9cad1ed760e4912aa6e1080508; Android PR #3 remains Draft/open/unmerged.
+- No configured PIN means export is blocked with guidance to set one in Settings. Changing an existing PIN requires the current PIN.
+- This is strictly an Android export/share boundary. Automated customer delivery remains Backend/WhatsApp-only and never requires owner app entry or PIN.
+- No build/test/CI/device verification has run; implementation remains CODED / NOT VERIFIED. Four-digit PIN hardening (attempt throttling and Keystore protection) remains an open security improvement.
