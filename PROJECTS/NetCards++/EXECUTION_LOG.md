@@ -77,3 +77,13 @@
 - Test reconciliation: supplied Windows output for node --test test/*.test.js reports 77 tests, 76 pass, 1 fail (META_4 retryable classification), EXIT_CODE=1; exact commit SHA is absent. PR #6 claims 77/77, but no exact-SHA artifact was independently verified. Neither result is accepted as PASS for PR #6 until tied to its exact head SHA and reproduced.
 - No source code was modified by this review. No tests, GitHub Actions, deployment, or WhatsApp sends were run. No PR was merged.
 - Next: remove prohibited workflow; wire reply enqueue and safe scheduled/Queue trigger; add integration tests; reconcile test evidence on exact SHA; correct continuation prompt; perform independent security/database/QA review.
+
+
+## VER-0005 — Backend branch divergence review (2026-12-26)
+- Component: NC-BACKEND / Governance.
+- Compared master, PR #3 head, integration/reconcile-pr1-pr2-pr3-2026-12-26, and PR #6 head.
+- PR #6 branch feat/phase-a-audit-hardening is 4 commits ahead of master, but diverges from fix/dispatcher-lease-lost-outcome-2026-12-21 by 4 ahead / 45 behind.
+- The integration/reconcile-pr1-pr2-pr3-2026-12-26 branch is 8 commits ahead of master; PR #6 diverges from it by 4 ahead / 8 behind.
+- Overlapping changed paths include backend/src/index.js, outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, and related tests.
+- A second blocking comment was posted to PR #6 (GitHub comment ID 8096551240) warning against direct merge and requiring a single canonical linear chain/reconciliation.
+- Status: confirmed branch topology; no branch was rebased, deleted, closed, merged, or force-updated.
