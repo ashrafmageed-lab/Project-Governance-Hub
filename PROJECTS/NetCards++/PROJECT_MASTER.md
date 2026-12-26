@@ -85,3 +85,7 @@
 
 
 - Operations follow-up in PR #7 exposes retry schedule and dead-letter metrics/filter in API/dashboard; manual requeue remains intentionally absent. Python operations regression fixture updated but NOT RUN. Latest PR #7 head `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`, 13 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
+
+
+
+- Security follow-up in PR #7 adds card-bound AES-GCM with mandatory card ID AAD, key ID/key ring support, and lease-bound customer/admin composers that read the card ID from DB. Tests were added but NOT RUN. No card ingestion/encryption workflow is connected yet; existing ciphertext format/key lineage must be inventoried before enabling the decryptor. Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`, 20 commits ahead / 0 behind Gravity; Draft/open/mergeable and unmerged.
