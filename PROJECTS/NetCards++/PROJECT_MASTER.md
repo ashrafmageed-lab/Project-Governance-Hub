@@ -76,3 +76,8 @@
 - Test coverage was added but not run. Current branch head SHA `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
 - Remaining critical gaps: no autonomous Dispatcher trigger; no complete customer WhatsApp CONFIRM/reply queue; webhook batching/claim recovery incomplete; card cipher AAD must be mandatory at production callers; exact-SHA tests pending.
 - No merge, deploy, real WhatsApp send, CircleCI or GitHub Actions.
+
+
+
+- Follow-up in Draft PR #7: multi-event Webhook normalization and sequential per-event processing added while retaining Gravity's atomic unique insert claim. Individual event hashes remain stable across batch composition. New batch tests were added but not run. Latest head `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`; 9 commits ahead / 0 behind Gravity; PR remains Draft and unmerged.
+- Webhook liveness remains open: PROCESSING may stick after worker crash. No unsafe reclaim was added; fenced recovery and atomic side-effect checkpoints remain required.
