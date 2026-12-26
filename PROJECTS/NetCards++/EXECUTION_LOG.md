@@ -128,3 +128,13 @@
 - Branch SHA: the branch-search/compare connector response did not expose the exact current head SHA in this audit. Do not invent one; retrieve it from GitHub branch metadata before any SHA-bound test or transfer.
 - Status: CODE REVIEW ONLY. No source code changes, no tests, no CircleCI run, no GitHub Actions, no deployment, no WhatsApp sends, no merge, no rebase, no force push, and no branch deletion.
 - Next gate: preserve Gravity branch intact; identify exact head SHA; reconcile the two schema-v4 migrations and shared source files; retain the stronger multi-event webhook logic only after review; implement safe event recovery, conversation reply enqueue, CONFIRM/order path, and autonomous bounded Dispatcher trigger; then run tests on exact SHA in an approved runner.
+
+
+## VER-0008 — Critical outbound/webhook regression comparison against PR #6 (2026-12-26)
+- Component: NC-BACKEND / DB / Security / QA.
+- Follow-up source review of PR #6 found two additional P0 blockers and one consistency defect relative to the protected Gravity branch.
+- Webhook: `processSingleWebhookEvent` returns early only for PROCESSED. For an existing event it changes FAILED to PROCESSING but proceeds for existing RECEIVED/PROCESSING states; duplicate concurrent deliveries can both run side effects. This confirms RISK-0016. Review comment posted to PR #6, comment ID 8096889646.
+- Ambiguous send: Cloud API client marks network failures and HTTP 408/5xx as `outcomeUnknown`, but Dispatcher maps them to FAILED and retryable=true; PR #6 outbound schema/logic lacks Gravity's `delivery_uncertain` quarantine. If Meta accepted a request but the response was lost, retry can send the same card data again. P0 blocker.
+- Attempt ledger: PR #6 result handling updates outbound_messages before verifying that the exact matching CLAIMED attempt exists. A zero-row attempt update does not by itself roll back the preceding message update; the function can return lease_lost with message/attempt records inconsistent. Gravity has an EXISTS guard and tests for missing/mismatched attempts. Preserve this protection.
+- Review comment posted to PR #6 (ID 8096889646). No code was changed; no tests were run; no Actions/CircleCI/deployment/WhatsApp sends occurred.
+- Reconciliation rule: retain Gravity's uncertain-delivery quarantine and lease-bound attempt consistency; retain PR #6's useful multi-event normalization, backoff/dead-letter, AES-GCM, and confirmation journey only after fixing the claim/retry/AAD/migration issues. Explicitly distinguish definite provider rejection from unknown acceptance.
