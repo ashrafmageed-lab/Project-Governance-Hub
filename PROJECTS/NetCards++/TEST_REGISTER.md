@@ -858,3 +858,35 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - \`PACK-DATABASE\`: database/transaction IDs and PY-001/PY-002 with their schema heads recorded separately.
 - \`PACK-CRITICAL\`: order idempotency, webhook fencing, outbound lease/UNKNOWN quarantine, card encryption, and retry/dead-letter controls.
 - No manifest, selector, or runner wiring has been implemented. Do not claim these packs executable.
+
+
+## VER-TEST-UNIFIED-0001 — Cross-repository overlap and namespace adjudication (2026-12-26)
+
+### Canonical namespace decision for the register
+- \`NC-AND-*\` and \`NC-BE-*\` are canonical executable Test IDs: each identifies one existing test method or one standalone executable script.
+- \`TEST-0001..0005\` are suite/acceptance umbrellas and must not be counted as individual executable tests.
+- \`AUD-*\` are audit findings, evidence bundles, requirements, or historical defect references. They are not Test IDs and must not be used as pack members unless a separate canonical test ID points to an executable source.
+- \`PACK-*\` are selectors only; they do not duplicate source tests and do not themselves assert execution success.
+- Lifecycle (\`PROPOSED/ACTIVE/OBSOLETE/RETIRED\`) and execution result (\`PASS/FAIL/BLOCKED/SKIPPED\`) remain separate fields. Current source mapping does not convert a test to PASS.
+
+### Cross-repository overlap adjudication
+| Candidate | Evidence and difference | Decision | Required follow-up |
+|---|---|---|---|
+| Android \`NC-AND-DB-007/008\` vs \`NC-AND-BACKUP-001..009\` | Legacy \`CardsDao.restoreBackupData\` path vs current encrypted BackupManager v3 UUID merge/receipt path. Similar restore domain, different entry points and compatibility responsibilities. | OVERLAP CANDIDATE — NOT DUPLICATE; preserve both. | Trace production call sites and legacy backup compatibility; retire only after proof unreachable and owner review. |
+| Android \`NC-AND-DB-002/003\` vs DEC-0008 | DAO issue/undo state transitions may look like customer dispense, but the tests alone do not prove a reachable customer path or admin correction requirement. | POLICY/SCOPE REVIEW — preserve both. | Trace UI/repository call graph; classify internal admin correction vs prohibited customer delivery; obtain owner approval before behavior/test retirement. |
+| Android \`NC-AND-UNIT-008/009\` vs DEC-0008 | Legacy MessageTemplate formatting tests; test methods do not establish whether callers are customer delivery or admin preview/export. | CALL-SITE REVIEW — preserve both. | Trace callers and maintain test for any retained administrative formatting behavior. |
+| Backend \`NC-BE-PY-003\` vs \`NC-BE-OUTBOUND-001..009\` and \`NC-BE-DISPATCH-007..009\` | Direct-SQL retry/permanent-failure/UNKNOWN/expired-lease assertions on migrations 0001–0005 vs production functions through current local SQLite D1-compatible harness on migrations 0001–0006. | DIFFERENT LAYERS + SCHEMA HEADS; overlap candidate, not duplicate. | Map each assertion to a unique invariant; preserve direct-SQL DB reproduction and production-function coverage unless an assertion is proven redundant and owner approves retirement. |
+| Backend \`NC-BE-PY-001\` vs \`NC-BE-ORDER-001/002\` | Eight-thread direct SQL reservation/confirmation using migrations 0001–0002 and FIFO; JS invokes current production reserve/confirm functions using harness/migrations 0001–0006. | COMPLEMENTARY / NOT EQUIVALENT. | Replace or extend stale SQL scenario only after plan-aware production reservation and inventory ingestion contract exist; keep legacy SQL scenario clearly labeled. |
+| Backend \`NC-BE-PY-002\` vs \`NC-BE-OUTBOUND-001..009\` | Eight-thread direct-SQL lease race vs application-level queue function tests. Both valuable, different execution layers. | COMPLEMENTARY / NOT DUPLICATE. | Retain both; eventual Cloudflare D1 integration test remains separate and missing. |
+| Backend \`NC-BE-PY-004\` vs \`NC-BE-OPS-001..003\` | Python asserts aggregate SQL metrics; JS validates API filters/limits and dashboard shell/security. Different responsibilities. | NOT DUPLICATE. | Retain both; add API-to-real-query integration only if not already covered by future source tests. |
+| Backend \`NC-BE-WEBHOOK-002\` | Registry describes a concurrent FAILED-event retry-claim case not present among current webhook integration declarations at PR #7 SHA. | MAPPING_MISMATCH — NOT ADJUDICATED. | Inspect historical commits/PR diff to identify whether test was removed, renamed, or description became stale; do not reassign or retire without evidence. |
+
+### Proposed pack membership rules (selectors only; not materialized)
+- \`PACK-ANDROID\`: all 49 mapped \`NC-AND-*\` IDs. Instrumentation smoke is included only in a separate device-capable run; local JVM/Robolectric execution must not claim device coverage.
+- \`PACK-BACKEND\`: all 92 mapped Node IDs plus \`NC-BE-PY-001..004\`; run \`npm run check\` as static preflight. \`npm test\` alone is incomplete because it excludes Python scripts.
+- \`PACK-DATABASE\`: Android \`NC-AND-DB-*\`, \`NC-AND-BACKUP-*\`, \`NC-AND-IMPORT-*\`; Backend order/production-outbound IDs plus Python \`NC-BE-PY-001/002\`. Record each Python migration head separately.
+- \`PACK-CONTRACT\`: Backend \`NC-BE-CLOUD-*\`, \`NC-BE-POLICY-*\`, \`NC-BE-STATUS-*\`, \`NC-BE-WEBHOOK-014..020\`, and conversation/order input validation IDs. Does not imply live Meta network sends.
+- \`PACK-CRITICAL\`: stable card encryption, order idempotency, webhook fencing/signature, outbound lease/UNKNOWN quarantine, permanent-failure/dead-letter safety, Android backup/migration/atomic import.
+- \`PACK-QUICK\`: static checks and selected deterministic unit tests only after measured runtime and dependency graph are known. No arbitrary omission of critical tests.
+- \`PACK-RELEASE\`: full applicable platform packs plus separately evidenced real-device backup/restore, production-like D1/Worker integration, security/recovery, and owner-approved staging checks. It cannot be marked complete from local SQLite alone.
+- These are logical membership rules only. No manifest files, selectors, runners, CI configuration, or test executions have been created. Exact command/commit/environment/evidence capture must be implemented before a pack is considered executable.
