@@ -531,3 +531,15 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Governance TEST_REGISTER update: `dba4d3bf150f409ec081de8ffb0bcf83a623cf92`.
 - Verification: source review completed; test rerun NOT RUN. The supplied prior 77-test output had no commit SHA and remains classified as an unattributed failed local run. Do not claim a pass until rerun on exact SHA.
 - PR #7 remains Draft/open/unmerged. No CI, merge, deployment, or real WhatsApp send.
+
+
+## Backend PR #7 — Customer order and outbound runtime source review (2026-12-26)
+
+- Re-fetched the live Backend PR #7 and reviewed exact source at head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Confirmed `backend/src/index.js` exports only the Worker `fetch` handler; it does not import or invoke `outbound_dispatcher.js`, `card_delivery.js`, `card_cipher.js`, or `whatsapp_cloud_api.js`. No `scheduled()` handler is present.
+- Confirmed `backend/wrangler.toml.example` contains the Worker and D1 binding only; no Cron Trigger is configured. The package scripts contain static checks/tests, not a production queue scheduler. Therefore the outbound dispatcher exists as a module but has no demonstrated automatic runtime trigger/wiring.
+- Confirmed the WhatsApp conversation transition to `CONFIRM` in `backend/src/conversation_transaction.js` produces a confirmation reply/session state only. It does not call `reserveCard` or `confirmOrder`. In `backend/src/index.js`, those order operations are exposed only through admin-protected routes.
+- Confirmed `card_cipher.js` provides AES-GCM helper functions, while `card_delivery.js` requires an injected decryptor and the dispatcher requires injected client/content composition. The reviewed Worker entry point does not wire these components or provide a card-import/encryption path. Production card encryption and delivery composition therefore remain unintegrated.
+- Positive source finding: migration `0003_outbound_delivery_queue.sql` defines a partial unique index on `outbound_messages(order_id, kind)`, protecting one message of each kind per order; `confirmOrder` performs issue/order/audit/session/outbound queue statements in one D1 batch. This is source-level evidence only, not runtime test evidence.
+- Tests/build/Cloudflare D1 execution/Worker scheduling/Meta sends: NOT RUN. No app source changed, no deployment, no merge.
+- Classification: SOURCE REVIEW COMPLETE / THREE RUNTIME-INTEGRATION BLOCKERS CONFIRMED / IMPLEMENTATION NOT STARTED.
