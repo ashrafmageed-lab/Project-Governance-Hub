@@ -109,3 +109,10 @@
 - Android main source review confirmed blockers: local auto-generated Long IDs, backup restore ID remapping, Room v1 destructive migration fallback, no INTERNET permission, and plaintext password fields in the inspected Room entity/JSON builder (full backup caller chain still requires review).
 - Backend PR #7 schema expects TEXT identities and encrypted password ciphertext, but no production inventory ingestion/encryption path exists.
 - Status: DESIGN/AUDIT REQUIRED; no application code changes, no tests/build, no merge, no deployment, no WhatsApp sends. Protected Gravity branch remains untouched.
+
+
+## Owner-approved feature requirement — 2026-12-26
+- DEC-0008: all customer card fulfillment is WhatsApp-only; Android does not dispense cards to customers, online or offline. Android retains offline inventory/admin management.
+- A future Customer Delivery Archive & Payment Tracking feature is approved as a planned requirement: customer/delivery history, payment ledger including partial payments, weekly debt filters/reports, and first WhatsApp reminder after 72 hours for outstanding balances.
+- Full specification: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
+- Status: DOCUMENTED / PLANNED ONLY. No Android/Backend feature implementation or tests are claimed.
