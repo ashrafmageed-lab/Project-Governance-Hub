@@ -146,3 +146,11 @@
 - New tests cover two-message batches and stable event identity across changed batch composition; tests NOT RUN.
 - Latest head SHA: `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`; PR #7 is Draft/open/mergeable, targeting Gravity baseline.
 - Do not implement naive timeout reclaim for PROCESSING. Design fenced claim tokens/checkpoints and atomic side-effect guards first.
+
+
+
+### Checkpoint — operations dead-letter visibility added (2026-12-26)
+- API and dashboard now expose dead-letter counts, scheduled retry time, attempt cap, dead-letter timestamp, and a dead-letter filter.
+- Manual requeue was deliberately not added in this batch; no admin-triggered retry/send operation is available yet.
+- Python operations harness now applies schema v5 and includes a dead-letter fixture; NOT RUN.
+- Latest PR #7 head `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`; 13 commits ahead / 0 behind protected Gravity baseline; Draft/open/mergeable and not merged.
