@@ -904,7 +904,7 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 |---|---|---|
 | PACK-QUICK | Backend `npm run check` only | Static check; no behavioral tests. |
 | PACK-ANDROID | Existing exact-SHA Android helper | Runs JVM/Robolectric suite + debug build; instrumentation, physical Drive roundtrip, and Room schema review remain manual. |
-| PACK-BACKEND | `npm ci`, `npm run check`, `npm test`, and all four standalone Python scripts | `npm test` alone is incomplete. Real D1/Worker behavior remains outside local SQLite coverage. |
+| PACK-BACKEND | `npm run check`, `npm test`, and all four standalone Python scripts | No `npm ci`: the audited package has no dependencies and no lockfile. `npm test` alone is incomplete. Real D1/Worker behavior remains outside local SQLite coverage. |
 | PACK-DATABASE | Android + Backend database-related ID selectors | Currently executes full platform suites as a safe superset; no per-ID filtering. |
 | PACK-CONTRACT | Backend contract-related ID selectors | Currently executes full Node test suite as a safe superset. |
 | PACK-CRITICAL | Critical Android + Backend ID selectors | Currently executes full platform suites as a safe superset. |
@@ -918,8 +918,8 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Database/Contract/Critical packs run broader suites than their selectors. A pack-level result must not be represented as individual Test ID results.
 
 ### Exact audited source pins
-- Android: `android/room-v2-backup-v3` @ `8182df783634e049c171349ffa327204997896ff`.
-- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `91acf555586811e5f3e876147e3f28ee70bb8516`.
+- Android: `android/room-v2-backup-v3` @ `7955e4f404614825311d8173f2d07cc827ab6bdf` (live PR #3 head, rechecked 2026-12-26).
+- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf` (live PR #7 head, rechecked 2026-12-26).
 
 ### Validation status
 - Manifest and PowerShell runner source written on the Governance PR branch.
@@ -942,7 +942,7 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 
 ## Backend PR #7 — META_4 retry fixture correction (2026-12-26)
 
-- Reviewed live PR #7 at head `91acf555586811e5f3e876147e3f28ee70bb8516` and fetched exact source for `backend/src/whatsapp_cloud_api.js`, `backend/src/outbound_dispatcher.js`, and `backend/test/outbound_dispatcher.test.js`.
+- Reviewed live PR #7 at head `4a92c0f4b066a68b6a16e009a2f3691b853363bf` and fetched exact source for `backend/src/whatsapp_cloud_api.js`, `backend/src/outbound_dispatcher.js`, and `backend/test/outbound_dispatcher.test.js`.
 - Production Cloud API classifies HTTP 429 as retryable via `isRetryableStatus(429)`; the dispatcher intentionally propagates `error.retryable` to the persisted failure record.
 - The dispatcher test fixture threw a plain Error carrying `status: 429` and `providerCode: 4`, but omitted `retryable: true`. This made the fixture inconsistent with the production Cloud API error contract.
 - Corrected only the test fixture to include `retryable: true` and `outcomeUnknown: false`; no production code, retry policy, database logic, or send behavior changed.
@@ -958,3 +958,40 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Until then, do not run unit, integration, concurrency, database, security, build, schema-generation, backup/restore, device, or other verification tests. Read-only source/governance review may continue where it does not execute tests.
 - Status remains NOT RUN / DEFERRED, not PASS or FAIL. Tomorrow, execute only through the approved Test Packs process after checking exact SHAs, branch identity, clean trees, evidence location, and blockers.
 - No automatic schedule was created; explicit operator initiation is required. GitHub Actions remain prohibited; CircleCI remains unauthorized.
+
+
+## AUDIT-MASTER-001 Phase 0 — fresh source inventory (2026-12-26)
+
+### Exact source snapshots
+- Android legacy `main`: `1a73065e1c480bf416fd1041f95e023f4c814473`; proposed PR #3 head: `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Backend default `master`: `2d0faa8c7a82b5f86ad0af72635d300bb37b7b3a`; protected Gravity integration base: `7651def287e6d3d41fdab966d69f441c54a66dec`; proposed PR #7 head: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Governance PR #3 head at start of this inventory: `610cb1b9269cea424acfb8cf35ecfc5189a7829a`.
+
+### Static inventory (not execution evidence)
+- Android PR #3 tree: 122 entries / 83 blobs; one app module; 12 Kotlin test source files with 49 `@Test` declarations counted statically. Room v2 migration is defined in `CardsDatabase.kt`; KSP schema export is configured. The PR3 manifest still has no INTERNET permission; Android-to-D1 sync remains unimplemented. The repository tree has wrapper properties but no Gradle wrapper scripts/JAR. No Android build, tests, or schema generation were run.
+- Backend PR #7 tree: 58 entries / 52 blobs; migrations `0001` through `0006`; 15 Node `*.test.js` files, four standalone Python regression scripts, and one SQLite harness helper. `backend/package.json` defines `check`, `test`, and four Python-related scripts; it declares no dependencies and no `package-lock.json` exists. `wrangler.toml.example` is present; no deployed Worker/D1 state was inspected. Worker entrypoint `backend/src/index.js` exports `fetch` only; no `scheduled()` or Queue consumer export is present in that entrypoint. No tests/build/deploy were run.
+- No authorized local checkout was available for either app repository; local dirty/uncommitted state is UNKNOWN and was not inferred from GitHub.
+
+### Live PR and branch map
+- Android PR #1: `9693945b02ab85388ac6feb5e5f5689145f71c2c`, base `main` `1a73065e1c480bf416fd1041f95e023f4c814473`, 6 commits ahead / 0 behind.
+- Android PR #2: `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`, base recorded as PR #1 SHA `14b20cfe5886673734fb709a867ea0d7b47d9a47`; comparison against current PR #1 head shows divergence: 16 ahead / 1 behind.
+- Android PR #3: `7955e4f404614825311d8173f2d07cc827ab6bdf`, base PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`, 32 ahead / 0 behind; 19 changed files. PR description contains stale head `b25841766ae917a8840995db3d8c672df879ab6e` and stale ahead count 28.
+- Android branch `audit-and-safety-fixes` at `3052a55618b46377250110e875469a73c63ab78f` is 7 commits ahead of `main`, has no PR in the all-state PR inventory, and contains `.circleci/config.yml`; classify as unlinked/orphan candidate for later review only. Do not delete or run CircleCI.
+- Backend PR #1: `0241f9f80dd8db3fe72140e7915f9346b8f5cf17`, base `master`, 6 ahead / 0 behind.
+- Backend PR #2: `06a85e7af466cac66f5ba05563555416c1b1460b`, base recorded at `5b675bc3d4004d9a92ad28ece013ffae5425e230`; current PR #1→PR #2 comparison diverges 28 ahead / 4 behind.
+- Backend PR #3: `d297f1017351e26f471a3eaf73c09cd463803d69`, base recorded at `6c29994b233452366ae9940c855f3cd3c1f024e4`; current PR #2→PR #3 comparison diverges 16 ahead / 1 behind.
+- Backend PR #4 `a82413d04b951d23a8cfd1b5e0dbe37196f30b44` and PR #5 `185117efd212a9724ac0bb4c11bddfb15ba737fd` are parallel children of an earlier PR #3 ancestor `a594b432879fb6fd29ed3e57eabfd5bb35e58473`, not the current PR #3 head.
+- Backend Gravity integration branch remains present at `7651def287e6d3d41fdab966d69f441c54a66dec`, 8 ahead / 0 behind `master`; it is 6 ahead / 43 behind current PR #3 and must remain preserved under APR-0006/DEC-0006.
+- Backend PR #6 is a parallel branch from `master` at `51e29a9521d11f2718cbe4610a00d6f99da2d739` (5 ahead / 0 behind master); it is not the PR #1→#2→#3 chain.
+- Backend PR #7: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, based directly on the Gravity integration SHA `7651def287e6d3d41fdab966d69f441c54a66dec`, 27 ahead / 0 behind, 23 changed files.
+- Governance PR #3 remains Draft/open/unmerged; no PR or branch state was changed by this inventory.
+
+### Discrepancies and dispositions
+- Corrected the stale Backend pack pin from `91acf555586811e5f3e876147e3f28ee70bb8516` to the live PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; corrected the Android test-register pin to live PR #3 head `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Corrected the stale PACK-BACKEND summary that said `npm ci`; actual package has no dependencies and no lockfile, and the runner correctly does not invoke `npm ci`.
+- Corrected the stale PR #7 source-review reference SHA in this register. PR descriptions themselves were not edited; their stale summary text remains a documentation discrepancy.
+- Existing risks for missing Dispatcher trigger, customer issuance flow, encryption wiring, key lifecycle, webhook recovery, and D1 concurrency remain open; Phase 0 did not close or reclassify them as verified fixes.
+- All seven test packs and manual gates remain NOT RUN / DEFERRED until 2026-12-27. This inventory ran no tests, builds, CI, deployments, live D1 operations, or WhatsApp sends.
+
+### Phase 1 gate
+Phase 0 inventory is complete. Phase 1 (architecture and end-to-end data/control-flow tracing) is NOT STARTED and requires owner direction. No application repository, test source, migration, PR, branch, or deployment state was changed.
