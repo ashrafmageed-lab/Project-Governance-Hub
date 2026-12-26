@@ -52,7 +52,7 @@ Cross-repository packs such as `PACK-DATABASE` and `PACK-CRITICAL` require both 
 - Android helper runs JVM/Robolectric unit tests and assembleDebug. Instrumentation smoke (`NC-AND-SMOKE-003`), physical-device Google Drive save/restore, and generated Room schema review remain separate manual gates.
 - Backend full batch includes `npm run check`, Node tests, and four Python scripts. The runner uses the Windows Python launcher when available, then falls back to `python3` or `python`. The audited `backend/package.json` declares no npm dependencies and `backend/package-lock.json` is absent, so the runner deliberately does not run `npm ci`.
 - Database/Contract/Critical packs currently run a safe full-suite superset because per-Test-ID filtering has not been implemented. A pack-level PASS is not proof that each listed Test ID individually passed.
-- `NC-BE-WEBHOOK-002` remains excluded pending source-history mapping review.
+- `NC-BE-WEBHOOK-002` is excluded from canonical ID-level attribution pending source-history review; the full `npm test` command still executes all current Node test declarations, including the current source declaration whose mapping is disputed.
 - Local SQLite/D1-compatible tests do not prove real Cloudflare D1 multi-process behavior, Worker scheduling, or provider delivery.
 
 ## Validation state
