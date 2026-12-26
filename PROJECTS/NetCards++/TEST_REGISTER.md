@@ -995,3 +995,19 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 
 ### Phase 1 gate
 Phase 0 inventory is complete. Phase 1 (architecture and end-to-end data/control-flow tracing) is NOT STARTED and requires owner direction. No application repository, test source, migration, PR, branch, or deployment state was changed.
+
+
+## Phase 2 Android deep-audit coverage gaps — proposed only (2026-12-26)
+The following test responsibilities were identified from Phase 2 source review. These are **PROPOSED lifecycle entries**, not implemented test methods and not execution results. They must be mapped to the existing layered suite before adding duplicate tests. All remain NOT RUN / DEFERRED.
+
+| Test ID | Layer / Component | Proposed responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-TRASH-001 | Database/Transaction | Soft-delete then restore one ISSUED card; preserve ISSUED status and issuedAt, never reopen as AVAILABLE. | AUD-AND-004 | PROPOSED |
+| NC-AND-TRASH-002 | Database/Recovery | Restore all mixed AVAILABLE/ISSUED trash rows and preserve each pre-trash status; rollback on injected failure. | AUD-AND-004 | PROPOSED |
+| NC-AND-AUTH-005 | Security/Recovery | PIN-enabled app backgrounds and resumes according to the approved lock policy; no unlocked state survives beyond the policy timeout. | AUD-AND-005 | PROPOSED |
+| NC-AND-AUTH-006 | Security/Recovery | Activity/process saved-state restoration cannot bypass the PIN gate. | AUD-AND-005 | PROPOSED |
+| NC-AND-IMPORT-005 | Component/Boundary | Text import enforces documented byte/row limits during streaming and rejects oversized/malformed input without unbounded allocation. | AUD-AND-006 | PROPOSED |
+| NC-AND-BACKUP-010 | Component/Performance | Maximum supported backup export/restore keeps crypto and JSON processing off Main and remains responsive. | AUD-AND-007 | PROPOSED |
+| NC-AND-DB-012 | Database/Transaction | Full reset is atomic; injected failure leaves either the complete pre-reset inventory or the complete reset state, never a partial state. | AUD-AND-008 | PROPOSED |
+
+No test source, selector, pack command, or test result was changed by registering these proposals. Before implementation, inspect existing test files and IDs to avoid overlap, then obtain the appropriate owner authorization for any behavior-affecting remediation.
