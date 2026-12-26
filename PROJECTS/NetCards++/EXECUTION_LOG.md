@@ -786,3 +786,45 @@ This section is the required status separation for all findings recorded in this
 - `WhatsAppShareHelper.kt:33-56` can explicitly target WhatsApp/WhatsApp Business or open ACTION_SEND chooser.
 - This is a manual credential-sharing route outside D1 and can bypass DEC-0008 central delivery audit. It is not an automatic send, but it is reachable and export-all includes issued credentials.
 - Recorded as AUD-AND-003 (HIGH / OPEN / OWNER POLICY CLARIFICATION REQUIRED). Preserve the legacy export/share capability until the owner defines the administrative-only boundary; no code changed.
+
+
+## AUDIT-MASTER-001 — Phase 1 exit report — 2026-12-26
+
+**Status: COMPLETE / READ-ONLY SOURCE TRACE. Phase 2 NOT STARTED.**
+
+### Exit criteria
+- Android local inventory/import/backup/restore flow: SOURCE-TRACED.
+- Backend webhook/event/session/outbox flow: SOURCE-TRACED.
+- Admin reservation/issuance flow: SOURCE-TRACED.
+- Outbound queue/provider/status callback flow: SOURCE-TRACED; runtime dispatch and delivery reconciliation gaps confirmed.
+- Android→D1 synchronization and field ownership: GAP CONFIRMED; no sync protocol/path implemented.
+- Backup/export/restore path: SOURCE-TRACED; portable backup encryption is distinct from Room database-at-rest protection.
+- Cross-boundary/ownership/API drift: RECORDED in ARCHITECTURE.md and RISKS.md.
+- Independent source challenge: completed at source-review level; no runtime claim or PASS assertion.
+
+### Consolidated Phase 1 findings
+1. AUD-SYNC-001 — no Android inventory sync path to D1 (CRITICAL / OPEN).
+2. AUD-AND-001 — Room card passwords plaintext at rest (HIGH / OPEN).
+3. AUD-AND-002 — History Undo can change local ISSUED→AVAILABLE; sync semantics need owner policy (MEDIUM / OWNER DECISION REQUIRED).
+4. AUD-AND-003 — Android category export can share credentials to WhatsApp outside D1 (HIGH / OPEN; owner policy clarification).
+5. AUD-SEC-001 — Worker can bypass webhook HMAC when ALLOW_UNSIGNED_WEBHOOKS=true; production config guard is not wired (HIGH / OPEN; deployed setting UNKNOWN).
+6. AUD-BE-001 — provider status updates only outbound_messages; no order/card delivered_at archive (HIGH / OPEN).
+7. AUD-BE-002 — unmatched provider status callbacks are marked processed without reconciliation (HIGH / OPEN).
+
+Existing Backend blockers remain open: customer CONFIRM does not create/confirm an order; outbound dispatcher/provider/client/card composer are disconnected from Worker; no scheduled/Queue trigger; 24-hour template policy disconnected; image/admin notification delivery incomplete; webhook quarantine recovery workflow absent; payment settlement policy unresolved; category+plan random selection not implemented.
+
+### Exact source snapshots and repository state
+- Android PR #3: `7955e4f404614825311d8173f2d07cc827ab6bdf`, Draft/open/unmerged.
+- Backend PR #7: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, Draft/open/unmerged.
+- Gravity integration base remains preserved and unchanged at `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- Governance PR #3 remains Draft/open/unmerged; final head after this report will be recorded in the receipt.
+- No Android or Backend application source, tests, migrations, branches, PR metadata, or deployment settings were modified.
+
+### Verification and limits
+- No tests/builds/PowerShell parsing/schema generation/CI/Actions/CircleCI/D1 operation/Worker deployment/Meta request/WhatsApp send was run.
+- All test packs remain NOT RUN / DEFERRED until 2026-12-27; no automatic execution is authorized.
+- Deployed Worker env vars, live D1 schema/data, Meta settings, local working-tree state, and physical device/SAF behavior remain UNKNOWN / NOT VERIFIED.
+- Phase 1 findings are source-level; no issue is marked VERIFIED FIX.
+
+### Phase 1 exit decision
+**Phase 1 COMPLETE at source-review level.** Phase 2 Android deep audit is NOT STARTED and requires explicit owner direction. No remediation or production activity is authorized by this phase report.
