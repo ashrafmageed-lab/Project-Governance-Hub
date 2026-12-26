@@ -519,3 +519,15 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Windows execution: NOT RUN.
 - Android tests/build/Room schema generation: NOT RUN.
 - No CI, merge, deployment, or WhatsApp send.
+
+
+## Backend PR #7 — META_4 retry fixture correction (2026-12-26)
+
+- Re-fetched live Backend PR #7 metadata and confirmed it remains Draft/open/unmerged at head `91acf555586811e5f3e876147e3f28ee70bb8516` before the correction.
+- Inspected production retry classification: `backend/src/whatsapp_cloud_api.js` marks HTTP 429 as retryable; `backend/src/outbound_dispatcher.js` persists the explicit `error.retryable` value and does not infer retryability from a status field alone.
+- Confirmed the test fixture in `backend/test/outbound_dispatcher.test.js` created a plain error with status 429/providerCode 4 but omitted the `retryable` property. This was a test-contract mismatch, not evidence of a production dispatcher defect.
+- Changed only that test fixture: added `retryable: true` and `outcomeUnknown: false`. No application runtime file, retry policy, migration, database logic, or WhatsApp send behavior changed.
+- Backend commit: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Governance TEST_REGISTER update: `dba4d3bf150f409ec081de8ffb0bcf83a623cf92`.
+- Verification: source review completed; test rerun NOT RUN. The supplied prior 77-test output had no commit SHA and remains classified as an unattributed failed local run. Do not claim a pass until rerun on exact SHA.
+- PR #7 remains Draft/open/unmerged. No CI, merge, deployment, or real WhatsApp send.
