@@ -442,3 +442,28 @@
 - Source review of Backend PR #7 confirmed production HTTP 429 classification is retryable. The failing dispatcher test fixture omitted the `retryable: true` property expected by the dispatcher's explicit error contract.
 - Corrected the fixture only in Backend commit `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
 - No test rerun has been performed after the correction. Exact-SHA execution evidence is still required; status remains OPEN.
+
+
+## RISK-BE-OUTBOUND-TRIGGER-0001 — Outbound dispatcher has no demonstrated Worker trigger
+
+- Severity: Critical / release-blocking.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: Worker entry point `backend/src/index.js` has a `fetch` handler only; it does not import or invoke `outbound_dispatcher.js`. No `scheduled()` handler is present. `backend/wrangler.toml.example` has no Cron Trigger configuration.
+- Impact: queued outbound messages have no demonstrated automatic processing path. The existence of claim/result endpoints and a dispatcher module does not establish a running queue worker.
+- Required action: design and implement an owner-reviewed, bounded dispatcher trigger (Cloudflare scheduled event or another approved free mechanism), with explicit batch limits, lease safety, delivery uncertainty handling, and operational visibility. Verify free-tier limits/cost before selecting a service. No real sends until owner-approved staging.
+- Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
+
+## RISK-BE-CUSTOMER-ORDER-FLOW-0001 — WhatsApp CONFIRM state does not create or confirm an order
+
+- Severity: Critical / release-blocking.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `commitConversationEvent` transitions the session to `CONFIRM` and queues a conversation reply, but does not call `reserveCard` or `confirmOrder`. Those operations are reachable in `index.js` only through admin-protected routes.
+- Impact: customer self-service cannot complete the required WhatsApp order/reserve/issue lifecycle. A payment-method claim is collected as conversation data but is not a settlement confirmation.
+- Required action: define explicit customer confirmation semantics and idempotency key derivation, then implement the transactionally safe conversation-to-order handoff without bypassing atomic reservation/issuance guards. Owner decision required for payment assertion vs actual payment verification.
+- Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
+
+## RISK-BE-CARD-CRYPTO-WIRING-0001 — Card encryption and delivery composition are not connected to runtime
+
+- Severity: Critical / release-blocking.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `card_cipher.js` contains AES-GCM helpers; `card_delivery.js` requires an injected decryptor; `outbound_dispatcher.js` requires injected provider client/content composition. The Worker entry point does not import/wire these components and no card-import/encryption endpoint or path was found in the reviewed source inventory.
+- Impact: encryption helpers alone do not protect imported card passwords at rest, and the current runtime entry point does not establish safe card content composition for delivery.
+- Required action: implement a validated card-ingestion path that encrypts before persistence, key configuration/rotation/recovery policy, and explicit dispatcher composition wiring. Ensure no plaintext password enters logs, admin responses, or queue metadata. Add tests for wrong key, wrong card AAD, legacy/plaintext migration, and failure-safe import.
+- Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
