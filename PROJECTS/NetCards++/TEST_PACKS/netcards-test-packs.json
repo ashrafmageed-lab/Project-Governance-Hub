@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 1,
+  "project": "NetCards++",
+  "purpose": "Selectors for canonical Test IDs in PROJECTS/NetCards++/TEST_REGISTER.md. Packs do not duplicate test definitions.",
+  "sourceOfTruth": "PROJECTS/NetCards++/TEST_REGISTER.md",
+  "auditedHeads": {
+    "android": {
+      "repository": "ashrafmageed-lab/NetCards",
+      "branch": "android/room-v2-backup-v3",
+      "commit": "8182df783634e049c171349ffa327204997896ff"
+    },
+    "backend": {
+      "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
+      "branch": "feat/backend-reconcile-gravity-2026-12-26",
+      "commit": "91acf555586811e5f3e876147e3f28ee70bb8516"
+    }
+  },
+  "executionPolicy": {
+    "githubActions": "PROHIBITED",
+    "circleCi": "NOT_AUTHORIZED",
+    "realWhatsAppSends": "PROHIBITED",
+    "productionDeployment": "PROHIBITED",
+    "exactCommitRequired": true,
+    "cleanWorkingTreeRequired": true,
+    "perTestPassRequiresIndividualEvidence": true
+  },
+  "packs": [
+    {
+      "id": "PACK-QUICK",
+      "status": "IMPLEMENTED_STATIC_ONLY",
+      "description": "Backend static syntax checks only; no behavioral test IDs.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PACK-ANDROID",
+      "status": "IMPLEMENTED_SOURCE_NOT_RUN",
+      "description": "Android JVM/Robolectric unit suite and debug build using the repository's exact-SHA helper.",
+      "repositories": [
+        "android"
+      ],
+      "testIdPatterns": [
+        "NC-AND-*"
+      ],
+      "excludedTestIds": [
+        "NC-AND-SMOKE-003"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        }
+      ],
+      "manualGates": [
+        "NC-AND-SMOKE-003 device/emulator instrumentation",
+        "Physical-device Google Drive SAF save/restore roundtrip",
+        "Generated Room schema review"
+      ]
+    },
+    {
+      "id": "PACK-BACKEND",
+      "status": "IMPLEMENTED_SOURCE_NOT_RUN",
+      "description": "All Node tests plus four standalone Python regression scripts; npm test alone is incomplete.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-BE-*"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "ci"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/operations_dashboard.py"
+        }
+      ],
+      "manualGates": [
+        "Resolve NC-BE-WEBHOOK-002 source-history mapping mismatch",
+        "Real Cloudflare D1/Worker integration and scheduler are not covered by local SQLite"
+      ]
+    },
+    {
+      "id": "PACK-DATABASE",
+      "status": "IMPLEMENTED_AS_FULL_SUITE_SUPERSET_NOT_RUN",
+      "description": "Database-focused selector; current command granularity runs complete platform suites as a safe superset, not isolated IDs.",
+      "repositories": [
+        "android",
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-AND-DB-*",
+        "NC-AND-BACKUP-*",
+        "NC-AND-IMPORT-*",
+        "NC-BE-ORDER-*",
+        "NC-BE-OUTBOUND-*",
+        "NC-BE-PY-001",
+        "NC-BE-PY-002"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "ci"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/operations_dashboard.py"
+        }
+      ]
+    },
+    {
+      "id": "PACK-CONTRACT",
+      "status": "IMPLEMENTED_AS_FULL_BACKEND_SUITE_SUPERSET_NOT_RUN",
+      "description": "Contract-focused selector; currently executes the complete Backend test suite because individual test filtering is not yet wired.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-BE-CLOUD-*",
+        "NC-BE-POLICY-*",
+        "NC-BE-STATUS-*",
+        "NC-BE-WEBHOOK-*",
+        "NC-BE-CONV-*",
+        "NC-BE-ORDER-*"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "ci"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "PACK-CRITICAL",
+      "status": "IMPLEMENTED_AS_FULL_SUITE_SUPERSET_NOT_RUN",
+      "description": "Critical safety selector; executes full Android and Backend suites until reliable per-ID filtering exists.",
+      "repositories": [
+        "android",
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-AND-SEC-*",
+        "NC-AND-BACKUP-*",
+        "NC-AND-DB-009",
+        "NC-AND-DB-010",
+        "NC-AND-IMPORT-001",
+        "NC-BE-CIPHER-*",
+        "NC-BE-ORDER-001",
+        "NC-BE-ORDER-002",
+        "NC-BE-WEBHOOK-001",
+        "NC-BE-WEBHOOK-003",
+        "NC-BE-WEBHOOK-004",
+        "NC-BE-WEBHOOK-005",
+        "NC-BE-OUTBOUND-*",
+        "NC-BE-DISPATCH-*"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "ci"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ]
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py"
+        }
+      ]
+    },
+    {
+      "id": "PACK-RELEASE",
+      "status": "BLOCKED_MANUAL_GATES",
+      "description": "Release acceptance is not reducible to local test commands.",
+      "repositories": [],
+      "testIdPatterns": [
+        "ALL_APPLICABLE"
+      ],
+      "commands": [],
+      "manualGates": [
+        "All applicable Android and Backend packs executed on exact SHAs",
+        "Physical Android backup/restore and Drive roundtrip",
+        "Generated Room schema reviewed",
+        "Production-like Cloudflare D1/Worker integration and scheduling verified",
+        "Security/failure/recovery review",
+        "Owner-approved staging with test accounts",
+        "Explicit owner approval before any real WhatsApp send or production deployment"
+      ]
+    }
+  ]
+}
