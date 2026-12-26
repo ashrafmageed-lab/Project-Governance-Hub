@@ -371,3 +371,10 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Source evidence: Android DAO implements local `dispenseNextCard(s)`, undo and restore-to-AVAILABLE operations; Backend D1 independently reserves cards. While Android is disconnected, a local dispense is invisible to D1.
 - Required after owner approves exclusive ownership/allocation: (1) CENTRAL_WHATSAPP card cannot be locally dispensed or restored to local AVAILABLE; (2) LOCAL_ANDROID card is rejected by central reservation; (3) offline local issue remains functional for LOCAL_ANDROID cards; (4) concurrent/replayed central reservations issue once; (5) stale sync cannot change CENTRAL_WHATSAPP card back to AVAILABLE; (6) migration/backup preserves ownership and UUID; (7) reconnect uploads local issue without overwriting central state.
 - Execution: NOT RUN; contract and owner policy unresolved.
+
+
+## AUD-PAY-001 — Customer delivery archive, payment ledger and 72-hour reminder (planned)
+- Components: NC-ANDROID / NC-BACKEND / Payments / WhatsApp / Sync / QA.
+- Requirement source: owner-approved feature specification `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`; DEC-0008 establishes WhatsApp-only customer fulfillment.
+- Planned acceptance coverage: unique delivery record per WhatsApp issuance; payment ledger with full/partial payments and audit; correct outstanding balance; weekly unpaid/overdue filters; 72-hour due calculation from confirmed delivery time; no reminder after paid/waived/disputed; reminder idempotency; DELIVERY_UNKNOWN quarantine; offline pending payment sync does not cause false reminder; stale payment state holds reminder for manual review.
+- Lifecycle: PLANNED — test cases not implemented and NOT RUN. No PASS claimed.
