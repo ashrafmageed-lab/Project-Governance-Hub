@@ -475,3 +475,11 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 - Prepared an exact-SHA Windows script to run KSP schema generation, unit/Robolectric tests and debug build; script requires clean worktree and exact SHA. It is NOT executed or PowerShell-validated.
 - Next gate: owner authorizes Windows verification batch; then inspect SUMMARY/logs/generated Room schema. Keep PR Draft/unmerged. No CI, merge, release, or device update.
 - Outstanding: checkpoint-busy behavior test and generated Room schema JSON. Exact batch SHA: 4d63aef786ef83c2ef2de03a64f867e3d2820cad.
+
+
+## 2026-12-27 — source remediation checkpoint under APR-0012
+- Android Phase 4 follow-on source remediation written for AUD-AND-005/006/007/008: lifecycle PIN relock, bounded strict-UTF8 text import, background backup crypto/JSON, and atomic full reset. Latest Android PR #3 head: 032313564cf2fdf55edba6f9ffcfda0931f3c767. Status: CODED / VERIFICATION PENDING.
+- Backend PR #7: fixed conversation session event-fence projection and connected runtime configuration validation to Worker request entry. Latest Backend head: 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c. Status: CODED / VERIFICATION PENDING.
+- Next source-only priority: independent source review of the newly modified files; inspect and remediate remaining safe, unambiguous Android/Backend defects without crossing owner policy boundaries.
+- Blocked pending prerequisites/decisions: customer order/payment authorization semantics; card ingestion encryption/key lifecycle; scheduled dispatcher and compliant template/media composition; delivery-status archive and unmatched callback recovery; Android↔D1 sync; production configuration/secret provisioning.
+- Test execution remains explicitly excluded by APR-0012. No build, tests, CI, device run, D1 operation, real WhatsApp send, deployment, merge, or production activation.
