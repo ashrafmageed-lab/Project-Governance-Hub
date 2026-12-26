@@ -331,3 +331,10 @@
 
 ### RISK-0037 mitigation progress — local evidence runner
 - Added a local PowerShell runner to capture exact SHA, Android test/build logs, and generated Room schema JSON in one evidence directory. The script is not yet executed or validated; risk remains OPEN until local build/schema/test evidence is inspected.
+
+
+### RISK-0038 — cloud document provider availability and backup handoff
+- Status: SOURCE IMPLEMENTED / DEVICE VERIFICATION OPEN.
+- The Android app uses Storage Access Framework CreateDocument/OpenDocument and does not call Google Drive APIs. Google Drive appears only if its app/account exposes a document provider on the device; availability and upload completion are provider-managed and not guaranteed by source code alone.
+- Mitigation: save only encrypted AES-GCM envelope; user explicitly selects provider and destination; bound file reads/writes to 14 MiB; preserve manual paste and generic share alternatives. Verify actual save and subsequent restore on device with Google Drive installed and signed in, including cancel/offline/failure behavior.
+- No automatic cloud sync, OAuth token, direct Drive SDK, or additional cloud cost introduced. Android tests/build and real-device validation NOT RUN.

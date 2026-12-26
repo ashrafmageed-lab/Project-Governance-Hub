@@ -262,3 +262,9 @@
 
 ### Exact-SHA local verification support — 2026-12-26
 - Added scripts/verify-room-v2-backup-v3.ps1 for the owner’s Windows checkout. It runs unit/Robolectric tests and assembleDebug, records branch/HEAD SHA, captures logs, and collects generated Room schema JSON. The script has not been run; this does not change test status.
+
+
+### Google Drive-compatible file storage — 2026-12-26
+- Added SAF CreateDocument/OpenDocument in Settings backup UI. User can choose Google Drive as a provider when available; backup is encrypted before writing. Restore can open the same document from Drive or device.
+- Existing share flow and manual paste restore remain available. No direct Drive API or background sync.
+- Unit-test source added for bounded document I/O; all tests and real-device Drive roundtrip remain NOT RUN. This feature is source-implemented but not yet verified operationally.

@@ -511,3 +511,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Added scripts/verify-room-v2-backup-v3.ps1. It records branch/HEAD SHA, checks clean worktree, runs testDebugUnitTest and assembleDebug, captures logs and summary, and copies generated app/schemas JSON into the local evidence folder.
 - Script itself NOT RUN / NOT PowerShell-validated here. No test/build result exists yet. Run only on the exact branch checkout and report the SHA printed in SUMMARY.txt.
 - Local output directory test-results/ is gitignored; generated Room schema in app/schemas is not ignored and must be reviewed before committing.
+
+
+### Google Drive / SAF file backup tests — latest Android head b25841766ae917a8840995db3d8c672df879ab6e
+- AUD-BACKUP-015: BackupDocumentIO UTF-8 encrypted-document read/write exact roundtrip — WRITTEN / NOT RUN.
+- AUD-BACKUP-016: reject file larger than 14 MiB before restore parser — WRITTEN / NOT RUN.
+- AUD-BACKUP-017: reject empty document on save — WRITTEN / NOT RUN.
+- AUD-BACKUP-018: Android SAF CreateDocument/OpenDocument integration and provider interaction — SOURCE IMPLEMENTED; instrumentation/real-device test NOT WRITTEN / NOT RUN. Must test with Google Drive account/provider on physical device.
+- Existing tests/build remain NOT RUN. No claim of Drive operation success until real-device save then restore roundtrip is observed.

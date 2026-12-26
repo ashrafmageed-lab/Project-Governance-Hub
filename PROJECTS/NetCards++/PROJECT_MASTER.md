@@ -170,3 +170,9 @@
 
 ### Local test execution support — 2026-12-26
 - Added a Windows PowerShell helper scripts/verify-room-v2-backup-v3.ps1 to run the exact local test/build batch and collect logs/schema output. It is not a CI service and has not been executed. All Android tests/build/schema generation remain NOT RUN.
+
+
+### Backup storage destination
+- Android backup export now offers saving the encrypted JSON through the system document picker (Google Drive can be selected if its provider is installed/configured) as well as the existing generic share action. Restore supports opening a backup file through the system picker or manual paste.
+- This is SAF provider integration, not direct Google Drive API integration or automatic cloud synchronization. Device/provider roundtrip must be tested before calling it verified.
+- BackupDocumentIO bounded I/O and unit tests are source-written; Android build/tests and physical-device Drive validation NOT RUN.

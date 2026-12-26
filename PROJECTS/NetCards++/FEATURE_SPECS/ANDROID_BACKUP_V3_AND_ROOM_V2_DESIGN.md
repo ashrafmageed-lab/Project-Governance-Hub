@@ -165,3 +165,11 @@ Tests written but NOT RUN: migration preservation/rollback; backup v3 export/rep
 
 ## 16. Local verification runner — 2026-12-26
 A Windows PowerShell helper was added at scripts/verify-room-v2-backup-v3.ps1. It verifies branch and clean worktree, records current HEAD SHA, runs testDebugUnitTest and assembleDebug, captures logs/summary, and copies generated Room schema JSON into test-results. The output directory is gitignored; app/schemas is intentionally not ignored. The helper itself has not been executed or PowerShell-validated here; it is not evidence of a test or build PASS.
+
+
+## 17. Google Drive-compatible backup and restore file picker
+- Settings export now offers a dedicated Save Document action using Android Storage Access Framework `CreateDocument("application/json")`; the user can select Google Drive from the system destination picker when the Drive document provider is available.
+- Restore adds `OpenDocument` and can select the saved JSON file from Drive or local storage. Manual JSON paste remains supported, and the generic share chooser remains as a separate export option.
+- Backup is encrypted before file write; no plaintext credentials are written to the document. `BackupDocumentIO` limits reads/writes to 14 MiB and strictly decodes UTF-8.
+- This is not direct Drive API/OAuth or automatic background sync. Availability depends on the Google Drive app/account/provider and user selection. No Google Drive SDK or paid service added.
+- Four unit test sources cover byte-preserving read/write, oversized read rejection, and empty write rejection. They are NOT RUN. Build and real-device Google Drive save→restore validation remain mandatory before status can be VERIFIED.

@@ -352,3 +352,12 @@
 - Added /test-results/ to .gitignore so local logs do not pollute Git status; generated app/schemas remains visible for review/commit after KSP generation.
 - The script is a local helper only. It has NOT been executed or PowerShell-validated in this environment. It does not use GitHub Actions or CircleCI and does not upload/send anything.
 - Latest Android source head: 628f4a7e10d31558180af04336143b85c1c45185. Draft Android PR #3 remains open/unmerged.
+
+
+## VER-0019 — Google Drive-compatible backup document storage (2026-12-26)
+- Source review confirmed the previous backup flow generated encrypted JSON and opened a generic share chooser; restore required manually pasting JSON. There was no dedicated save-to-document or file-picker restore flow and no direct Google Drive API integration.
+- Added Android Storage Access Framework integration in SettingsScreen: CreateDocument(application/json) saves the encrypted backup to a user-selected document provider; OpenDocument reads a selected backup from local storage or an available cloud document provider such as Google Drive. The screen explicitly tells the user that Google Drive is selected from the Android system picker.
+- Existing generic share action is preserved as a separate option. Restore still supports manual paste and legacy v2 warning/compatibility.
+- Added BackupDocumentIO with a 14 MiB bounded read/write and strict UTF-8 decode; added four unit-test sources for roundtrip bytes and empty/oversized rejection.
+- This is user-mediated SAF/provider integration, NOT direct Drive API/OAuth, automatic background cloud sync, or a guarantee that Drive appears on every device. Google Drive app/account and its document provider must be available; user chooses Drive in the system picker. No extra Drive SDK, cloud service, or paid dependency added.
+- Android build, Robolectric/unit tests, and real-device Google Drive save/restore are NOT RUN. Latest Android head b25841766ae917a8840995db3d8c672df879ab6e; Draft PR #3 remains open/unmerged.
