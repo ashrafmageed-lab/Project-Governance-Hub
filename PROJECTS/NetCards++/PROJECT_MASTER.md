@@ -150,3 +150,11 @@
 - Added a migration Robolectric test source and configured KSP Room schema export.
 - Status is SOURCE IMPLEMENTED / TEST NOT RUN. No generated schema JSON, Android build, Robolectric execution, migration rollback evidence, merge, or deployment is claimed.
 - Backup payload v3, strict validation, idempotent restore, legacy receipt, atomic stock text import, DEC-0008 enforcement, and independent review are still open gates.
+
+
+### Android Room v2 / Backup v3 implementation checkpoint — 2026-12-26
+- Implementation child branch android/room-v2-backup-v3 is 20 commits ahead of PR #2 head and has Draft PR #3 targeting security/encrypted-portable-backups. Latest source SHA: 4873381f152e2f83cde728b93ab7458c2676d7b2.
+- Room schema v2 source adds stable UUIDs for categories/cards and backup_import_receipts; current Long IDs and FK remain. Migration source and rollback fixture test are present.
+- Backup payload v3, strict validation, UUID-idempotent merge-only restore, legacy v2 receipt, atomic text replace import, and DEC-0008 local customer-delivery UI blocking are source-implemented.
+- Test source is present but all Android/Robolectric tests remain NOT RUN. Room schema JSON and Android build are NOT RUN. Limited Python/SQLite migration SQL reproduction is not Room test evidence.
+- Status: IMPLEMENTATION SOURCE WRITTEN / VERIFICATION OPEN. No merge, sync implementation, deployment, or real WhatsApp sends.

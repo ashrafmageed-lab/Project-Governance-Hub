@@ -318,3 +318,20 @@
 - A separate Python/SQLite reproduction of the migration SQL preserved the sample category/card rows and returned no foreign-key violations. This is limited SQL evidence only, not a Room/Android PASS.
 - Status: SOURCE IMPLEMENTED / TEST WRITTEN / NOT RUN. Android build, Room schema generation, Robolectric, migration rollback injection, and full migration validation remain NOT RUN. No schema JSON was hand-authored.
 - No Android PR was opened yet; the child branch remains a work branch pending completion of backup v3, strict restore, atomic text import, and further tests. PR #1/#2/main unchanged; no merge, deployment, CI, or WhatsApp sends.
+
+
+## VER-0016 — Room v2 / backup v3 implementation checkpoint (2026-12-26)
+- Continued implementation on child branch android/room-v2-backup-v3, originally based on exact PR #2 head 74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f. Current Android head: 4873381f152e2f83cde728b93ab7458c2676d7b2.
+- Added backup_import_receipts to Room schema v2 and migration, with a unique SHA-256 fingerprint index. Receipt records contain only fingerprint/import timestamp, never card credentials.
+- Replaced portable backup writer with payload backupVersion 3; category/card stable UUIDs and categoryStableId references are exported, not Room-local IDs. Encrypted envelope format/crypto version 3 remains unchanged.
+- Added strict whole-payload v3/v2 parsing: required fields/types, canonical UUIDs, positive legacy IDs, allowed statuses, nonblank card credentials, NOCASE duplicate detection, category references, timestamp checks, and payload/count limits. Malformed encrypted envelopes are not reinterpreted as plaintext legacy files.
+- Added transactional v3 merge-only restore: exact UUID/content matches skip; same UUID with altered content or category/name NOCASE conflict throws and rolls back. Added legacy v2 SHA-256 receipt in the same transaction to block exact payload replay only.
+- Fixed replace-mode text import: full parser result reaches repository; invalid source rows reject replacement; DAO wraps deletion and all insert attempts in one Room transaction. Added trigger-based rollback fixture and invalid-row tests.
+- DEC-0008 source enforcement: removed local dispense/multi-dispense controls and customer sharing from HomeScreen; HomeViewModel dispense entry points now refuse local issuance; HistoryScreen retains administrative review/undo/delete but no WhatsApp/copy customer actions. Category export remains an administrative inventory export and is labeled as such.
+- Restore dialog cancel/dismiss clears pasted JSON and passphrase state. No credentials are added to logs or receipt rows.
+- Added Robolectric test sources: migration/preservation/rollback, backup v3 export/replay/conflict/strict status, legacy receipt replay, malformed envelope, and atomic/invalid-row stock import. All test source remains NOT RUN.
+- Created Android Draft PR #3 targeting PR #2 branch security/encrypted-portable-backups: https://github.com/ashrafmageed-lab/NetCards/pull/3. PR #3 head is tracked by GitHub; no merge.
+- Independent source diff review via PR comparison: 20 commits ahead, 0 behind, 15 changed files. Re-fetched key files and reviewed migration DDL, DAO transactions, backup parser, tests, and UI paths. No Android build or Kotlin compiler was available/executed in this stage.
+- Limited Python/SQLite migration SQL reproduction preserved sample rows, verified distinct UUID assignment, and returned no foreign-key violations. This remains isolated SQL evidence, NOT Room/Android PASS.
+- Status: IMPLEMENTATION SOURCE WRITTEN / TESTS NOT RUN / ROOM SCHEMA JSON NOT GENERATED. No GitHub Actions/CircleCI, merge, deployment, or real WhatsApp send.
+- Residual review gates: execute build and Robolectric tests on exact SHA; generate and review Room schema v2; complete validation matrix/fault-injection; independent Android/DB/Security/QA review. Android→D1 sync remains blocked until this gate closes.

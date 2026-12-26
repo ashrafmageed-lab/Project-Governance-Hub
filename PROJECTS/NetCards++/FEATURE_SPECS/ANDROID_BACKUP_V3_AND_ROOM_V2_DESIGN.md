@@ -140,3 +140,16 @@ Android source commits:
 - 3119a1290a128d972207c4c2b8f109a7ed78dd17
 
 Validation status: source diff reviewed; isolated Python/SQLite migration SQL reproduction completed with row preservation and no foreign-key violations. Android build, Room migration test, rollback injection, Robolectric, and schema generation are NOT RUN. This progress does not close the migration gate and does not change the overall design gate. Continue with backup payload v3/restore and atomic text import before opening the implementation PR.
+
+
+## 14. Implementation status — 2026-12-26
+The source implementation is now present on child branch android/room-v2-backup-v3, latest SHA 4873381f152e2f83cde728b93ab7458c2676d7b2, with Draft PR #3 targeting security/encrypted-portable-backups.
+- Room schema v2: category/card stable UUIDs and unique indices; legacy backup receipt table/index; existing Long primary keys and FK preserved.
+- Migration 1→2 assigns UUIDs to existing rows, checks row counts and FK integrity, and creates the receipt table. Fresh default categories receive UUIDs.
+- Backup payload backupVersion 3 exports stable UUIDs and no Room-local IDs; encrypted envelope crypto version 3 remains unchanged.
+- Strict v3/v2 validation, canonical UUID checks, allowed status checks, duplicate username/source identity checks, category-reference checks, timestamps and size/count limits are implemented.
+- Restore v3 is merge-only and idempotent by UUID/content; conflicting same UUID or NOCASE username rejects the full Room transaction. Legacy v2 uses a same-transaction SHA-256 receipt for exact-payload replay only.
+- Replace-mode text import now rejects invalid source rows and performs delete+insert in one Room transaction. Robolectric tests cover injected rollback and invalid-row rejection.
+- DEC-0008 UI enforcement removes local customer dispense and History send/copy actions; administrative inventory/history/undo/export remain. Restore cancel clears JSON/passphrase state.
+
+Tests written but NOT RUN: migration preservation/rollback; backup v3 export/replay/conflict/status; legacy v2 receipt replay; atomic replace import rollback and invalid-row gate. Room schema JSON has not been generated. Android build, Robolectric, UI tests, and independent security review remain pending. A limited Python/SQLite migration SQL reproduction passed its isolated preservation/FK checks only; it is not an Android/Room PASS. This implementation status does not close the design gate.

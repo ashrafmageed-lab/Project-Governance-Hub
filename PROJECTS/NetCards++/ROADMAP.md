@@ -243,3 +243,10 @@
 - Completed first implementation slice: stable UUID fields/unique indices, Room 1→2 migration, KSP schema export configuration, fresh seed UUIDs, and migration Robolectric test source.
 - Latest Android SHA: 3119a1290a128d972207c4c2b8f109a7ed78dd17.
 - Status: SOURCE WRITTEN; tests NOT RUN; schema JSON not generated. Backup payload v3/restore, atomic text import, DEC-0008 enforcement review, and independent QA remain pending. Do not start Android→D1 sync or merge.
+
+
+### Android backup/restore implementation progress — 2026-12-26
+- Implementation branch: android/room-v2-backup-v3; latest source head 4873381f152e2f83cde728b93ab7458c2676d7b2; Draft PR #3 targets security/encrypted-portable-backups.
+- Source now includes Room v2 stable UUIDs and legacy receipt table; payload v3 writer/parser; strict validation; merge-only idempotent restore; v2 exact-payload receipt; atomic replace-mode import; invalid-row reject-all; DEC-0008 UI enforcement; restore state cleanup.
+- Migration, backup/restore, conflict, receipt, and import rollback Robolectric tests are written but NOT RUN. Room schema JSON is not generated. No Android build or test PASS claimed.
+- Next gate: local exact-SHA build/test and generated schema review, then independent review. Do not begin Android→D1 sync, merge, or production work until the gate is closed.

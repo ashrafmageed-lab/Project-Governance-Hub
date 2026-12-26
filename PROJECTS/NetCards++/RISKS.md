@@ -295,3 +295,27 @@
 - Initial source implementation is now present on Android child branch android/room-v2-backup-v3 at SHA 3119a1290a128d972207c4c2b8f109a7ed78dd17: stable UUID fields, unique indices, Room 1→2 migration, preservation checks, FK check, and fresh seed UUID generation.
 - A migration Robolectric test was added but NOT RUN. A limited Python/SQLite SQL reproduction passed only its isolated row-preservation/FK scenario; it is not Android evidence.
 - Remaining mitigation gates: execute Room migration and rollback tests on exact SHA; generate and review Room schema JSON; inspect full Room schema validation; implement Backup payload v3, strict prevalidation, idempotent merge restore, legacy v2 receipt, atomic text replace import, and UI state cleanup; independent review.
+
+
+### RISK-0034 mitigation progress — 2026-12-26
+- Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN.
+- Backup payload v3 now carries stable category/card UUIDs; DAO restore is merge-only and idempotent for exact UUID/content matches. Conflicting same-UUID content or category/name NOCASE collision throws inside one Room transaction.
+- Legacy v2 exact payload replay receipt is written in the same transaction; it does not identify different v2 exports of the same logical inventory.
+- Robolectric test source covers replay and two conflict classes but is NOT RUN. Do not close risk until exact-SHA Room tests and migration/schema validation pass.
+
+### RISK-0035 mitigation progress — 2026-12-26
+- Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN.
+- Replace-mode import now rejects the whole replacement when parser reports invalid source rows and calls a DAO transaction containing delete AVAILABLE + all insert attempts.
+- Robolectric test source uses an injected SQLite trigger to force a mid-batch failure and asserts old stock remains; invalid-row and non-replace tests also added. All are NOT RUN.
+- Do not close risk until Room rollback tests pass on exact SHA and UI parser/import paths are verified.
+
+### RISK-0036 mitigation progress — 2026-12-26
+- Status: MIGRATION SOURCE IMPLEMENTED / VERIFICATION OPEN.
+- Room v2 includes stable UUID fields/unique indices plus backup_import_receipts table; migration 1→2 assigns IDs, preserves Long PK/FK, checks counts/foreign keys, and creates the receipt table/index.
+- Migration test source includes preservation and injected rollback cases. NOT RUN; Room schema JSON not generated. Risk remains open until build/schema/migration tests pass.
+
+### RISK-0037 — Android schema/test evidence pending
+- Component: NC-ANDROID / Room / Build / QA.
+- Status: OPEN.
+- Source changes are committed, but generated Room schema v2 and Android build/Robolectric results do not yet exist. A source-only migration fixture can still contain schema mismatch or Kotlin/Room compile defects.
+- Mitigation: generate schema JSON using configured KSP during a real build, inspect generated v2 schema against migration DDL, run unit/Robolectric/build on exact SHA, record logs/results, and obtain independent review. Do not claim completion based on written test files or isolated Python/SQLite reproduction.
