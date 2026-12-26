@@ -431,3 +431,12 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Expected: export produces a portable encrypted document; restore input is cleared on cancel/success/failure; passphrase is not retained in UI state after cancellation.
 - Current source finding: export is shared as text/plain; restore cancel button does not clear restore text/passphrase state.
 - Classification: SOURCE REVIEW ONLY; no UI test executed.
+
+
+## AUD-IMPORT-001 — Replace-mode inventory import atomicity and invalid-row handling
+- Component: NC-ANDROID / DB / Inventory Import / QA.
+- Source: `CardsRepository.importCardsBatch()`, `CardTextParser`, HomeScreen and CategoriesViewModel.
+- Expected: when replace mode is selected, deletion of old AVAILABLE cards and insertion of all accepted replacement cards commit as one Room transaction; any failure rolls back to the original inventory.
+- Expected: if the source contains invalid rows, the UI must show the count/details before destructive confirmation and must not silently replace the stock with only the valid subset.
+- Current source finding: delete and per-card insert operations are not wrapped in one transaction; callers pass only valid parsed cards while retaining invalid-line diagnostics for a later report.
+- Classification: SOURCE REVIEW ONLY; rollback/fault-injection tests NOT IMPLEMENTED and NOT RUN.
