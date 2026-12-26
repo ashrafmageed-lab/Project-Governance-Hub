@@ -40,7 +40,8 @@
           "args": [
             "run",
             "check"
-          ]
+          ],
+          "workingDirectory": "backend"
         }
       ]
     },
@@ -89,7 +90,8 @@
           "kind": "npm",
           "args": [
             "ci"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
@@ -97,34 +99,40 @@
           "args": [
             "run",
             "check"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "npm",
           "args": [
             "test"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/reservation_concurrency.py"
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_queue.py"
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_retry_failures.py"
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/operations_dashboard.py"
+          "path": "test/operations_dashboard.py",
+          "workingDirectory": "backend"
         }
       ],
       "manualGates": [
@@ -160,7 +168,8 @@
           "kind": "npm",
           "args": [
             "ci"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
@@ -168,34 +177,40 @@
           "args": [
             "run",
             "check"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "npm",
           "args": [
             "test"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/reservation_concurrency.py"
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_queue.py"
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_retry_failures.py"
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/operations_dashboard.py"
+          "path": "test/operations_dashboard.py",
+          "workingDirectory": "backend"
         }
       ]
     },
@@ -223,14 +238,16 @@
           "kind": "npm",
           "args": [
             "ci"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "npm",
           "args": [
             "test"
-          ]
+          ],
+          "workingDirectory": "backend"
         }
       ]
     },
@@ -272,7 +289,8 @@
           "kind": "npm",
           "args": [
             "ci"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
@@ -280,29 +298,34 @@
           "args": [
             "run",
             "check"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "npm",
           "args": [
             "test"
-          ]
+          ],
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/reservation_concurrency.py"
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_queue.py"
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
           "kind": "python",
-          "path": "test/outbound_retry_failures.py"
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
         }
       ]
     },
