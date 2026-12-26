@@ -949,3 +949,12 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Backend commit: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; updated test file blob: `e28f2dd3344fffd1394e630690eef2732416195e`.
 - Test execution after correction: NOT RUN. The earlier 77-test output remains a historical failed run from a local working copy with no attributable commit SHA; it is not evidence of a pass or of PR #7 behavior.
 - Classification: SOURCE REVIEW COMPLETE / TEST FIX COMMITTED / RERUN REQUIRED.
+
+
+## Owner-directed deferral of all test execution — 2026-12-26
+
+- All test execution is deferred until **2026-12-27** by owner instruction.
+- Applies to every pack: PACK-QUICK, PACK-ANDROID, PACK-BACKEND, PACK-DATABASE, PACK-CONTRACT, PACK-CRITICAL, plus all manual/device/release verification gates.
+- Until then, do not run unit, integration, concurrency, database, security, build, schema-generation, backup/restore, device, or other verification tests. Read-only source/governance review may continue where it does not execute tests.
+- Status remains NOT RUN / DEFERRED, not PASS or FAIL. Tomorrow, execute only through the approved Test Packs process after checking exact SHAs, branch identity, clean trees, evidence location, and blockers.
+- No automatic schedule was created; explicit operator initiation is required. GitHub Actions remain prohibited; CircleCI remains unauthorized.
