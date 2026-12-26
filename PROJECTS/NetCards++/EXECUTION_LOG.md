@@ -1037,3 +1037,21 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Script was not executed or PowerShell-parsed. No Gradle/KSP/build/tests/CI/device run occurred. All test statuses remain NOT RUN.
 - REV-AND-002 remains OPEN: no generated Room schema JSON exists until KSP runs. REV-AND-004 remains OPEN: no build/test/device evidence. Checkpoint-busy behavior remains fail-closed in code and needs a deliberate failure/recovery test.
 - Android PR #3 remains Draft/open/unmerged. Latest source commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad. No user data access/change, merge, deployment or WhatsApp send.
+
+
+## 2026-12-27 — APR-0012 continuous source remediation checkpoint
+- Owner authorized continuing remaining source/documentation remediation without pausing, with tests explicitly excluded. No tests, builds, CI, or runtime/device checks were run.
+- Android branch android/room-v2-backup-v3 / PR #3 source changes:
+  - CardsDao.clearAllDataAtomically() now wraps card deletion followed by category deletion in one Room @Transaction; CardsRepository.clearAllData() uses this transaction.
+  - SettingsViewModel.clearAllData() reports success only after the transaction returns; failures receive a non-success message.
+  - PIN lock state is no longer saveable across process recreation and a lifecycle observer relocks the app at ON_STOP while PIN lock is enabled.
+  - Text-file import is bounded to 10 MiB, streamed in 8 KiB chunks, decoded as strict UTF-8, and read failures are reported through the existing import summary rather than crashing the coroutine.
+  - Backup export/restore calls are moved to Dispatchers.Default for JSON/crypto work; Room suspend calls retain Room's own execution handling.
+- Android commits in this checkpoint: c6027c32b30f7c35e33b2fbec9e47f3def0c494d, 01d89c869b6eb29118bbb777cd3ca65f5a53f8dc, 23c2c7a571777b4e11176cee7bd7bc32a45bd1ad, f078d23ee87a1f5a2ed4b96e9174b2ac16434aa8, f823646f6680f093c7935e86015f14e964f34fbb, 38c9d67a87981bfa2d1f489cfd408f8556a51bcc, 032313564cf2fdf55edba6f9ffcfda0931f3c767.
+- Backend branch feat/backend-reconcile-gravity-2026-12-26 / PR #7 source corrections:
+  - loadContext now selects conversation_sessions.last_event_id, which the existing non-mutating-session CAS and completion guard already consume; source inspection found the omitted projection could force legitimate unchanged-session events into retry_later.
+  - APP_ENV now defaults to production; Worker fetch invokes loadRuntimeConfig and assertProductionSafeConfig before routing, connecting the existing unsigned-webhook prohibition to the actual entry point. Development must explicitly set APP_ENV=development; unsigned bypass remains development-only.
+- Backend commits: d695621db2b6ede5925377188ce37f5c0634a5e6, 59653144fa743d1ec9dea78ca07d30467a718947, 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
+- Latest PR heads at this checkpoint: Android 032313564cf2fdf55edba6f9ffcfda0931f3c767; Backend 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
+- Source changes are CODED / VERIFICATION PENDING only. No tests/build/CI, no user data access/change, no D1 access, no real WhatsApp send, no deployment, no merge, and no paid service.
+- Remaining high-risk Backend work is intentionally blocked where policy or prerequisites are unresolved: customer CONFIRM→issue/payment semantics; encrypted card ingestion and key lifecycle; autonomous dispatcher and WhatsApp service-window templates; image media resolution; unmatched delivery-status reconciliation; safe webhook recovery; admin notification recipient/data minimization; Android↔D1 sync. See RISKS.md.
