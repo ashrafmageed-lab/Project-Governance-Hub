@@ -124,3 +124,15 @@
 - **Unknown send result:** PR #6 maps network/408/5xx outcomeUnknown to retryable failure. This can duplicate a card message if Meta accepted it before the response was lost. Preserve Gravity delivery_uncertain quarantine; retry only definite rejection.
 - **Attempt ledger:** PR #6 does not guard outbound message result update with existence of the matching CLAIMED attempt. Restore the Gravity EXISTS guard and regression tests.
 - These are P0 blockers and must be fixed before branch integration or approval. PR #6 follow-up comment: 8096889646.
+
+
+
+### Checkpoint — first Gravity-based reconciliation PR opened (2026-12-26)
+**الحالة: CODE WRITTEN / TESTS NOT RUN / DRAFT PR.**
+- Protected Gravity branch exact SHA: `7651def287e6d3d41fdab966d69f441c54a66dec`; left unchanged.
+- Working branch: `feat/backend-reconcile-gravity-2026-12-26`; Draft PR #7 targets Gravity branch, not master.
+- New forward-only schema v5 resolves the two competing schema-v4 migration names without rewriting either existing migration.
+- Outbound retry implementation now distinguishes definite retryable rejection from UNKNOWN acceptance; UNKNOWN remains quarantined; definite rejection uses bounded exponential backoff; permanent/exhausted failures are dead-lettered.
+- New regression tests were added for schema, backoff timing and dead-letter rules. They have NOT been executed.
+- Next work: operations dead-letter visibility; multi-event Webhook with safe claim/recovery; atomic idempotent conversation replies and CONFIRM; autonomous bounded Dispatcher; mandatory card-ID AAD; exact-SHA test batch.
+- No merge, deploy, CircleCI, GitHub Actions or WhatsApp send.
