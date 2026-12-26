@@ -808,3 +808,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Residual security risk: current PIN is four digits, PBKDF2-derived in SharedPreferences, without persistent failed-attempt throttling or Android Keystore-bound protection. The gate is a local access barrier, not a server-side identity or role system; a compromised/rooted device or extracted preference store is outside this control.
 - Customer delivery is unaffected and remains Backend/WhatsApp-only. No PIN is requested for automated customer fulfillment.
 - Verification: build, UI tests, device test and manual export scenarios NOT RUN. Keep the finding unverified until evidence is collected.
+
+## APR-0010 follow-up — export payload handoff defect corrected in source
+- Initial PIN-gate code cleared the pending export payload before PIN success, preventing successful sharing. Corrected in Android commit 780d1823645910fe7121414f51c24b3157c2bf24 by retaining a separate pending payload and clearing it on success/cancel/missing PIN.
+- Source-level control-flow inspection confirms the intended handoff; runtime verification remains NOT RUN.
+- PIN detail correction: SettingsRepository currently derives the four-digit PIN hash with PBKDF2-HMAC-SHA256 at 120,000 iterations and stores the result in SharedPreferences. No persistent throttling or Android Keystore binding is implemented.
+- Status remains CODED / VERIFICATION PENDING, not VERIFIED.
