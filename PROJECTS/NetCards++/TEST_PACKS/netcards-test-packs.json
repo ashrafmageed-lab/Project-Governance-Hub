@@ -22,7 +22,11 @@
     "productionDeployment": "PROHIBITED",
     "exactCommitRequired": true,
     "cleanWorkingTreeRequired": true,
-    "perTestPassRequiresIndividualEvidence": true
+    "perTestPassRequiresIndividualEvidence": true,
+    "deferredByOwner": true,
+    "deferAllTestsUntil": "2026-12-27",
+    "deferReason": "Owner instruction on 2026-12-26: postpone all test execution until tomorrow and run only through the approved test packs.",
+    "noAutomaticExecution": true
   },
   "packs": [
     {
