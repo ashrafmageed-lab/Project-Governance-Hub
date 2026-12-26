@@ -65,3 +65,15 @@
 - All five application PRs remain Draft and unmerged. Their branch chains are review dependencies, not five competing implementations.
 - An Android branch \`audit-and-safety-fixes\` has no open PR association, is 7 commits ahead of \`main\`, and diverges from the current encrypted-backup branch (21 commits behind it); it adds a CircleCI config and changes backup/database files. Mark it ORPHAN/STALE for review; do not merge or delete without content review and owner approval.
 - GitHub Actions is prohibited under the owner-approved protocol. No workflow execution, restart, or failure-log inspection is permitted.
+
+
+## VER-0004 — Live review of Backend PR #6 (2026-12-26)
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/6
+- Head SHA: b9882904c3f20b99f4406e237c186186d880e720; base: master; Open, non-Draft, not merged at review time.
+- PR #6 reports implementation of backend phases A1-A3, B1-B3, C1-C2, E1-E3 and schema version 4. Its diff includes runtime configuration integration, AES-GCM card cipher, reservation audit/idempotency changes, outbound backoff/dead-letter, batched webhook normalization, ticket image generation, admin notification, and operations retry.
+- Confirmed blocking findings: (1) .github/workflows/backend-ci.yml adds automatic pull_request and push triggers, contrary to the owner prohibition; (2) processConversation returns reply previews but the webhook path does not enqueue/send those replies; (3) no Worker scheduled() or Queue consumer/trigger is wired to run the Dispatcher; (4) continuation prompt has stale baseline claims and wrongly calls Android read-only / proposes an Android copy inside Backend; (5) PR body test claims require exact-SHA evidence.
+- A detailed blocking review comment was posted to PR #6 (GitHub comment ID 8096498067). A formal REQUEST_CHANGES review could not be submitted because GitHub disallows requesting changes on the PR author's own PR.
+- Test reconciliation: supplied Windows output for node --test test/*.test.js reports 77 tests, 76 pass, 1 fail (META_4 retryable classification), EXIT_CODE=1; exact commit SHA is absent. PR #6 claims 77/77, but no exact-SHA artifact was independently verified. Neither result is accepted as PASS for PR #6 until tied to its exact head SHA and reproduced.
+- No source code was modified by this review. No tests, GitHub Actions, deployment, or WhatsApp sends were run. No PR was merged.
+- Next: remove prohibited workflow; wire reply enqueue and safe scheduled/Queue trigger; add integration tests; reconcile test evidence on exact SHA; correct continuation prompt; perform independent security/database/QA review.
