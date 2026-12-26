@@ -269,3 +269,12 @@
 - Impact: repeated restore can inflate category/card inventory and cause the same credential to appear more than once, making future sync/stock accounting unsafe.
 - Required action: add immutable category/card UUIDs with a non-destructive Room migration; include UUIDs in a versioned backup payload; define restore as an explicit, documented merge/replace operation; enforce UUID-based idempotency and preserve legacy v2 compatibility without guessing identities. Add replay tests for same backup, re-exported unchanged inventory, cross-device restore, and mixed existing/new records.
 - Guardrail: do not deduplicate legacy v2 records by category name or username alone; that could merge legitimate distinct inventory. Do not clear/replace current stock as a shortcut.
+
+
+## RISK-0035 — Replace-mode inventory import can delete stock before complete import
+- Component: NC-ANDROID / DB / Inventory Import.
+- Status: OPEN — confirmed by source review on 2026-12-26; no runtime reproduction or fix yet.
+- Evidence: `CardsRepository.importCardsBatch()` calls `deleteAvailableCards(categoryId)` when `replaceExisting=true`, then inserts parsed cards one at a time without a surrounding Room transaction. `CardTextParser` reports invalid lines separately while HomeScreen/CategoriesViewModel still pass only `validCards` into the repository.
+- Impact: a crash or insert failure after deletion can leave partial stock; even without a crash, replace mode can delete all previous AVAILABLE cards and replace them with only the valid subset while invalid input lines are merely reported afterward.
+- Required action: define a safe preview/confirmation contract for replace mode; reject or require explicit confirmation when invalid rows exist; execute deletion and all inserts atomically in one Room transaction; preserve ISSUED/TRASH records according to the existing product behavior; add rollback and mixed-validity regression tests. Never silently broaden deletion to issued/trash cards.
+- This risk is separate from portable backup restore RISK-0034.
