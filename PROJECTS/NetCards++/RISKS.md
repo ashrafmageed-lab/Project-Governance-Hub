@@ -246,8 +246,17 @@
 
 ## RISK-0027 — تعارض الصرف المحلي Offline مع الصرف المركزي عبر WhatsApp
 - Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
-- Status: OPEN — blocking architecture decision required.
-- Confirmed behavior: Android can dispense cards locally through `dispenseNextCard(s)` while offline; Backend can reserve cards from D1 independently. A locally issued status change cannot reach D1 while the phone is disconnected.
-- Impact: if the same card is centrally eligible in D1 and locally dispensed while Android is offline, WhatsApp may reserve/issue it before the local issue sync arrives. This can produce an irreversible double-issue; replay/idempotency alone cannot prevent it because the two systems act without observing each other's state.
-- Required owner decision: define mutually exclusive per-card fulfillment ownership/pools (for example, LOCAL_ANDROID-only vs CENTRAL_WHATSAPP-only), or another explicit allocation protocol that prevents simultaneous eligibility. A CENTRAL_WHATSAPP-owned card must not be locally dispensed by Android; LOCAL_ANDROID-owned cards must not be eligible in D1. Do not silently disable or alter existing Android dispense behavior.
-- No implementation may proceed until the owner selects the ownership model and its UI/operational implications.
+- Status: OWNER POLICY RESOLVED; IMPLEMENTATION ENFORCEMENT OPEN.
+- Owner decision DEC-0008 (2026-12-26): all customer fulfillment is WhatsApp-only; Android does not dispense cards to customers, online or offline.
+- The former dual-fulfillment ownership-pool proposal (LOCAL_ANDROID vs CENTRAL_WHATSAPP) is superseded and is not to be implemented.
+- Remaining risk: legacy Android dispense/undo/restore paths may still exist in UI/DAO. They must be audited and safely prevented from issuing customer cards, without data loss or silent deletion of unrelated inventory-management functions. D1 must remain the only issuance authority with atomic reservation and idempotency.
+- Required verification: no reachable Android customer-issuance path; all WhatsApp customer issuance is atomic; concurrent customers cannot receive the same card; stale sync cannot reopen a centrally reserved/issued card.
+- No source implementation or tests are claimed by this status update.
+
+
+## RISK-0028 — تذكير مالي خاطئ بسبب تحصيل محلي غير متزامن
+- Components: NC-ANDROID / NC-BACKEND / Payments / WhatsApp / Sync.
+- Status: OPEN — design and test required.
+- If an administrator records payment in Android while offline, D1 may still show an outstanding balance when the 72-hour reminder becomes due.
+- Impact: an automated reminder could be sent after the customer has already paid, creating a false or confusing notification.
+- Mitigation requirement: pending local payment entries must be durable and visibly unconfirmed; reminder dispatch must have a freshness/lease gate and re-check balance immediately before enqueue/send. If current payment state cannot be proven, hold the reminder for manual review. Do not claim a freshness mechanism is safe until race tests cover offline edits, disconnect timing, reconnect, and provider dispatch.
