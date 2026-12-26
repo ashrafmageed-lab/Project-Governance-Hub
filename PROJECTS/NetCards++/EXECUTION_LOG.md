@@ -237,3 +237,12 @@
 - Reviewed PR #2 `BackupManager.kt`, `BackupCrypto.kt`, `CardsDao.kt`, and `AndroidManifest.xml`: backup export uses AES-256-GCM/PBKDF2 and restore runs category/card inserts in one Room transaction; legacy plaintext backup requires explicit warning confirmation. This protects portable backup files, not Room fields at rest.
 - Stable UUIDs are still absent; card/category IDs remain local auto-generated Long values. Restore remaps old category IDs to newly inserted local IDs and creates new card IDs, so these IDs cannot be used as global sync identity. INTERNET permission is still absent.
 - Correction to the prior source note: destructive fallback is present on main but removed on the proposed PR #1→#2 branch chain. PRs remain unmerged, so main is unchanged. No source change, build, or test was made/run in this follow-up.
+
+
+## TASK-0013 — كشف تعارض الصرف Offline بين Android وD1 (2026-12-26)
+- Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
+- Reviewed Android PR #2 branch files: `Entities.kt`, `CardsDao.kt`, `CardsRepository.kt`, `BackupManager.kt`, `BackupCrypto.kt`, `CardsDatabase.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `AndroidManifest.xml`, and version catalog. Reviewed Backend PR #7 migration v1, `index.js`, `card_cipher.js`, and README.
+- Confirmed Android local dispense operations include `dispenseNextCard`, `dispenseNextCards`, undo, restore-from-trash, and batch import/replace. Backend D1 independently reserves cards. A local offline issue cannot be observed by D1 until reconnection.
+- Critical consequence: if a card is centrally eligible and Android can also dispense it while offline, eventual sync is too late to prevent a double issue. Idempotency does not solve independent concurrent writers with no connectivity.
+- Recorded RISK-0027, ARCHITECTURE boundary, roadmap gate, and AUD-SYNC-002. Candidate safe design is mutually exclusive per-card ownership/pools (LOCAL_ANDROID vs CENTRAL_WHATSAPP), but it is NOT approved and must not be implemented until owner decision.
+- No Android/Backend application code changed; no build/tests run; no merge/deploy/real sends; no GitHub Actions/CircleCI; protected Gravity branch untouched.
