@@ -1069,3 +1069,10 @@ No test source, selector, pack command, or test result was changed by registerin
 - Windows batch: `.scripts/verify-room-v2-backup-v3.ps1 -ExpectedCommitSha 4d63aef786ef83c2ef2de03a64f867e3d2820cad`
 - The script requires the exact branch and SHA, clean worktree and project's Gradle version; runs KSP, unit/Robolectric tests and assembleDebug; stores evidence and generated schemas outside the repo.
 - Script itself is NOT PowerShell-validated. No Gradle command or test has been run. All results remain NOT RUN.
+
+
+## APR-0012 — test execution explicitly excluded (2026-12-27)
+- Owner authorized source remediation but explicitly excluded all tests. No test, build, KSP/schema generation, CI, PowerShell execution, device validation, or runtime check was run for the source commits below.
+- Android source head: 032313564cf2fdf55edba6f9ffcfda0931f3c767.
+- Backend source head: 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
+- All affected test cases retain status NOT RUN / DEFERRED. Source-level review is not test evidence and must not be promoted to PASS or VERIFIED.
