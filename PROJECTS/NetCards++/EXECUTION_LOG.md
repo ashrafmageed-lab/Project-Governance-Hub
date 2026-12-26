@@ -548,3 +548,15 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 ### Additional outbound policy finding
 - Reviewed `backend/src/whatsapp_delivery_policy.js`, `backend/src/whatsapp_cloud_api.js`, and `backend/src/outbound_dispatcher.js`: the 24-hour service-window/template policy and Cloud API template method exist, but the dispatcher currently routes only text/image and does not select a template based on customer activity. Delayed retry after the service window therefore has no demonstrated compliant template dispatch path.
 - Added `RISK-BE-WHATSAPP-WINDOW-0001` to RISKS.md. No application source changed; no tests or real sends performed.
+
+
+## Backend PR #7 — Webhook failure recovery and payment-claim boundary review (2026-12-26)
+
+- Re-fetched source at Backend head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `security.js`, `index.js`, `conversation_transaction.js`, `orders.js`, `outbound.js`, and webhook integration tests.
+- Confirmed Meta webhook verification uses HMAC-SHA256 over the raw request body and compares the supplied `x-hub-signature-256` digest before parsing/persisting. Invalid signatures return 401. This is source review only; no live Meta verification performed.
+- Confirmed webhook `FAILED` and legacy `RECEIVED` events are deliberately quarantined and never replayed automatically; current integration tests explicitly assert this behavior. The outer handler may return a failure to Meta on the first attempt, but a subsequent retry of an event already marked FAILED is acknowledged as quarantined. This is a fail-closed duplicate-safety choice, not an accidental replay.
+- Gap: no owner/admin recovery workflow was found for inspecting and safely resolving quarantined message events. This can leave a legitimate customer conversation or delivery-status update unprocessed after a transient internal failure. Do not change to blind automatic replay; define a fenced, auditable operator recovery process.
+- Confirmed `reserveCard` validates a payment method claim and persists it as `payment_method_claim`; it does not verify settlement. This matches the distinction already documented in project decisions: customer declaration is not proof of payment. Business policy/verification requirements remain an owner decision before enabling real orders.
+- Confirmed existing order reservation uses conditional `UPDATE cards ... WHERE status='AVAILABLE'`, order/card linkage and a unique idempotency key; confirmation batches card issuance, order status, audit, session completion, and outbound enqueue. Existing production-path tests are present but NOT RUN at this head.
+- Tests/builds/live D1/Meta/Worker execution: NOT RUN. No application source changed, no deployment, no merge.
+- Classification: SOURCE REVIEW COMPLETE / SECURITY SIGNATURE CHECK SOURCE-PRESENT / OPERATOR RECOVERY GAP CONFIRMED / PAYMENT SETTLEMENT POLICY OWNER DECISION.
