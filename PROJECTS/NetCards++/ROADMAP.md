@@ -95,3 +95,25 @@
 - ما زالت ملاحظات PR #6 المتعلقة بـAtomic Webhook claim والردود وDispatcher والتشفير والأدلة وتباعد الفروع قائمة حتى إصلاحها والتحقق منها.
 - فرع Gravity integration محفوظ، ولم يُدمج أو يُحذف أو يُعاد كتابة تاريخه.
 - لا source tests نُفذت في هذه المرحلة، ولا دمج أو إرسال حقيقي أو نشر.
+
+
+### Checkpoint — Gravity branch audit completed (2026-12-26)
+**الحالة: REVIEWED / NOT MERGED / TESTS NOT RUN.**
+
+- تم فحص محتوى الفرع المحمي `integration/reconcile-pr1-pr2-pr3-2026-12-26` دون تعديل الفرع. المقارنة الحية: 8 commits ahead of master و20 changed paths.
+- تُحفظ منه كأصول مفيدة: اختبارات production-path، SQLite D1 harness، حجز ذري بمفتاح idempotency، تأكيد ذري مع إنشاء رسالتي النص والصورة، وOutbound leases ومحاولات وسجل نتائج وعزل delivery uncertainty.
+- لم يكتمل تدفق WhatsApp: ردود المحادثة مجرد previews، ولا يوجد CONFIRM handler فعلي في المحادثة، ولا يتم enqueue لردود العملاء، ولا يوجد scheduled/Queue trigger لتشغيل Dispatcher.
+- تطبيع Webhook في Gravity يعالج أول message/status فقط؛ يجب الاحتفاظ بفكرة التطبيع المتعدد من PR #6 بعد مراجعتها واختبارها.
+- توجد فجوة استرداد: PROCESSING يمنع التكرار لكنه قد يبقى عالقًا بعد crash؛ لا نعيد تشغيله عميانيًا.
+- اختبارات التزامن المحلية تستخدم SQLite connection واحدة وBEGIN IMMEDIATE؛ لا تثبت وحدها تزامن D1 الحقيقي.
+- مانع دمج جديد: ترحيلان مختلفان يحملان رقم 0004/schema_version 4 بين Gravity وPR #6. يجب توحيد تاريخ الترحيلات قبل أي نقل للكود.
+- مراجعة أمنية إضافية: مسار فك تشفير PR #6 لا يمرر card ID كـAAD رغم أن cipher يدعم AAD.
+
+### ترتيب التنفيذ التالي بعد التدقيق
+1. تثبيت exact head SHA للفرع المحمي وتسجيله دون تعديل الفرع.
+2. إنشاء خريطة مقارنة ملف-بملف بين Gravity وPR #6 وسلسلة PR #1→#3، مع الحفاظ على جميع commits الأصلية.
+3. حسم خطة ترحيلات D1 forward-only بعد التحقق من عدم وجود بيئة مطبقة لها؛ لا إعادة كتابة migration مطبقة.
+4. دمج/إعادة تطبيق التغييرات المتوافقة فقط على سلسلة PR خطية، مع اختبار كل تغيير.
+5. تنفيذ Webhook multi-event + event claim lease/recovery آمن + idempotent reply enqueue + CONFIRM/order journey + bounded scheduled dispatcher.
+6. إصلاح AAD binding، ثم تشغيل الاختبارات على exact SHA في Runner مصرح به؛ CircleCI config الحالي manual-only ولم يُشغّل.
+7. لا دمج أو نشر أو إرسال حقيقي قبل مراجعة المخرجات وموافقة المالك.
