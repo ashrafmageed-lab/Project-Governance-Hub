@@ -51,3 +51,39 @@
 - Status: OPEN.
 - Evidence: current Android tree has wrapper properties but no wrapper scripts/JAR and no `.github/workflows/` paths; current execution container has no Gradle installation and cannot resolve GitHub network access. Owner previously reported exhausted GitHub Actions credits.
 - Required action: select and verify a no-cost execution environment before treating any test result as PASS. Keep environment blockage separate from code failure.
+
+
+## RISK-0010 — Prohibited GitHub Actions workflow reintroduced
+- Component: NC-BACKEND / Governance.
+- Status: OPEN — confirmed by live PR diff.
+- Evidence: Backend PR #6 adds .github/workflows/backend-ci.yml with automatic pull_request and push triggers.
+- Impact: violates the owner-approved prohibition and may consume unavailable GitHub Actions quota; PR check status cannot be used as test evidence.
+- Required action: remove the workflow file from the PR branch. Do not run, inspect, or retry GitHub Actions.
+
+## RISK-0011 — WhatsApp conversation replies are not delivered
+- Component: NC-BACKEND.
+- Status: OPEN — confirmed by PR #6 diff review.
+- Evidence: processConversation returns replyPreview; processSingleWebhookEvent records the conversation result but does not enqueue a customer reply or send it through the official Cloud API client.
+- Impact: customers cannot complete the intended self-service flow even though confirmation logic can reserve/issue a card.
+- Required action: enqueue reply messages idempotently with the inbound event and deliver only outside database transactions; test each conversation state through worker.fetch().
+
+## RISK-0012 — Outbound Dispatcher has no autonomous trigger
+- Component: NC-BACKEND.
+- Status: OPEN — confirmed by PR #6 diff review.
+- Evidence: Dispatcher implementation is modified, but Worker entrypoint has no scheduled() handler or Queue consumer/trigger wired to claim and dispatch due messages.
+- Impact: outbound messages can remain PENDING indefinitely; the WhatsApp journey is not operationally complete.
+- Required action: implement a reliable Cloudflare scheduled/Queue trigger with lease, backoff, bounded batch size, idempotent attempts, and WHATSAPP_SEND_ENABLED=false default. Do not enable real sending.
+
+## RISK-0013 — Backend test result is not attributable to PR #6 head
+- Component: NC-BACKEND / QA.
+- Status: OPEN — evidence mismatch.
+- Evidence: supplied Windows run reports 76/77 pass and a META_4 retryability assertion failure with EXIT_CODE=1, but output does not identify exact commit SHA. PR #6 body claims 77/77 without a verified exact-SHA artifact.
+- Impact: merge decisions could rely on stale or unrelated test output.
+- Required action: record full SHA, environment, command, timestamp, exit code, and complete output for each run; rerun on exact PR head using an approved non-GitHub-Actions environment.
+
+## RISK-0014 — Continuation prompt is stale and conflicts with project boundaries
+- Component: Governance / NC-ANDROID / NC-BACKEND.
+- Status: OPEN — confirmed in PR #6 diff.
+- Evidence: CONTINUATION_PROMPT_AR.md still describes schema version 3 and 57 tests, calls Android repository read-only, and proposes an Android L7 copy inside Backend.
+- Impact: future agents may work from false status or create a duplicate Android implementation, violating the project constitution.
+- Required action: replace with a prompt grounded in live repository state and canonical governance documents; Android work must remain in the original Android repository.
