@@ -433,3 +433,14 @@
 - Added proposed PACK-ANDROID/BACKEND/DATABASE/CONTRACT/CRITICAL/QUICK/RELEASE membership rules. These are logical selectors only; no manifest or runner was created.
 - No application/test source changes and no test execution. No PASS claim. No CI, merge, deployment or WhatsApp send.
 - Governance TEST_REGISTER cross-repository adjudication commit: \`e353759ad5dc8ba9ab500efe8455ede6e601b376\`.
+
+
+## 2026-12-26 — Unified test pack and local runner source implementation
+- Added `TEST_PACKS/netcards-test-packs.json` with PACK-QUICK, ANDROID, BACKEND, DATABASE, CONTRACT, CRITICAL, and RELEASE selectors. Canonical Test IDs remain owned by TEST_REGISTER.
+- Added `TEST_PACKS/Invoke-NetCardsTestPack.ps1`: preflight checks exact branch/SHA and clean tree; executes only declared local commands; captures per-command logs and summary artifacts; no automatic Git operations.
+- Added `TEST_PACKS/README.md` with Windows invocation examples, exit codes, scope, and limitations.
+- Pinned Android `8182df783634e049c171349ffa327204997896ff` and Backend `91acf555586811e5f3e876147e3f28ee70bb8516`.
+- PACK-BACKEND includes all four standalone Python scripts in addition to Node checks/tests. PACK-DATABASE/CONTRACT/CRITICAL currently execute safe full-suite supersets; no per-ID test filtering is claimed.
+- Instrumentation `NC-AND-SMOKE-003`, physical Drive roundtrip, Room schema review, and real D1/Worker integration remain separate gates. `NC-BE-WEBHOOK-002` remains excluded pending mapping review.
+- Runner source has NOT been executed or parsed by PowerShell; PowerShell is unavailable in the authoring environment. No Android/Backend command, test, build, or CI was run. No application repo changed; no merge/deployment/real WhatsApp send.
+- Commit sequence on Governance PR branch: manifest `f3b3e1772fb3a4ba021652380653828db2ffe499`; initial runner `ec9398f9a752520cda2f61ca662076b5f564991d`; manual-gate status correction `1445d0294e7bcc1112a9bea86c3ec7d3c99f2792`; README `23b0a769158254ed41480b527ea86b718a84ef93`; exit-code correction `a07cf49963cb4123b8e1f13b49b7b794775b15be`.
