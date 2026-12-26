@@ -265,18 +265,18 @@
 ## RISK-0034 — Android backup restore can duplicate stock on repeated import
 - Component: NC-ANDROID / DB / Backup & Restore / Sync.
 - Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN.
-- Evidence: PR #2 `BackupManager.kt` exports Room-local Long IDs; `restoreBackupJson()` creates `CategoryEntity` records without preserving their IDs; `CardsDao.restoreBackupData()` inserts each category with a newly generated ID and remaps imported cards to it. The unique card index is scoped to `(categoryId, name)`, so replaying the same backup creates new category IDs and bypasses the existing duplicate-card constraint.
+- Baseline evidence (before the implementation branch): PR #2 BackupManager exported Room-local Long IDs and restore regenerated local category IDs, bypassing the category-scoped unique card index. The source implementation now replaces this path with stable UUID payloads and merge-only restore; see implementation progress below.
 - Impact: repeated restore can inflate category/card inventory and cause the same credential to appear more than once, making future sync/stock accounting unsafe.
-- Required action: add immutable category/card UUIDs with a non-destructive Room migration; include UUIDs in a versioned backup payload; define restore as an explicit, documented merge/replace operation; enforce UUID-based idempotency and preserve legacy v2 compatibility without guessing identities. Add replay tests for same backup, re-exported unchanged inventory, cross-device restore, and mixed existing/new records.
+- Required action: run the migration, replay, altered-content conflict, NOCASE conflict, and legacy receipt tests on the exact implementation SHA; generate/review Room schema v2; add remaining duplicate-source and cross-device/mixed-record fixtures; obtain independent DB/Security review.
 - Guardrail: do not deduplicate legacy v2 records by category name or username alone; that could merge legitimate distinct inventory. Do not clear/replace current stock as a shortcut.
 
 
 ## RISK-0035 — Replace-mode inventory import can delete stock before complete import
 - Component: NC-ANDROID / DB / Inventory Import.
 - Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN.
-- Evidence: `CardsRepository.importCardsBatch()` calls `deleteAvailableCards(categoryId)` when `replaceExisting=true`, then inserts parsed cards one at a time without a surrounding Room transaction. `CardTextParser` reports invalid lines separately while HomeScreen/CategoriesViewModel still pass only `validCards` into the repository.
+- Baseline evidence (before the implementation branch): replace mode deleted AVAILABLE rows and inserted parsed valid rows without one encompassing transaction. Current source now routes delete+insert through a DAO transaction, passes invalid-row counts, rejects empty/all-duplicate replacement sources, and wires the CategoriesScreen file picker; see implementation progress below.
 - Impact: a crash or insert failure after deletion can leave partial stock; even without a crash, replace mode can delete all previous AVAILABLE cards and replace them with only the valid subset while invalid input lines are merely reported afterward.
-- Required action: define a safe preview/confirmation contract for replace mode; reject or require explicit confirmation when invalid rows exist; execute deletion and all inserts atomically in one Room transaction; preserve ISSUED/TRASH records according to the existing product behavior; add rollback and mixed-validity regression tests. Never silently broaden deletion to issued/trash cards.
+- Required action: run the injected-failure rollback, invalid-row, empty-source, and non-replace append tests on the exact implementation SHA; verify both HomeScreen and CategoriesScreen file/text paths. Never silently broaden deletion to ISSUED/TRASH cards.
 - This risk is separate from portable backup restore RISK-0034.
 
 
