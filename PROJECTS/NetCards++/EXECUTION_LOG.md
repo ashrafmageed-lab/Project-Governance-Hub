@@ -189,3 +189,18 @@
 - Latest branch head: `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity, 16 changed files. PR #7 remains Draft/open/mergeable and not merged.
 - Tests NOT RUN. Encryption/decryption helper is not yet connected to a card import/seed path or autonomous Dispatcher. Existing stored ciphertext format/key lineage must be inventoried before enabling this decryptor in a live send path.
 - No CI, deployment, real WhatsApp send, or merge.
+## TASK-0009 — Atomic conversation reply outbox and fenced Webhook recovery (2026-12-26)
+- Component: NC-BACKEND / Architecture / DB / WhatsApp API / QA.
+- Backend PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7
+- Working branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Gravity base remains unchanged at `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- Implemented additive migration `0006_atomic_conversation_outbox.sql`: event processing token/lease/attempt metadata; conversation-required/commit markers; session revision and last-event fence; outbound reply body/source-event ID with unique source-event index; database trigger that rejects PROCESSED for a conversation event unless its session and reply outbox row exist.
+- Added `conversation_transaction.js`: atomically claims new Webhook events, reclaims only expired v6 PROCESSING rows with a valid prior token, fences stale workers by token, calculates session transitions, and commits customer/session/reply/audit/event completion in one DB batch. Session revision plus `last_event_id` guards concurrent messages, including initial-session creation.
+- Legacy PROCESSING rows without v6 lease metadata remain in-progress/quarantined; no blind recovery is attempted.
+- Updated outbound claim projection and Dispatcher text-input fallback so queued conversation reply bodies are available to the existing outbound processing boundary. This does NOT wire an autonomous Dispatcher trigger.
+- Updated `confirmOrder` to increment the session revision and clear the last-event fence when it moves CONFIRM to COMPLETED, preventing a stale conversation writer from overwriting order completion.
+- Added regression cases for conversation reply persistence, duplicate reply prevention, expired fenced-event recovery, legacy PROCESSING quarantine, and order-completion session revision.
+- A minimal isolated SQLite DDL/trigger smoke check was executed for the new migration shape; it is not a full migration-chain test and is not a project test-suite PASS.
+- Full project tests, `npm run check`, D1 production concurrency, and real WhatsApp dispatch were NOT RUN. No CircleCI or GitHub Actions execution.
+- Latest Backend head at this checkpoint: `ac4ee0e1667eb2414be24b45898eeb30fa2886b8`. PR #7 remains Draft/open/unmerged; no deployment or real sends.
+- Remaining: review full diff, run exact-SHA test batch in an approved local runner, implement WhatsApp CONFIRM→reservation/issuance with idempotency, then design bounded autonomous Dispatcher scheduling. Preserve Gravity and keep sending disabled.

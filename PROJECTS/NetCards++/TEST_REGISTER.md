@@ -317,3 +317,23 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Added tests: AES-GCM round trip with mandatory card ID AAD; wrong-card substitution rejection; missing card ID rejection; key rotation using key ring; malformed ciphertext and invalid key length; customer composer passes card ID; admin notification composer passes card ID; customer composer refuses missing card ID before calling decryptor.
 - Execution status: NOT RUN. No PASS is claimed.
 - Required exact-SHA commands: `cd backend && npm test` and `npm run check`. Before production, separately test a protected backup/restore and legacy ciphertext inventory/migration; do not use real card data in unapproved environments.
+## AUD-WH-004 — Atomic conversation reply and fenced recovery regression set
+- Component: NC-BACKEND / Webhook / DB / QA.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Latest checkpoint SHA: `ac4ee0e1667eb2414be24b45898eeb30fa2886b8`.
+- Added/extended cases in `webhook_idempotency_integration.test.js`:
+  - Conversation event commits one session transition and one CUSTOMER_TEXT outbox row with its reply body/source_event_id.
+  - Duplicate delivery does not enqueue a second reply.
+  - Expired PROCESSING event with a valid fencing token can be reclaimed and completed once.
+  - Legacy PROCESSING event without lease/token remains quarantined and produces no side effects.
+- Added/extended case in `orders_production_paths.test.js`: confirmOrder increments session revision and clears last_event_id while setting COMPLETED.
+- Classification: TESTS WRITTEN; NOT RUN / BLOCKED.
+- Required exact-SHA commands from `backend/`: `npm run check`, `node --test test/webhook_idempotency_integration.test.js`, `node --test test/orders_production_paths.test.js`, `npm test`, `npm run test:concurrency`, `npm run test:queue`, `npm run test:retry`, `npm run test:operations`.
+- Preserve full output, exit code, runtime versions, and exact SHA. SQLite harness is regression-only and does not prove production D1 concurrency. No GitHub Actions.
+
+## AUD-WH-005 — Database completion guard and migration v6 smoke check
+- Component: NC-BACKEND / DB.
+- Migration: `0006_atomic_conversation_outbox.sql`.
+- Scope: new event lease/fence fields, session revision/last_event_id, outbound body/source_event_id uniqueness, and trigger requiring session + reply outbox before a conversation event becomes PROCESSED.
+- Limited verification: isolated Python SQLite DDL smoke check confirmed the migration statements and trigger creation; an incomplete conversation completion was rejected with `conversation_commit_marker_missing`.
+- Classification: LIMITED ISOLATED SQL CHECK ONLY; full migration chain, Node tests, D1 integration, and exact-SHA project suite NOT RUN. Do not mark the feature PASS.

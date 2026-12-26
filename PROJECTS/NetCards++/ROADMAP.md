@@ -163,3 +163,13 @@
 - Added security and composer tests; NOT RUN.
 - This is not yet an end-to-end encrypted card ingestion/send feature: no card import path was wired to encrypt with card ID, existing ciphertext/key lineage is not inventoried, and Dispatcher has no scheduled trigger. Keep sending disabled.
 - Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
+## Backend continuation checkpoint — conversation reply transaction (2026-12-26)
+- Completed in code on the existing Gravity-derived PR #7 branch: v6 forward-only migration, fenced Webhook claims/recovery, session revision + last-event CAS, atomic customer/session/reply-outbox/audit/event completion, and source-event uniqueness.
+- Reviewed order-completion session writer now increments the session revision to prevent stale Webhook state from overwriting COMPLETED.
+- Regression tests were added but NOT RUN. A minimal isolated SQLite migration/trigger smoke check is not equivalent to the full test suite or D1 concurrency evidence.
+- PR #7 remains Draft and unmerged; Gravity base SHA `7651def287e6d3d41fdab966d69f441c54a66dec` remains untouched.
+- Next implementation sequence:
+  1. Independently review the v6 migration and transaction diff; inventory every writer of conversation_sessions.
+  2. Implement WhatsApp CONFIRM→idempotent reservation/issuance and enqueue card text/image/admin notification without double issuance.
+  3. Design a bounded autonomous Dispatcher trigger with lease/backoff/unknown-outcome protections; keep real sends disabled.
+  4. Run the exact-SHA test batch in an approved local runner and record each result separately.

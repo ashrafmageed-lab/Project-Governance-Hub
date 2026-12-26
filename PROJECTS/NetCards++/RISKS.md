@@ -186,3 +186,26 @@
 - Evidence: the schema stores `password_ciphertext`, but no authoritative import/encryption workflow or inventory of existing ciphertext versions/key IDs has been verified in this stage. PR #7 adds a new `v1:keyId:iv:ciphertext` AES-GCM format with mandatory card-ID AAD.
 - Impact: enabling the new decryptor against legacy rows with another format/key/AAD convention could make cards unreadable; a naive conversion could lose credentials.
 - Required action: inventory formats and key sources without exposing plaintext; verify protected backup and restore; define a reversible/forward-only conversion with per-card verification and rollback plan; do not enable real sending until owner approval.
+## RISK-0027 — Fenced Webhook recovery has bounded liveness
+- Component: NC-BACKEND / Webhook.
+- Mitigation added in Draft PR #7 migration v6: processing token, 2-minute lease, attempt count, compare-and-set reclaim, and token-guarded side effects. Stale workers cannot commit conversation effects after token replacement.
+- Legacy PROCESSING rows without v6 token/lease remain quarantined; they are intentionally not reclaimed automatically.
+- Residual: no lease heartbeat/renewal exists. Long-running processing may be reclaimed after lease expiry; fencing prevents stale commit, but the event may return 503 and require provider retry/recovery.
+- Status: MITIGATED IN CODE, NOT TESTED; manual handling for legacy rows remains open.
+
+## RISK-0028 — Conversation replies are queued but not autonomously dispatched
+- Component: NC-BACKEND / Outbound / WhatsApp API.
+- Migration v6 and conversation transaction now persist a CUSTOMER_TEXT body linked uniquely to its source Webhook event.
+- Dispatcher can read the stored body, but no Worker scheduled() or Queue consumer/trigger is wired. WHATSAPP_SEND_ENABLED remains disabled by default.
+- Status: OPEN / BLOCKING FOR CUSTOMER JOURNEY; no real send has occurred.
+
+## RISK-0029 — Session revision fence requires complete writer inventory
+- Component: NC-BACKEND / DB / Conversation.
+- Conversation webhook commits use revision + last_event_id CAS. confirmOrder increments revision and clears last_event_id when completing the session.
+- Residual: all future or unreviewed conversation_sessions writers must preserve the revision fence. A full writer inventory and tests are still required before approval.
+- Status: MITIGATED FOR REVIEWED WRITERS; OPEN pending full audit and tests.
+
+## RISK-0030 — SQLite harness does not prove D1 transactional concurrency
+- Component: NC-BACKEND / DB / QA.
+- Local SQLite harness models DB.batch with one connection and BEGIN IMMEDIATE. The new atomicity/lease tests have not been executed, and even passing SQLite tests would not prove independent Cloudflare D1 request concurrency or production Worker behavior.
+- Status: OPEN / NOT PROVEN. Requires approved exact-SHA test execution and, where possible, a controlled D1 integration test without real customer data or sends.
