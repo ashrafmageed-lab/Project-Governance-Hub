@@ -162,3 +162,12 @@
 - Evidence: PR #6 `recordOutboundResult` updates `outbound_messages` by lease token, then updates `outbound_attempts`; the first UPDATE is not guarded by EXISTS for the exact CLAIMED attempt. If the attempt row is missing/mismatched, the second UPDATE can affect zero rows while the message transition already occurred.
 - Impact: outbound message status and immutable attempt ledger can diverge, weakening auditability and retry safety.
 - Required action: restore Gravity's matching-attempt EXISTS guard in the message transition and preserve tests proving both records remain unchanged when the attempt is missing or mismatched.
+
+
+
+## RISK-0025 — Outbound retry metadata is not yet serviced by an autonomous Dispatcher
+- Component: NC-BACKEND / Reliability / WhatsApp.
+- Status: OPEN — not yet implemented.
+- Evidence: Draft PR #7 adds next_attempt_at, max_attempts and dead_lettered_at, and claimOutboundMessage respects these fields; the Worker still has no scheduled() or Queue consumer that periodically invokes the Dispatcher.
+- Impact: due retries and pending outbound messages will remain unprocessed unless an external/manual caller invokes the Dispatcher. This is not an end-to-end working delivery system.
+- Required action: implement a bounded scheduled or Queue consumer with safe leases, bounded batch size, per-message result persistence, and send disabled by default. Add worker-level tests. No real sends before owner approval.
