@@ -839,3 +839,40 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Project Master Phase 1 checkpoint: `6c3ecb884652a2e044899a242b4516caabe46ff0`.
 - Governance PR #3 final head after Phase 1 records: `6c3ecb884652a2e044899a242b4516caabe46ff0`; Draft/open/unmerged.
 - All commits above modify Governance Hub documentation only. Android/Backend repositories and their PRs were not changed.
+
+
+## AUDIT-MASTER-001 — Phase 2 Android deep audit — 2026-12-26
+**Status: COMPLETE / READ-ONLY SOURCE REVIEW.** Owner selected option 2 and authorized Phase 2. No Android application source, tests, migrations, branches, or PR metadata were changed.
+
+### Exact reviewed snapshot
+- Repository: `ashrafmageed-lab/NetCards`.
+- PR #3: `android/room-v2-backup-v3` @ `7955e4f404614825311d8173f2d07cc827ab6bdf`, Draft/open/unmerged.
+- Governance branch: `governance/central-engineering-management-2026-12-26`; Governance PR #3 remains Draft/open/unmerged.
+- Phase 2 scope: Room entities/DAO/database/migration, repository, import parser and file I/O, backup serialization/encryption/document I/O, Home/Categories/History/Trash/Settings UI and ViewModels, PIN gate, manifest/build configuration, and current PR changed-file list.
+
+### Findings added / confirmed
+1. AUD-AND-001 — card passwords are plaintext in Room at rest (HIGH / OPEN; already recorded).
+2. AUD-AND-002 — History Undo can change local ISSUED to AVAILABLE (MEDIUM / OWNER POLICY REQUIRED; already recorded).
+3. AUD-AND-003 — category export can manually share all credentials through Android share intents, including issued cards (HIGH / OWNER POLICY REQUIRED; already recorded).
+4. AUD-AND-004 — trash restore unconditionally changes TRASH to AVAILABLE, including cards that were ISSUED before trash; prior state is not retained (HIGH / OPEN).
+5. AUD-AND-005 — PIN gate has no observed background relock and uses rememberSaveable for unlocked state (MEDIUM / OPEN).
+6. AUD-AND-006 — text-file import reads the entire input without a byte/row bound (MEDIUM / OPEN).
+7. AUD-AND-007 — backup JSON/crypto work, including PBKDF2 600,000 iterations, executes on the caller's UI coroutine dispatcher (MEDIUM / OPEN).
+8. AUD-AND-008 — clearAllData deletes cards and categories in separate DAO calls, not one transaction (LOW / OPEN).
+
+### Positive source observations (not runtime verification)
+- PR #3 migration is forward-only Room v1→v2, adds stable UUID columns/indexes and a legacy backup receipt table; it does not use destructive migration fallback in the inspected candidate.
+- Backup v3 is encrypted with AES-256-GCM; PBKDF2-HMAC-SHA256 uses 600,000 iterations; restore validates and uses merge-only transactional DAO methods. Legacy v2 exact-payload receipts are inserted in the same transaction as imported rows.
+- Replace-mode text import refuses empty or invalid source input before deleting AVAILABLE stock; delete+insert operations are within a DAO transaction.
+- Android manifest has no INTERNET permission and keeps the local app offline in this candidate.
+- Backup document reads/writes have a 14 MiB bound and use Dispatchers.IO for document stream I/O. This does not bound the separate text-import path or move backup CPU work off Main.
+- PIN values are PBKDF2-hashed with random salt in SharedPreferences; this does not encrypt Room data and does not address the lifecycle relock finding.
+
+### Verification limits
+- No Gradle build, Room schema generation, Robolectric/unit/UI/instrumentation test, PowerShell parse/run, physical-device SAF/Drive roundtrip, or database migration execution was performed.
+- All test packs remain NOT RUN / DEFERRED until 2026-12-27; no automatic run is authorized.
+- No GitHub Actions, CircleCI, app deployment, live account access, or external messaging was used.
+- Findings are source-level discoveries only; no remediation is classified VERIFIED.
+
+### Phase 2 disposition
+**Phase 2 COMPLETE at read-only source-review level.** Application remediation and test execution remain separate gated activities. Preserve all legacy functions; do not modify trash/undo/export/PIN/reset behavior without the required policy and owner review. Phase 3 is not started and requires explicit owner direction.
