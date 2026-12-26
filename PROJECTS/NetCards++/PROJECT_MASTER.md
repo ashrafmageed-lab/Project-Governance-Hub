@@ -33,3 +33,13 @@
 ## مكونات مستقلة
 - COMPONENTS/ANDROID/ يوثق Android فقط.
 - COMPONENTS/BACKEND/ يوثق Backend فقط.
+
+
+## Live checkpoint — 2026-12-26
+- Backend PR #6 is open and unmerged at head b9882904c3f20b99f4406e237c186186d880e720. It contains substantial backend hardening on schema version 4, but is NOT approved.
+- Blocking gaps confirmed by diff review: prohibited GitHub Actions workflow reintroduced; customer conversation reply previews are not enqueued/sent; no autonomous Worker scheduled/Queue trigger invokes the Dispatcher; test claims need exact-SHA evidence; continuation prompt is stale.
+- A blocking review comment was posted to PR #6 (comment ID 8096498067).
+- Supplied local backend run is 76/77 with one META_4 retryability failure; exact SHA is missing. PR #6 claim of 77/77 is not independently verified.
+- Android PR #1/#2 remain open Draft and unmerged; Android build, Room migration, and backup/restore tests remain unverified.
+- No application PR was merged; no GitHub Actions run; no real WhatsApp send; no deployment.
+- Next gate: correct PR #6 and verify on exact SHA, then continue Android data safety, then design the Android↔Backend sync contract.
