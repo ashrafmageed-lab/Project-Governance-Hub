@@ -126,3 +126,9 @@
 - Export currently shares encrypted JSON as text/plain; restore is manual paste. Restore cancel leaves in-memory text/passphrase state uncleared.
 - Status: PHASE 1 AUDIT IN PROGRESS / SOURCE FINDINGS RECORDED. No application source changed, no build/tests run, no merge/deployment/real WhatsApp send. No GitHub Actions or CircleCI.
 - Next gate: design and implement the smallest safe UUID + versioned backup + strict atomic validation change on the existing PR #1→#2 chain, then verify with migration/restore/replay fixtures before drafting the sync contract.
+
+
+### Additional Android import/export finding — 2026-12-26
+- The source audit also covered text/file stock import and card export. Replace-mode import has a delete-then-insert sequence without one transaction and may apply only valid parsed rows; see RISK-0035 / AUD-IMPORT-001.
+- Individual card text export shares username/password content as plaintext text/plain and is separate from encrypted portable backup. Android customer dispense/share paths remain subject to DEC-0008 enforcement.
+- No Android source changes or runtime tests were made. Limited SQLite reproduction only; no Room/Android PASS.
