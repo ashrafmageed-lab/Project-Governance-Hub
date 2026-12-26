@@ -519,3 +519,12 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - AUD-BACKUP-017: reject empty document on save — WRITTEN / NOT RUN.
 - AUD-BACKUP-018: Android SAF CreateDocument/OpenDocument integration and provider interaction — SOURCE IMPLEMENTED; instrumentation/real-device test NOT WRITTEN / NOT RUN. Must test with Google Drive account/provider on physical device.
 - Existing tests/build remain NOT RUN. No claim of Drive operation success until real-device save then restore roundtrip is observed.
+
+
+## PLAN-001..PLAN-015 — Al-Bahr Al-Mabni random plan selection
+- Scope: validate canonical plans `5 GB` / `10 GB`, strict category+plan isolation, unbiased CSPRNG bounded sampling, no FIFO/Math.random, conditional atomic claim, bounded collision retry, idempotency plan mismatch, concurrent single-card claim, out-of-stock isolation, duplicate Webhook/CONFIRM safety, ambiguous outbound quarantine, order/audit plan lineage, Android offline non-dispensing, and backup/restore plan retention.
+- Expected: a card is eligible only when category, canonical plan, and AVAILABLE status all match; exactly one concurrent claimant can reserve a card; retries never silently fall back to the other plan.
+- Test IDs and full matrix: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`.
+- Status: SPECIFICATION ONLY / NOT IMPLEMENTED / NOT RUN. No PASS claims.
+- Execution gate: Android backup/restore exact-SHA build/tests/schema/Drive device roundtrip must close before feature source implementation; backend also remains blocked by inventory sync and issuance prerequisites.
+- Evidence protocol: record exact commit SHA, command, environment, logs/artifacts, and classify PASS/FAIL/BLOCKED. GitHub Actions prohibited; CircleCI not authorized by default.
