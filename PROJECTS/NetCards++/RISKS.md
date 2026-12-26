@@ -657,3 +657,21 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Historical RISK-0011 wording ("no reply is enqueued") is superseded by PR #7: commitConversationEvent now atomically enqueues CUSTOMER_TEXT replies, but the Worker still has no dispatcher/provider trigger. Use RISK-0028 and RISK-BE-OUTBOUND-TRIGGER-0001 for the current blocker.
 - Prior Gravity/PR #6 findings for batch webhook normalization, webhook fencing, and card-ID AAD have code-level mitigations in PR #7; they remain unverified because all tests are deferred and no D1 runtime was inspected. Do not mark them VERIFIED FIX.
 - All statements above are source-level only. No tests, builds, CI, deployment, D1 operations, or WhatsApp sends were run.
+
+
+### AUD-BE-002 — Unmatched provider status callbacks are acknowledged without reconciliation
+- Repository/component: Backend PR #7 / WhatsApp status webhook.
+- Severity/status: HIGH — DISCOVERED / OPEN (source-level race).
+- Exact source: Backend `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, `backend/src/index.js:85-102`; `backend/src/delivery_status.js:27-54`.
+- Evidence: `applyDeliveryStatus` returns `{kind:'not_found'}` when provider_message_id has no matching outbound row. `processSingleWebhookEvent` does not branch on that result and proceeds to mark the webhook event PROCESSED.
+- Root cause: callback ingestion has no unmatched-status inbox/retry/reconciliation path.
+- Impact: if a provider status callback arrives before the outbound provider_message_id is durably recorded, or the ID is otherwise unmatched, the callback can be permanently acknowledged and lost.
+- Minimal plan: persist unmatched callbacks durably with event identity/provider timestamp; reconcile when the outbound provider ID becomes available; apply monotonic status transitions idempotently and retain audit evidence.
+- Acceptance: callback-before-result-write, duplicate, and out-of-order scenarios converge to one canonical message/delivery state; no callback is discarded merely because the target row is not yet known.
+- Tests: deferred; none run. Related to AUD-BE-001 and RISK-BE-WEBHOOK-RECOVERY-0001.
+
+### Phase 1 field-ownership confirmation
+- Android UUIDs identify local categories/cards, but Backend uses TEXT primary keys; no translation/ack contract exists.
+- Android `AVAILABLE/ISSUED/TRASH` is not equivalent to Backend's central `AVAILABLE/RESERVED/ISSUED/DELIVERY_PENDING/DELIVERED/DELIVERY_FAILED/TRASH`.
+- Legacy V2 Android backup restore creates new stable UUIDs; V3 preserves UUIDs. This distinction must be handled before any multi-device sync.
+- Backend plan selection is currently FIFO by `created_at,id` and category-only; the approved category+plan random-selection requirement remains unimplemented (RISK-0039).
