@@ -971,3 +971,39 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Correct PIN now reaches the share chooser by the reviewed control flow; wrong PIN/cancel/missing PIN do not call the share helper. Build, UI/Robolectric tests, device test remain NOT RUN.
 - Correction to the earlier security note: SettingsRepository.kt currently uses PBKDF2-HMAC-SHA256 with 120,000 iterations for the four-digit PIN hash (not 600,000; that figure belongs to a different backup-key derivation context). The PIN hash is stored in SharedPreferences. No persistent failed-attempt throttling or Keystore-bound protection is present.
 - Latest Android branch head: 780d1823645910fe7121414f51c24b3157c2bf24. PR #3 remains Draft/open/unmerged. No merge, CI, test run, deployment, or WhatsApp send.
+
+## AUD-AND-001 / APR-0011 — Android Room card-password encryption implementation — 2026-12-26
+
+**Authorization:** APR-0011. Owner approved implementing Room at-rest encryption and a data-preserving migration. Scope is Android only.
+
+### Source changes
+- Added CardPasswordCrypto.kt: AES-256-GCM through Android Keystore using a non-exportable per-install key alias; 12-byte randomized nonce; 128-bit authentication tag; versioned ciphertext envelope.
+- Each encrypted password is authenticated with its immutable card stableId as AES-GCM AAD. The stable UUID is carried in the envelope and the CardEntity password accessor rejects ciphertext bound to another card identity. CardPasswordValue.toString redacts the plaintext.
+- Entities.kt maps the existing Room password column to BLOB through a property-scoped Room converter while preserving the app-facing password String accessor and existing constructor call pattern.
+- CardsDatabase.kt is now Room version 3. MIGRATION_2_3 rebuilds only the cards table, encrypts every existing password, and preserves card IDs, category IDs, stable UUIDs, usernames, plans, statuses, issuedAt/createdAt, foreign keys, and indexes. The path from Room v1 is MIGRATION_1_2 followed by MIGRATION_2_3.
+- Migration checks row counts, validates every newly encrypted record against its stable UUID, and runs foreign_key_check. A failure remains inside the Room migration transaction and should roll back to the previous schema/data.
+- Migration enables SQLite secure_delete before replacing the old table. The first-open security callback checkpoints/truncates the old WAL and VACUUMs the database once, including when the current card count is zero, to reduce normal SQLite free-page/WAL remnants.
+- Existing portable backup format/version 3 and BackupCrypto passphrase encryption remain unchanged. BackupManager reads plaintext only through the Room converter in memory, then encrypts the portable backup; v3 and explicitly confirmed legacy v2 imports are written through the converter and stored encrypted locally.
+- AndroidManifest already has allowBackup=false. Recovery from a different installation/device therefore relies on the existing user-mediated encrypted portable backup and its passphrase; the Android Keystore key itself is not exported or backed up.
+- No new external dependency or paid service was added. Backend, D1, WhatsApp, and network permissions were not changed.
+
+### Test source added/updated (NOT RUN)
+- Added CardPasswordEncryptionRobolectricTest.kt for v2→v3 migration, plaintext/BLOB inspection, encrypted Room inserts, wrong-key rejection, AES-GCM tamper rejection, randomized ciphertext, stable-UUID ciphertext-substitution rejection, and injected migration-failure rollback.
+- Updated CardsDatabaseMigrationRobolectricTest.kt to cover the full v1→v2→v3 path and preserve legacy data.
+- Updated existing Room test fixtures to install an isolated test key provider. Existing BackupManager tests continue to cover encrypted portable backup export/restore and legacy v2 import through Room.
+- No test result is PASS. All new and existing tests remain NOT RUN.
+
+### Current source pin and status
+- Android branch: android/room-v2-backup-v3.
+- Latest Android source commit: 713661a74fda243c6b3c4a8cf63280af4ac58790.
+- Android PR #3 remains Draft/open/unmerged.
+- Source-level review only. No Gradle build, KSP/Room schema generation, unit/Robolectric/UI test, PowerShell test pack, physical-device migration, backup restore drill, CI, or runtime operation was performed.
+- No user inventory or production data was accessed or changed. No merge, deployment, real WhatsApp send, or paid service.
+
+### Residual risks and release gates
+- AUD-AND-001 / RISK-0001 remains CODED / VERIFICATION PENDING, not CLOSED.
+- Before releasing an update to an existing installation, the owner must create an encrypted portable backup and verify a restore. A real-device v1/v2→v3 migration and backup restore are required before release approval.
+- Android Keystore key availability and hardware backing vary by device. If the local key is lost while the database remains, local ciphertext cannot be decrypted; recovery requires the encrypted portable backup and passphrase. Key rotation/escrow policy is not implemented.
+- secure_delete/checkpoint/VACUUM reduce ordinary SQLite remnants but cannot promise forensic erasure from flash storage or wear-levelled media.
+- Plaintext necessarily exists briefly in application memory when a card is displayed/exported. The existing owner-PIN-gated manual export remains an intentional plaintext share boundary; portable backup files remain passphrase-encrypted.
+- Performance at the maximum supported inventory, actual Keystore behavior, migration runtime, generated Room schema, and device restore remain unverified.
