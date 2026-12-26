@@ -111,3 +111,39 @@
 - Evidence: owner states `integration/reconcile-pr1-pr2-pr3-2026-12-26` was produced using a full month of Gravity quota. Live comparison shows it is 8 commits ahead of master with 20 changed paths, including integration/production-path tests; it diverges from PR #3 and therefore requires review before becoming canonical.
 - Impact: deleting, overwriting, or casually replacing the branch would waste substantial engineering work and may lose unique fixes/tests.
 - Required action: preserve the branch and its history intact; record its current SHA; audit commits and diffs; retain all original commits; cherry-pick/reapply only reviewed compatible changes to a canonical linear chain. No deletion, force push, rebase, or merge without owner approval.
+
+
+## RISK-0018 — Conflicting schema version 4 migrations across Gravity and PR #6
+- Component: NC-BACKEND / DB / Governance.
+- Status: OPEN — confirmed by live file inspection.
+- Evidence: Gravity branch contains `0004_ambiguous_delivery_quarantine.sql` adding `delivery_uncertain` and `retryable`; PR #6 contains a different `0004_outbound_retry_backoff.sql` adding `next_attempt_at`, `max_attempts`, and `dead_lettered_at`. Both set schema_version to 4.
+- Impact: direct integration can create duplicate migration numbering or omit required columns, and migration history can become inconsistent.
+- Required action: inspect applied migration history for every environment; preserve applied migration files; create one reviewed forward-only migration sequence that includes both feature sets without destructive changes. No source merge before this is resolved.
+
+## RISK-0019 — Gravity webhook normalizer drops additional events in batched payloads
+- Component: NC-BACKEND / WhatsApp API.
+- Status: OPEN — confirmed by source inspection.
+- Evidence: Gravity branch `normalizeWebhookEvent` reads only the first entry, first change, and first message/status. The branch has no loop over all messages/statuses.
+- Impact: Meta batched webhooks can contain multiple messages or delivery statuses; processing only the first can silently miss later events.
+- Required action: reconcile a multi-event normalizer, persist/process every event independently with stable provider event IDs, and add tests for multi-entry/multi-message/status batches and partial failure.
+
+## RISK-0020 — Webhook PROCESSING rows can remain stuck after worker interruption
+- Component: NC-BACKEND / DB / Reliability.
+- Status: OPEN — confirmed by source inspection of Gravity branch.
+- Evidence: webhook insert uses unique provider_event_id and INSERT OR IGNORE, which blocks duplicate inserts; existing PROCESSING rows are acknowledged as in progress. No claim lease, owner token, expiry, or recovery path is present.
+- Impact: a crash after the claim but before completion can permanently quarantine the event and prevent the customer workflow from progressing. Do not weaken the unique claim or blindly replay partial side effects.
+- Required action: design a lease/CAS recovery protocol with idempotent side-effect ledger or safe stage checkpoints, and prove crash/reclaim behavior before implementation.
+
+## RISK-0021 — SQLite harness does not prove production D1 concurrency
+- Component: NC-BACKEND / QA / DB.
+- Status: OPEN — confirmed by test harness inspection.
+- Evidence: `d1_sqlite_harness.js` uses one in-memory SQLite connection and implements batch with BEGIN IMMEDIATE. Promise.all tests share this serialized connection.
+- Impact: passing local concurrency tests could be mistaken for proof of independent concurrent Cloudflare D1 requests.
+- Required action: keep local tests as regression evidence, add a separately approved D1-compatible integration/concurrency test or a faithful multi-connection simulation, and label evidence by environment.
+
+## RISK-0022 — Card ciphertext is not bound to card identity in PR #6 delivery caller
+- Component: NC-BACKEND / Security.
+- Status: OPEN — confirmed by source inspection; reconciliation blocker.
+- Evidence: PR #6 AES-GCM cipher accepts optional AAD and its unit test exercises AAD, but `composeCardDeliveryContent` calls `decryptCardPassword(ciphertext, env)` without passing stable card ID as AAD.
+- Impact: the intended per-card binding is not enforced by the production caller; ciphertext could be substituted between records encrypted under the same key without this additional binding check.
+- Required action: pass stable card ID as AAD on both encryption and decryption paths, define key rotation/migration behavior, and test cross-card ciphertext substitution. Never log plaintext.
