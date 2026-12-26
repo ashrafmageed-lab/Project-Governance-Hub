@@ -22,12 +22,13 @@ Review logs before sharing them. Do not upload logs containing credentials, cust
 
 ## Windows usage
 
-Open PowerShell in a clean checkout of the Governance Hub branch. Do not switch branches if the local tree has uncommitted work.
+Open PowerShell in a clean checkout of the Governance Hub branch. Do not switch branches if the local tree has uncommitted work. Record the exact Governance Hub HEAD SHA with `git rev-parse HEAD`; pass it as `-ExpectedGovernanceSha` on every invocation. The runner also verifies the Governance Hub origin repository (HTTPS or SSH URL), branch, SHA, and clean tree.
 
 Backend static preflight:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\PROJECTS\NetCards++\TEST_PACKS\Invoke-NetCardsTestPack.ps1 `
   -PackId PACK-QUICK `
+  -ExpectedGovernanceSha "<40-character-governance-sha>" `
   -BackendRepoPath "C:\Work\netcards-whatsapp-automation"
 ```
 
@@ -35,6 +36,7 @@ Backend full local batch:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\PROJECTS\NetCards++\TEST_PACKS\Invoke-NetCardsTestPack.ps1 `
   -PackId PACK-BACKEND `
+  -ExpectedGovernanceSha "<40-character-governance-sha>" `
   -BackendRepoPath "C:\Work\netcards-whatsapp-automation"
 ```
 
@@ -42,6 +44,7 @@ Android local batch:
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\PROJECTS\NetCards++\TEST_PACKS\Invoke-NetCardsTestPack.ps1 `
   -PackId PACK-ANDROID `
+  -ExpectedGovernanceSha "<40-character-governance-sha>" `
   -AndroidRepoPath "C:\Work\NetCards"
 ```
 
@@ -57,3 +60,15 @@ Cross-repository packs such as `PACK-DATABASE` and `PACK-CRITICAL` require both 
 
 ## Validation state
 Source files are written to the Governance review branch. The PowerShell runner has NOT been executed or parsed by PowerShell in this environment. No Android or Backend tests/builds were run by adding these files.
+
+
+## Evidence isolation and identity checks — corrective update
+- The runner requires `-ExpectedGovernanceSha` and verifies Governance Hub branch, SHA, clean working tree, and normalized GitHub origin repository before starting.
+- It rechecks Governance Hub identity and the active application repository's branch/SHA/clean state immediately before and after each command. A changed identity blocks further commands and blocks the pack.
+- Default evidence output is outside all repositories at `%LOCALAPPDATA%\NetCardsPP\TestEvidence`. A caller-supplied EvidenceRoot inside Governance, Android, or Backend is rejected.
+- A post-run heuristic scans evidence text for likely Bearer tokens, WhatsApp token patterns, and credential assignments. It records only file/line/pattern labels, never the matched value. Any match blocks the pack for human review. No-match is explicitly not a security certification.
+- Original logs remain unchanged; do not share them until the security review is clear.
+- PowerShell execution and parser validation remain NOT RUN until a Windows/PowerShell environment is available.
+
+## Android helper evidence limitation — owner decision required
+The Android helper currently creates its own ignored `test-results/` directory inside the Android checkout. This does not normally make Git report a dirty tree because `/test-results/` is ignored, but it does not meet the stronger central evidence-location policy. Moving its output requires a narrowly scoped change to `NetCards/scripts/verify-room-v2-backup-v3.ps1` to accept an external evidence path and passing that path from this runner. That Android-repository script change is intentionally not made in this Governance-only correction; obtain the owner's explicit approval before changing it. Until then, PACK-ANDROID is not approved for execution under the central-evidence policy.
