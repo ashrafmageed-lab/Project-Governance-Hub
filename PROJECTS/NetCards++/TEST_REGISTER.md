@@ -307,3 +307,13 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Updated Python operations regression harness to apply migrations 0001–0005 and assert dead-letter metrics.
 - Execution status: NOT RUN. No PASS is claimed.
 - Required exact-SHA command: `cd backend && npm run test:operations`; also run `npm test` and `npm run check`.
+
+
+
+## AUD-SEC-006 — Card-bound AES-GCM and delivery composer tests
+- Component: NC-BACKEND / Security.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Head SHA: `2c29cab78158408ed8a84b79e8de417a5bd54193`.
+- Added tests: AES-GCM round trip with mandatory card ID AAD; wrong-card substitution rejection; missing card ID rejection; key rotation using key ring; malformed ciphertext and invalid key length; customer composer passes card ID; admin notification composer passes card ID; customer composer refuses missing card ID before calling decryptor.
+- Execution status: NOT RUN. No PASS is claimed.
+- Required exact-SHA commands: `cd backend && npm test` and `npm run check`. Before production, separately test a protected backup/restore and legacy ciphertext inventory/migration; do not use real card data in unapproved environments.
