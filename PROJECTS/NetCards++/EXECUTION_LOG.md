@@ -724,3 +724,48 @@ This section is the required status separation for all findings recorded in this
 - Project Master live checkpoint: `c19d1eafa1e175f16d6fa604ec9e5658e2838ec5`.
 - Governance PR #3 current head after these documentation updates: `c19d1eafa1e175f16d6fa604ec9e5658e2838ec5`; Draft/open/unmerged.
 - All commits above are Governance Hub documentation only. No Android/Backend app or test source, branch, PR metadata, or production resource was changed.
+
+
+## AUDIT-MASTER-001 — Phase 1 authorized and initial architecture trace — 2026-12-26
+
+**Owner direction:** The owner explicitly authorized transition to Phase 1 after Phase 0 completion.  
+**Status:** IN PROGRESS / READ-ONLY SOURCE REVIEW. Phase 2 has NOT started.
+
+### Exact source pins
+- Android PR #3: `ashrafmageed-lab/NetCards` @ `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Backend PR #7: `ashrafmageed-lab/netcards-whatsapp-automation` @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- Governance branch at start of Phase 1: `governance/central-engineering-management-2026-12-26`; latest head will be recorded in the write receipt.
+
+### Files and source areas inspected
+**Android:** AndroidManifest.xml; Entities.kt; CardsDatabase.kt; CardsDao.kt; CardsRepository.kt; BackupManager.kt; BackupCrypto.kt; BackupDocumentIO.kt; HomeViewModel.kt; CategoriesViewModel.kt; HistoryViewModel.kt; HomeScreen.kt; CategoriesScreen.kt; HistoryScreen.kt; app/build.gradle.kts; recursive tree path inventory.
+**Backend:** index.js; whatsapp.js; conversation.js; conversation_transaction.js; orders.js; outbound.js; outbound_dispatcher.js; card_cipher.js; card_delivery.js; security.js; runtime_config.js; whatsapp_delivery_policy.js; whatsapp_cloud_api.js; delivery_status.js; migrations 0001–0006; wrangler.toml.example; recursive tree path inventory.
+**Governance:** constitution, architecture, decisions, approvals, risks, roadmap, test register, project master, master audit protocol.
+
+### Data/control-flow trace
+1. Android inventory: Compose screen → ViewModel → CardsRepository → CardsDao → Room. Imports write username/password/plan to local CardEntity; no sync/outbox/network implementation is present in PR #3 tree and AndroidManifest lacks INTERNET permission.
+2. Android backup: Room snapshot → V3 JSON (including card password in plaintext in memory) → BackupCrypto PBKDF2-HMAC-SHA256/AES-256-GCM envelope → SAF document I/O. Restore decrypts/validates then performs transactional merge-only V3 import; legacy V2 import maps old numeric IDs to new local rows and generates new stable UUIDs.
+3. Backend inbound: raw request body → HMAC verification unless ALLOW_UNSIGNED_WEBHOOKS is true → event normalization → unique event claim with token/lease → state-machine plan → D1 batch writes customer/session/event/reply outbox/audit.
+4. Customer conversation: START → SELECT_CATEGORY → PAYMENT_METHOD → CONFIRM. The current confirmation message explicitly says no card was issued/payment was not confirmed; no reserveCard/confirmOrder call occurs.
+5. Admin order: admin-protected reserve route → conditional AVAILABLE→RESERVED card claim with idempotency key → admin-protected confirm route → card/order ISSUED + audit/session update + CUSTOMER_TEXT/CUSTOMER_IMAGE queue rows.
+6. Outbound: queue claim/result and safe retry helpers exist, but Worker imports neither dispatcher nor Cloud API client/card composer/cipher and has no scheduled/Queue trigger. No autonomous provider send is demonstrated.
+7. Provider status: status webhook updates outbound_messages only; order/card delivery state and delivered_at/archive are not reconciled.
+8. Cross-system: no Android→D1 API, auth/version contract, idempotent sync outbox, UUID mapping, server encryption-on-ingest, tombstone/conflict policy, or acceptance ACK exists.
+
+### Findings
+- AUD-SYNC-001: Android inventory has no implemented path to D1 (CRITICAL / OPEN; related RISK-0026).
+- AUD-AND-001: Room card passwords remain plaintext at rest; portable backup encryption does not protect Room (HIGH / OPEN; RISK-0001).
+- AUD-AND-002: History Undo can locally change ISSUED→AVAILABLE; central sync semantics require owner policy (MEDIUM / OWNER DECISION REQUIRED; RISK-0027).
+- AUD-SEC-001: unsigned webhook bypass is not environment-enforced in actual Worker entrypoint (HIGH / OPEN; deployed setting UNKNOWN).
+- AUD-BE-001: provider delivery status does not update order/card archive or delivered_at (HIGH / OPEN).
+- Existing Backend blockers revalidated: customer CONFIRM does not order/issue; Dispatcher/provider path not wired; template policy disconnected; image/admin delivery incomplete; webhook recovery workflow absent; payment settlement policy unresolved; plan-specific random selection absent.
+
+### Test/verification status
+- No test, build, PowerShell parse, CI, D1 operation, Worker deployment, provider request, or real WhatsApp message was run.
+- All seven test packs remain deferred to 2026-12-27. This owner deferral is unchanged.
+- Source review is not runtime proof. Deployed Worker bindings/secrets, live D1 schema/data, Meta app settings, and local working-tree status remain UNKNOWN.
+
+### Phase 1 remaining scope / next gate
+- Complete field-level ownership/state-transition matrix and inspect all API/queue/status call sites for race, partial-commit, and replay behavior.
+- Complete webhook and outbound failure/recovery path trace, including stale lease, UNKNOWN outcomes, and callback ordering.
+- Complete backup/export/restore edge-case trace and status ownership rules.
+- Independent specialist challenge review, then publish a consolidated Phase 1 exit report. Phase 2/implementation is not authorized by this in-progress report.
