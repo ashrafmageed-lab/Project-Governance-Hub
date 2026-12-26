@@ -142,3 +142,11 @@
 - Legacy v2 remains importable only after the explicit plaintext warning. SHA-256 receipt blocks exact replay only; different v2 exports cannot be reliably recognized as the same logical dataset.
 - Replace-mode text import must be prevalidated and executed in one Room transaction; invalid lines reject by default.
 - Status: DESIGN PROPOSED; no Android source implementation/build/tests yet. Keep Android PRs Draft/unmerged.
+
+
+### Android Room v2 implementation status — 2026-12-26
+- The dedicated child branch android/room-v2-backup-v3 now contains the first implementation slice at SHA 3119a1290a128d972207c4c2b8f109a7ed78dd17.
+- Added stable UUID identity for categories/cards without replacing existing Room Long IDs or foreign-key relationships; added Room 1→2 migration and fresh seed UUID generation.
+- Added a migration Robolectric test source and configured KSP Room schema export.
+- Status is SOURCE IMPLEMENTED / TEST NOT RUN. No generated schema JSON, Android build, Robolectric execution, migration rollback evidence, merge, or deployment is claimed.
+- Backup payload v3, strict validation, idempotent restore, legacy receipt, atomic stock text import, DEC-0008 enforcement, and independent review are still open gates.

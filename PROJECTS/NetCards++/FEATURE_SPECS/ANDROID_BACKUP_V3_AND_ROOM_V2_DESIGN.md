@@ -123,3 +123,20 @@ All tests are currently NOT IMPLEMENTED/NOT RUN unless a later exact-SHA executi
 
 ## 12. Gate decision
 This is a design proposal, not implementation approval evidence. Source changes may proceed on a new child branch from PR #2 only after the design is recorded and the implementation remains additive/non-destructive. Keep PRs Draft and unmerged until all required tests and independent review are complete.
+
+
+## 13. Implementation progress — 2026-12-26
+The first implementation slice has been written on Android branch android/room-v2-backup-v3:
+- CategoryEntity and CardEntity now include canonical lowercase UUID stableId values generated for new instances; existing Long primary keys and the category foreign key remain intact.
+- Room schema version is 2, with unique indices on both stableId columns.
+- MIGRATION_1_2 adds the columns with SQL default '', assigns a random UUID to each existing row, verifies row counts and non-empty IDs, and checks foreign-key integrity.
+- Fresh database seed categories explicitly receive UUIDs.
+- Room schema export is enabled and KSP schema output is configured; generated schema artifacts are intentionally pending a real build.
+- A Robolectric v1 fixture test was added for data/ID preservation and UUID assignment.
+
+Android source commits:
+- 796096b9e54d29c97e9968b1029066ded65c8094
+- 7edf28c1aabe9caaeea213a43db0c15caf434a79
+- 3119a1290a128d972207c4c2b8f109a7ed78dd17
+
+Validation status: source diff reviewed; isolated Python/SQLite migration SQL reproduction completed with row preservation and no foreign-key violations. Android build, Room migration test, rollback injection, Robolectric, and schema generation are NOT RUN. This progress does not close the migration gate and does not change the overall design gate. Continue with backup payload v3/restore and atomic text import before opening the implementation PR.

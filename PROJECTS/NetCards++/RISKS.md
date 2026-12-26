@@ -288,3 +288,10 @@
 - Risk: backup v3 restore semantics can overwrite changed local state or duplicate data if merge rules are ambiguous.
 - Mitigation: strict prevalidation, UUID-based merge-only restore, exact-content match for existing UUIDs, reject conflicts atomically, and never delete/replace stock.
 - Legacy limitation: v2 has no immutable identity. Persist a SHA-256 receipt to reject exact replay only; distinct v2 snapshots cannot be safely correlated. Do not dedupe by username/password/category name.
+
+
+### RISK-0036 implementation progress — 2026-12-26
+- Status remains OPEN / NOT CLOSED.
+- Initial source implementation is now present on Android child branch android/room-v2-backup-v3 at SHA 3119a1290a128d972207c4c2b8f109a7ed78dd17: stable UUID fields, unique indices, Room 1→2 migration, preservation checks, FK check, and fresh seed UUID generation.
+- A migration Robolectric test was added but NOT RUN. A limited Python/SQLite SQL reproduction passed only its isolated row-preservation/FK scenario; it is not Android evidence.
+- Remaining mitigation gates: execute Room migration and rollback tests on exact SHA; generate and review Room schema JSON; inspect full Room schema validation; implement Backup payload v3, strict prevalidation, idempotent merge restore, legacy v2 receipt, atomic text replace import, and UI state cleanup; independent review.

@@ -236,3 +236,10 @@
 - Legacy v2 stays behind explicit plaintext warning; receipt fingerprint blocks exact replay only. Separate v2 exports cannot be safely deduplicated.
 - Fix replace-mode text import to validate all rows first and perform delete+insert in one Room transaction; reject invalid-row partial replacement by default.
 - Do not implement Android→D1 sync yet. Do not merge. All tests/builds remain pending until exact-SHA local execution.
+
+
+### Room v2 implementation progress — 2026-12-26
+- Child branch android/room-v2-backup-v3 created from PR #2 head and verified before edits.
+- Completed first implementation slice: stable UUID fields/unique indices, Room 1→2 migration, KSP schema export configuration, fresh seed UUIDs, and migration Robolectric test source.
+- Latest Android SHA: 3119a1290a128d972207c4c2b8f109a7ed78dd17.
+- Status: SOURCE WRITTEN; tests NOT RUN; schema JSON not generated. Backup payload v3/restore, atomic text import, DEC-0008 enforcement review, and independent QA remain pending. Do not start Android→D1 sync or merge.

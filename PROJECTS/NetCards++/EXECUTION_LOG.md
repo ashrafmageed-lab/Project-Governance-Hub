@@ -301,3 +301,20 @@
 - Created Android child branch `android/room-v2-backup-v3` from exact PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
 - Branch is currently source-identical to PR #2; no Android source files or commits have been added yet.
 - It is reserved for the Room v2 / backup payload v3 implementation described in the design spec. Do not merge PR #1/#2 or change main.
+
+
+## VER-0015 — Room v2 stable identity foundation (2026-12-26)
+- Re-verified Android child branch android/room-v2-backup-v3 was exactly at PR #2 head 74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f before editing.
+- Implemented Room schema version 2 source changes on the child branch:
+  - Added canonical lowercase UUID stableId fields to CategoryEntity and CardEntity while preserving existing Long primary keys and category foreign key.
+  - Added unique stableId indices for both tables.
+  - Added forward-only Room MIGRATION_1_2, adding non-null stableId columns with SQL default '' and assigning a new UUID to every existing row, verifying row counts/non-empty IDs, and checking foreign-key integrity.
+  - Registered the migration in the database builder.
+  - Updated the fresh-database category seed path to explicitly generate UUIDs, avoiding repeated empty default IDs against the new unique index.
+  - Enabled Room schema export and configured KSP schema output to app/schemas.
+- Added CardsDatabaseMigrationRobolectricTest.kt covering a legacy v1 fixture, preservation of category/card IDs and data, UUID validity/uniqueness, and new-entity UUID generation.
+- Android commits: 796096b9e54d29c97e9968b1029066ded65c8094 (migration/UUID/schema export); 7edf28c1aabe9caaeea213a43db0c15caf434a79 (seed UUID correction and cursor-safe ID collection); 3119a1290a128d972207c4c2b8f109a7ed78dd17 (migration test source).
+- Independent source diff review found and corrected the initial-database seed issue before the second commit. Final source was re-fetched/reviewed at the recorded head.
+- A separate Python/SQLite reproduction of the migration SQL preserved the sample category/card rows and returned no foreign-key violations. This is limited SQL evidence only, not a Room/Android PASS.
+- Status: SOURCE IMPLEMENTED / TEST WRITTEN / NOT RUN. Android build, Room schema generation, Robolectric, migration rollback injection, and full migration validation remain NOT RUN. No schema JSON was hand-authored.
+- No Android PR was opened yet; the child branch remains a work branch pending completion of backup v3, strict restore, atomic text import, and further tests. PR #1/#2/main unchanged; no merge, deployment, CI, or WhatsApp sends.
