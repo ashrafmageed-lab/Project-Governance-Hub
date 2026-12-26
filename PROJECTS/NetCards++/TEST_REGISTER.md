@@ -207,3 +207,27 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Suggested focused command: \`cd backend && node --test test/webhook_idempotency_integration.test.js\`.
 - Suggested full Node suite: \`cd backend && npm test\`.
 - Do not mark PASS until commands are run on the exact registered SHA in an approved environment and output is preserved.
+
+
+## VER-0004 — مراجعة أدلة Backend PR #6 (2026-12-26)
+
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/6
+- Head SHA: b9882904c3f20b99f4406e237c186186d880e720.
+- PR body reports npm test 77/77, concurrency/queue/retry/backoff/operations/check and encrypted restore drill successful.
+- Verification status: BLOCKED / NOT INDEPENDENTLY VERIFIED — this review inspected PR diff and metadata only; no test was executed in this review, and no complete test artifact tied to this exact SHA was verified.
+
+### Supplied local execution output (SHA unattributed)
+- Command: node --test test/*.test.js.
+- Environment shown: Windows Node.js test runner.
+- Reported totals: 77 tests, 76 pass, 1 fail, EXIT_CODE=1.
+- Failure: outbound_dispatcher.test.js, META_4 / Rate limit reached; expected retryable=true, actual retryable=false.
+- Commit SHA: NOT PRESENT IN THE OUTPUT.
+- Classification: FAIL — UNATTRIBUTED RUN. Do not assign this failure to PR #6 head until SHA is established; equally, do not ignore it when reconciling the PR's 77/77 claim.
+
+### Required rerun before PR #6 approval
+- Pin exact head SHA b9882904c3f20b99f4406e237c186186d880e720 (or a later reviewed head).
+- Run existing scripts only in an approved non-GitHub-Actions environment.
+- Preserve environment versions, exact commands, full output, exit codes, and SHA.
+- Add integration coverage for webhook conversation replies and autonomous dispatcher trigger; existing unit tests do not prove those runtime paths.
+- GitHub Actions remains prohibited; do not inspect or use its checks/logs.
