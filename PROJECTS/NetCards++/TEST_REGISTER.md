@@ -448,3 +448,31 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Replace-import failure scenario: deleted AVAILABLE cards, inserted one replacement row, then injected a failure before remaining rows. Because the modeled sequence had no encompassing transaction, the deletion and first insert remained committed. This demonstrates the partial-write risk in the DAO call sequence.
 - Classification: LIMITED ISOLATED SQL SEMANTIC REPRODUCTION; NOT an Android/Room test, NOT a build, NOT a PASS for the application.
 - Required next evidence: implement regression tests against the real Room in-memory database and run them on the exact implementation SHA.
+
+
+## AUD-BACKUP-010 — Room v1→v2 UUID migration
+- Expected: preserve all existing categories/cards, Long IDs, foreign keys, statuses, issuedAt, and timestamps; assign one unique valid UUID per row; migration rollback leaves v1 DB intact on injected failure.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
+
+## AUD-BACKUP-011 — Backup payload v3 UUID round-trip and replay
+- Expected: export/import retains category/card stable UUIDs; importing the same v3 payload twice is idempotent; no local row is deleted or downgraded.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
+
+## AUD-BACKUP-012 — Restore conflict rejection
+- Cases: same UUID with altered fields; different UUID with existing (categoryId, name NOCASE) conflict; duplicate UUID inside payload.
+- Expected: reject entire import and leave DB unchanged.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
+
+## AUD-BACKUP-013 — Strict whole-payload validation
+- Cases: missing fields, wrong JSON types, malformed UUID, invalid status, blank credentials, duplicate source IDs, dangling category UUID, oversize payload/count.
+- Expected: reject before DB writes; no silent row skipping.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
+
+## AUD-BACKUP-014 — Legacy v2 import receipt and compatibility
+- Expected: valid v2 imports after explicit plaintext warning; exact decrypted payload replay rejected by SHA-256 receipt in same transaction; malformed v2 rejected atomically.
+- Limitation: distinct v2 exports cannot be safely correlated because no immutable identity exists.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
+
+## AUD-IMPORT-002 — Replace-mode atomicity and invalid-row gate
+- Expected: prevalidate full source; default reject-all when invalid rows exist; delete AVAILABLE + insert accepted rows in one transaction; injected failure restores prior AVAILABLE stock; ISSUED/TRASH unchanged.
+- Status: DESIGN ONLY; NOT IMPLEMENTED / NOT RUN.
