@@ -876,3 +876,28 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 
 ### Phase 2 disposition
 **Phase 2 COMPLETE at read-only source-review level.** Application remediation and test execution remain separate gated activities. Preserve all legacy functions; do not modify trash/undo/export/PIN/reset behavior without the required policy and owner review. Phase 3 is not started and requires explicit owner direction.
+
+## AUDIT-MASTER-001 — Phase 3 detailed remediation planning — 2026-12-26
+**Status: COMPLETE / PLAN ONLY.** Owner selected option 3. APR-0008 records that this authorization covers planning and Governance Hub documentation only.
+
+### Reviewed governance and source pins
+- Android PR #3: 7955e4f404614825311d8173f2d07cc827ab6bdf, Draft/open/unmerged.
+- Backend PR #7: 4a92c0f4b066a68b6a16e009a2f3691b853363bf, Draft/open/unmerged.
+- Governance PR #3 before this plan: b72417fa706c3fe6ce2f102b63edf5b33fd9ad41, Draft/open/unmerged.
+- Reviewed current RISKS.md, ROADMAP.md, APPROVALS.md, DECISIONS.md, ARCHITECTURE.md, PROJECT_MASTER.md, TEST_REGISTER.md and the four project master/engineering/roadmap/testing reference files supplied in this conversation.
+
+### Planning output
+- Created a dependency-ordered remediation sequence: (0) preserve source lineage; (1) Android inventory-state integrity; (2) Android at-rest protection and backup/migration recovery; (3) Android bounded import, backup responsiveness and atomic reset; (4) Backend webhook security/idempotency/recovery; (5) encrypted card ingestion and key lifecycle; (6) customer order flow and explicit payment policy; (7) outbound dispatcher, templates, media and delivery reconciliation; (8) Android→D1 sync; (9) integrated verification and staged release readiness.
+- Added P0/P1/P2 risk priority overlay without changing the underlying risk statuses.
+- Recorded cross-wave hard gates and unresolved owner decisions, including payment semantics, PIN timeout, administrative export/share boundary, media source, admin notification policy, import bounds, encryption-key recovery and test execution authorization.
+- Preserved DEC-0002/0007/0008 ownership boundaries and APR-0006/DEC-0006 Gravity branch protection.
+- Test IDs proposed during Phase 2 remain PROPOSED; no test code or test pack commands were changed.
+
+### Explicit non-actions
+- No Android or Backend source, test, schema, migration, branch, PR description, runtime configuration or deployment resource changed.
+- No build, unit/integration test, Room schema generation, PowerShell execution, CI, D1 operation, Worker deployment, Meta API call or WhatsApp message was performed.
+- GitHub Actions remains prohibited; CircleCI was not used. No paid service was selected.
+- No merge, branch deletion, force push, production activation or real customer fulfillment was authorized or performed.
+
+### Phase 3 disposition
+**Phase 3 COMPLETE as a detailed remediation plan only.** The plan does not mark any finding fixed or verified. Phase 4 implementation requires separate explicit owner authorization identifying the first permitted scope.
