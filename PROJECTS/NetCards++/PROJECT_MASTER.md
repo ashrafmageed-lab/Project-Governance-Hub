@@ -186,3 +186,9 @@
 - Full specification: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`.
 - Status: REQUIREMENT APPROVED / SPECIFICATION RECORDED / IMPLEMENTATION NOT STARTED. Android backup/restore gate remains open; no backend work or sync before closure unless the owner explicitly approves an exception.
 - Payment-method declaration is not proof of settlement. Owner must decide the payment policy before issuance is implemented.
+
+
+### Unified test execution system — 2026-12-26
+- Canonical test inventory and source mapping: `TEST_REGISTER.md`.
+- Local pack selectors, Windows runner, and instructions: `TEST_PACKS/netcards-test-packs.json`, `TEST_PACKS/Invoke-NetCardsTestPack.ps1`, `TEST_PACKS/README.md`.
+- Current status: source written / PowerShell validation and pack execution NOT RUN. No test PASS claimed. See `EXECUTION_LOG.md` and `RISKS.md`.
