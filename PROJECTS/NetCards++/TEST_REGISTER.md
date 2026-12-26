@@ -1026,3 +1026,8 @@ No test source, selector, pack command, or test result was changed by registerin
 | NC-AND-EXPORT-001 | UI/Security | Export opens share chooser only after correct PIN; wrong PIN, cancel, and missing PIN never invoke sharing. | APR-0010 / AUD-AND-003 | PROPOSED / NOT RUN |
 | NC-AND-EXPORT-002 | UI/Security | Changing an existing PIN requires successful verification of the current PIN; initial PIN setup remains possible. | APR-0010 | PROPOSED / NOT RUN |
 - No tests were added or executed for this PIN gate in this change. The above cases are registered as proposed coverage; no PASS is claimed.
+
+### APR-0010 export payload handoff regression
+| Test ID | Layer / Component | Proposed responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-EXPORT-003 | UI/Security | After warning confirmation and correct PIN, the exact pending export payload is shared once; cancel, wrong PIN, or missing PIN clears it and never invokes the share helper. | APR-0010 / AUD-AND-003 | PROPOSED / NOT RUN |
