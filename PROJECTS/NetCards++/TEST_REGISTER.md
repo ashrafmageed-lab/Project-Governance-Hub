@@ -260,3 +260,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Test status: BLOCKED — no test run; migration histories not reconciled.
 - Evidence: Gravity and PR #6 use different migration files numbered 0004 and both claim schema version 4.
 - Required test batch: apply the final forward-only migration sequence to a fresh database and to a copy of every supported prior schema; verify all columns/indexes, no inventory/card loss, idempotent rerun behavior where supported, and restore from backup.
+
+
+## AUD-PR6-003 — Webhook and outbound consistency review (2026-12-26)
+- Component: NC-BACKEND / DB / WhatsApp API.
+- Test status: NOT RUN — static source review only.
+- Findings requiring tests: concurrent duplicate Webhook event with existing RECEIVED/PROCESSING state must result in exactly one active processor; worker crash/recovery must not replay partial side effects; accepted-but-response-lost send must be quarantined and never automatically resent; message result update must not occur when matching CLAIMED attempt is missing/mismatched.
+- Required exact-SHA test cases: event claim concurrency + crash checkpoints; provider 408/5xx/network ambiguous outcome; explicit 429 retry policy; attempt/message atomicity with deleted and mismatched attempt rows.
+- Classification: P0 blockers confirmed by code review; execution NOT RUN; no PASS claimed.
