@@ -468,3 +468,10 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 - Review found: first-open cleanup currently runs for fresh databases too (REV-AND-001); generated Room schema JSON is absent from branch (REV-AND-002); no test covers the 256-row migration batch boundary (REV-AND-003).
 - These findings are open; no code was changed during review. All tests remain NOT RUN.
 - Next: resolve or explicitly accept the cleanup behavior, add 257+ row and startup/failure coverage, then generate/review schema through an authorized Gradle/KSP build. Do not run tests or builds until separate owner authorization.
+
+### APR-0011 review remediation checkpoint — Android 4d63aef786ef83c2ef2de03a64f867e3d2820cad
+- Source update fixes unnecessary fresh-install VACUUM/checkpoint by marking a newly created DB as already clean; legacy migrated DB retains one-time cleanup.
+- Added 257-row migration test crossing the 256-row batch boundary and a fresh database startup marker test. Both NOT RUN.
+- Prepared an exact-SHA Windows script to run KSP schema generation, unit/Robolectric tests and debug build; script requires clean worktree and exact SHA. It is NOT executed or PowerShell-validated.
+- Next gate: owner authorizes Windows verification batch; then inspect SUMMARY/logs/generated Room schema. Keep PR Draft/unmerged. No CI, merge, release, or device update.
+- Outstanding: checkpoint-busy behavior test and generated Room schema JSON. Exact batch SHA: 4d63aef786ef83c2ef2de03a64f867e3d2820cad.
