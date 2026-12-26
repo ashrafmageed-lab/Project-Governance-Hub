@@ -341,3 +341,12 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - Classification: CODED / VERIFICATION PENDING. AUD-AND-001 and RISK-0001 remain OPEN until exact-SHA tests, schema review, pre-upgrade encrypted backup/verified restore and physical-device migration/restore are evidenced.
 - Residual: Keystore key is installation-local and not exported; recovery depends on the encrypted portable backup/passphrase. Hardware backing varies. SQLite cleanup is not forensic flash erasure. Key rotation/escrow and maximum-inventory performance remain unverified.
 - No user data was accessed/changed, no test/CI/build was run, no merge/deployment/WhatsApp send occurred.
+
+## Independent review of APR-0011 implementation — 2026-12-26
+- Reviewed source at Android PR #3 head 2a92f2b3c308d004fb870ae22780681fe532324a; files reviewed include Entities, CardPasswordCrypto, CardsDatabase, CardsDao, CardsRepository, BackupManager, Gradle KSP configuration and migration/crypto tests.
+- REV-AND-001 (P2): onOpen cleanup (WAL checkpoint + VACUUM) also runs for a fresh empty database when the SharedPreferences marker is absent. It should distinguish newly created DB from legacy DB upgraded from plaintext; checkpoint failure handling must be explicitly tested.
+- REV-AND-002 (P1 release gate): KSP schema export points to app/schemas but no generated schema JSON is present in the branch tree/PR files. A real authorized build is required; do not fabricate schema snapshots.
+- REV-AND-003 (P2): migration fixtures do not cover the 256-row keyset batch boundary. Add a 257+ card migration fixture with full field/identity checks.
+- REV-AND-004: no independent build/KSP/Robolectric/PowerShell/device evidence. Source inspection is not a test pass.
+- No code changes were made during this review. Android PR #3 remains Draft/open/unmerged. No tests/build/CI/user-data access/merge/deployment/WhatsApp send.
+- Required next step: resolve review findings and prepare exact-SHA Windows verification pack; execution awaits separate owner authorization.
