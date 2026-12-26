@@ -55,7 +55,7 @@
 
 ## RISK-0010 — Prohibited GitHub Actions workflow reintroduced
 - Component: NC-BACKEND / Governance.
-- Status: OPEN — confirmed by live PR diff.
+- Status: RESOLVED ON PR #6 BRANCH — owner-approved deletion verified 2026-12-26.
 - Evidence: Backend PR #6 adds .github/workflows/backend-ci.yml with automatic pull_request and push triggers.
 - Impact: violates the owner-approved prohibition and may consume unavailable GitHub Actions quota; PR check status cannot be used as test evidence.
 - Required action: remove the workflow file from the PR branch. Do not run, inspect, or retry GitHub Actions.
@@ -103,3 +103,11 @@
 - Evidence: in processSingleWebhookEvent, after INSERT OR IGNORE reports an existing event, the code reads its status and updates only FAILED to PROCESSING. An existing PROCESSING event is not rejected and there is no atomic compare-and-set claim/lease proving ownership before processConversation and its side effects execute.
 - Impact: two concurrent deliveries of the same providerEventId can both process the event and may duplicate order/session/outbound side effects.
 - Required action: preserve the atomic claim/CAS/lease logic from the existing PR #1→#2→#3 chain; add worker.fetch() concurrency and worker-crash/reclaim tests proving one processor only. This is a P0 merge blocker.
+
+
+## RISK-0017 — Loss of high-value Gravity-generated integration work
+- Component: NC-BACKEND / Governance.
+- Status: OPEN — preservation control required.
+- Evidence: owner states `integration/reconcile-pr1-pr2-pr3-2026-12-26` was produced using a full month of Gravity quota. Live comparison shows it is 8 commits ahead of master with 20 changed paths, including integration/production-path tests; it diverges from PR #3 and therefore requires review before becoming canonical.
+- Impact: deleting, overwriting, or casually replacing the branch would waste substantial engineering work and may lose unique fixes/tests.
+- Required action: preserve the branch and its history intact; record its current SHA; audit commits and diffs; retain all original commits; cherry-pick/reapply only reviewed compatible changes to a canonical linear chain. No deletion, force push, rebase, or merge without owner approval.
