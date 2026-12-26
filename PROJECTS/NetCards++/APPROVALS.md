@@ -55,3 +55,12 @@
 - Constraints: preserve the existing Android app and Offline operation; no Room schema/migration change unless separately authorized; no user-data access or mutation; no build, test execution, CI, or device operation; no GitHub Actions or CircleCI; no merge, branch deletion, force push, deployment, real WhatsApp send, or paid service.
 - Explicit limitation: this authorization does not approve inventing or enabling a role-based admin authorization model. The export confirmation is a warning barrier only; actual role enforcement remains an owner decision.
 - Test execution remains separately gated and deferred; all newly written tests are NOT RUN.
+
+## APR-0010 — اشتراط PIN المسؤول قبل كل تصدير للكروت
+- الحالة: APPROVED / LIMITED IMPLEMENTATION SCOPE
+- التاريخ: 2026-12-26.
+- موافقة المالك: وافق صراحة على طلب PIN المسؤول قبل كل عملية تصدير.
+- النطاق: Android فقط؛ تصدير الفئة وتصدير الكروت قبل التفريغ. استخدام آلية PIN الحالية في SettingsRepository وPinLockScreen، ورفض التصدير إذا لم يكن PIN معيّنًا مع إرشاد المالك إلى إعدادات التطبيق.
+- حماية مرتبطة بالنطاق: تغيير PIN قائم يتطلب التحقق من PIN الحالي أولًا.
+- القيود: لا تغيير في Backend أو WhatsApp أو مسار التسليم التلقائي؛ لا يتطلب صرف العميل فتح Android أو إدخال PIN. لا تغيير Room أو Migration أو بيانات المستخدم.
+- لا تشمل الموافقة تشغيل الاختبارات أو البناء أو CI أو الدمج أو النشر. تظل جميعها غير منفذة/غير معتمدة على نحو مستقل.
