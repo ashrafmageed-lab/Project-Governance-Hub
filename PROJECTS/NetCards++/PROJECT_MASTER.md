@@ -116,3 +116,13 @@
 - A future Customer Delivery Archive & Payment Tracking feature is approved as a planned requirement: customer/delivery history, payment ledger including partial payments, weekly debt filters/reports, and first WhatsApp reminder after 72 hours for outstanding balances.
 - Full specification: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
 - Status: DOCUMENTED / PLANNED ONLY. No Android/Backend feature implementation or tests are claimed.
+
+
+## Android backup/restore audit checkpoint — 2026-12-26
+- Active Android chain verified live: PR #1 head `9693945b02ab85388ac6feb5e5f5689145f71c2c`; PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`. Both Draft/open/unmerged.
+- Confirmed positive controls: AES-256-GCM/PBKDF2 portable backup; Room snapshot transaction; atomic restore transaction; explicit legacy plaintext warning; destructive migration fallback removed on the proposed PR chain only.
+- Confirmed blocker: replaying a backup can duplicate categories/cards because restore creates new local category IDs and has no immutable UUID identity. Additional validation gaps: silently skipped malformed card rows and unvalidated status values.
+- Room passwords remain plaintext at rest; portable backup encryption does not solve database-at-rest encryption.
+- Export currently shares encrypted JSON as text/plain; restore is manual paste. Restore cancel leaves in-memory text/passphrase state uncleared.
+- Status: PHASE 1 AUDIT IN PROGRESS / SOURCE FINDINGS RECORDED. No application source changed, no build/tests run, no merge/deployment/real WhatsApp send. No GitHub Actions or CircleCI.
+- Next gate: design and implement the smallest safe UUID + versioned backup + strict atomic validation change on the existing PR #1→#2 chain, then verify with migration/restore/replay fixtures before drafting the sync contract.
