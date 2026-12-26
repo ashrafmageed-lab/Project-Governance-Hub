@@ -264,7 +264,7 @@
 
 ## RISK-0034 — Android backup restore can duplicate stock on repeated import
 - Component: NC-ANDROID / DB / Backup & Restore / Sync.
-- Status: OPEN — confirmed by source review on 2026-12-26; no runtime reproduction or fix yet.
+- Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN.
 - Evidence: PR #2 `BackupManager.kt` exports Room-local Long IDs; `restoreBackupJson()` creates `CategoryEntity` records without preserving their IDs; `CardsDao.restoreBackupData()` inserts each category with a newly generated ID and remaps imported cards to it. The unique card index is scoped to `(categoryId, name)`, so replaying the same backup creates new category IDs and bypasses the existing duplicate-card constraint.
 - Impact: repeated restore can inflate category/card inventory and cause the same credential to appear more than once, making future sync/stock accounting unsafe.
 - Required action: add immutable category/card UUIDs with a non-destructive Room migration; include UUIDs in a versioned backup payload; define restore as an explicit, documented merge/replace operation; enforce UUID-based idempotency and preserve legacy v2 compatibility without guessing identities. Add replay tests for same backup, re-exported unchanged inventory, cross-device restore, and mixed existing/new records.
@@ -273,7 +273,7 @@
 
 ## RISK-0035 — Replace-mode inventory import can delete stock before complete import
 - Component: NC-ANDROID / DB / Inventory Import.
-- Status: OPEN — confirmed by source review on 2026-12-26; no runtime reproduction or fix yet.
+- Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN.
 - Evidence: `CardsRepository.importCardsBatch()` calls `deleteAvailableCards(categoryId)` when `replaceExisting=true`, then inserts parsed cards one at a time without a surrounding Room transaction. `CardTextParser` reports invalid lines separately while HomeScreen/CategoriesViewModel still pass only `validCards` into the repository.
 - Impact: a crash or insert failure after deletion can leave partial stock; even without a crash, replace mode can delete all previous AVAILABLE cards and replace them with only the valid subset while invalid input lines are merely reported afterward.
 - Required action: define a safe preview/confirmation contract for replace mode; reject or require explicit confirmation when invalid rows exist; execute deletion and all inserts atomically in one Room transaction; preserve ISSUED/TRASH records according to the existing product behavior; add rollback and mixed-validity regression tests. Never silently broaden deletion to issued/trash cards.
@@ -282,7 +282,7 @@
 
 ## RISK-0036 — Room UUID migration and backup v3 compatibility not yet implemented
 - Component: NC-ANDROID / DB / Backup / Sync foundation.
-- Status: OPEN — design recorded; implementation and migration tests not started.
+- Status: MIGRATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN; schema JSON pending.
 - Risk: adding stable IDs incorrectly or without a tested Room 1→2 migration could break existing installs or lose category/card relationships.
 - Mitigation: retain all existing Long PK/FK fields; add stable UUID columns and unique indices via one forward migration; assign random UUID per existing row; verify counts, relationships, and rollback using a real v1 fixture; export Room schemas.
 - Risk: backup v3 restore semantics can overwrite changed local state or duplicate data if merge rules are ambiguous.
