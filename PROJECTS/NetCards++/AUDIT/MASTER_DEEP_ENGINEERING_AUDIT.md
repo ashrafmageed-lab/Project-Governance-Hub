@@ -350,3 +350,10 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - REV-AND-004: no independent build/KSP/Robolectric/PowerShell/device evidence. Source inspection is not a test pass.
 - No code changes were made during this review. Android PR #3 remains Draft/open/unmerged. No tests/build/CI/user-data access/merge/deployment/WhatsApp send.
 - Required next step: resolve review findings and prepare exact-SHA Windows verification pack; execution awaits separate owner authorization.
+
+### APR-0011 follow-up source remediation — 4d63aef786ef83c2ef2de03a64f867e3d2820cad
+- REV-AND-001 remediation added: newly created databases mark legacy cleanup complete during onCreate; existing upgraded databases still execute the one-time WAL checkpoint/VACUUM path. Source only; startup behavior NOT RUN.
+- REV-AND-003 coverage added: 257-card migration fixture crosses the 256-row batch boundary and verifies stable IDs and all card fields. Test NOT RUN.
+- Added fresh database startup test and cleanup-marker isolation.
+- Prepared exact-SHA Windows script requiring branch, SHA and clean worktree; it runs KSP, unit/Robolectric tests and assembleDebug and captures generated Room schemas/logs outside the repo. Script NOT executed or PowerShell-validated.
+- REV-AND-002 remains open pending generated schema JSON. Checkpoint-busy behavior and physical-device migration/restore remain unverified.
