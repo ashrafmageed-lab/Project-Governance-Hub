@@ -814,3 +814,15 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Source-level control-flow inspection confirms the intended handoff; runtime verification remains NOT RUN.
 - PIN detail correction: SettingsRepository currently derives the four-digit PIN hash with PBKDF2-HMAC-SHA256 at 120,000 iterations and stores the result in SharedPreferences. No persistent throttling or Android Keystore binding is implemented.
 - Status remains CODED / VERIFICATION PENDING, not VERIFIED.
+
+## AUD-AND-001 / RISK-0001 — Android Room password-at-rest encryption checkpoint (APR-0011)
+- Status: CODED / VERIFICATION PENDING — NOT CLOSED.
+- Android branch: android/room-v2-backup-v3; source commit: 713661a74fda243c6b3c4a8cf63280af4ac58790; Android PR #3 remains Draft/open/unmerged.
+- Room card passwords now map to BLOB ciphertext using AES-256-GCM with an Android Keystore per-install key. Each ciphertext authenticates the immutable card stableId as AAD; cross-card ciphertext substitution is rejected by the CardEntity accessor.
+- Room schema version is 3. The v2→v3 migration rebuilds only the cards table and preserves card/category IDs, stable UUIDs, names, plans, statuses, timestamps, foreign keys and indexes. Existing v1 installs use the non-destructive v1→v2→v3 chain.
+- Migration verifies each encrypted value and row count and checks foreign keys. SQLite secure_delete is enabled before dropping the old table; the first-open callback truncates WAL and VACUUMs once to reduce ordinary plaintext remnants.
+- Existing encrypted portable backup v3 remains passphrase-based and unchanged. Legacy v2 plaintext backup import remains behind the existing explicit warning and is encrypted on local Room insertion. AndroidManifest has allowBackup=false; Keystore key material is not exported.
+- Test source covers migration, rollback, BLOB storage, randomized/tamper behavior, wrong-key rejection and per-card UUID binding. All tests NOT RUN. No build, generated Room schema, device migration, restore drill, CI or runtime verification occurred.
+- Required release gate: create a portable encrypted backup before upgrading a real existing installation and verify restore; run exact-SHA migration/backup tests and physical-device upgrade/restore; independently review generated Room schema and migration.
+- Residual risks: Keystore key loss while the DB survives makes local ciphertext unreadable; recovery depends on the encrypted portable backup and passphrase. Hardware-backed Keystore support varies by device. Key rotation/escrow is not implemented. secure_delete/WAL checkpoint/VACUUM do not guarantee forensic erasure from flash wear-levelled media. Plaintext remains transiently in application memory and in the intentional owner-PIN-gated manual export path.
+- Do not mark AUD-AND-001 or RISK-0001 resolved until the exact-SHA test and recovery evidence gates pass.
