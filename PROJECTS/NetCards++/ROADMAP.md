@@ -117,3 +117,10 @@
 5. تنفيذ Webhook multi-event + event claim lease/recovery آمن + idempotent reply enqueue + CONFIRM/order journey + bounded scheduled dispatcher.
 6. إصلاح AAD binding، ثم تشغيل الاختبارات على exact SHA في Runner مصرح به؛ CircleCI config الحالي manual-only ولم يُشغّل.
 7. لا دمج أو نشر أو إرسال حقيقي قبل مراجعة المخرجات وموافقة المالك.
+
+
+### P0 reconciliation findings — PR #6 outbound/webhook (2026-12-26)
+- **Webhook claim:** PR #6 processes existing RECEIVED/PROCESSING events instead of rejecting/claiming atomically; restore one-owner claim semantics and add safe lease/checkpoint recovery.
+- **Unknown send result:** PR #6 maps network/408/5xx outcomeUnknown to retryable failure. This can duplicate a card message if Meta accepted it before the response was lost. Preserve Gravity delivery_uncertain quarantine; retry only definite rejection.
+- **Attempt ledger:** PR #6 does not guard outbound message result update with existence of the matching CLAIMED attempt. Restore the Gravity EXISTS guard and regression tests.
+- These are P0 blockers and must be fixed before branch integration or approval. PR #6 follow-up comment: 8096889646.
