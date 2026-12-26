@@ -738,3 +738,40 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Required action: retain the explicit confirmation and make the reset a single Room transaction; document that it permanently deletes inventory.
 - Acceptance: injected failure rolls back the entire reset, or the UI reports a clear incomplete state without claiming success.
 - Tests: deferred; NOT RUN.
+
+## AUDIT-MASTER-001 — Remediation priority and dependency plan — 2026-12-26
+This is a planning overlay only. It does not change the status of any individual risk or finding, and it does not authorize code changes.
+
+### P0 — Release blockers / inventory and credential safety
+1. AUD-AND-004: trash restore must not convert a previously ISSUED card to AVAILABLE.
+2. AUD-AND-002 / RISK-0027: reconcile legacy Undo/local issuance with DEC-0008; preserve history while preventing Android customer fulfillment.
+3. AUD-AND-003: close the manual credential-share bypass through an owner-approved administrative export boundary without deleting export/backup capability.
+4. AUD-AND-001 / RISK-0001: Room card credentials need verified at-rest protection and a safe, recoverable migration.
+5. AUD-SEC-001: enforce fail-closed webhook signature verification in the actual Worker configuration boundary.
+6. RISK-0016 / RISK-0020 / RISK-0023 / RISK-0027: duplicate/reclaimed webhook and ambiguous-send behavior must remain idempotent and fenced.
+7. RISK-0031 / RISK-BE-CARD-ENCRYPTION-WIRING-0001 / RISK-BE-CARD-CRYPTO-WIRING-0001 / RISK-BE-CARD-KEY-LIFECYCLE-0001: no real inventory import or issuance before encryption and key lineage are verified.
+8. RISK-BE-CUSTOMER-ORDER-FLOW-0001 / RISK-BE-PAYMENT-SETTLEMENT-0001 / RISK-0033 / RISK-0040: no customer issuance until the order path and payment policy are explicit and safe.
+9. RISK-BE-OUTBOUND-TRIGGER-0001 / RISK-BE-CARD-DELIVERY-WIRING-0001 / RISK-0023 / AUD-BE-001 / AUD-BE-002: no live dispatch until trigger, uncertainty quarantine and delivery reconciliation are complete.
+
+### P1 — Required reliability and recovery
+- AUD-AND-005: lifecycle-aware PIN relock after owner defines timeout.
+- AUD-AND-006: bounded streaming import with compatibility-preserving validation.
+- AUD-AND-007: move backup CPU/crypto/JSON work off Main.
+- AUD-AND-008: atomic full reset.
+- RISK-0034 / RISK-0035 / RISK-0036: execute exact-SHA migration, backup replay, restore and replace-import verification.
+- RISK-BE-WEBHOOK-RECOVERY-0001 / RISK-0029: safe operator recovery and complete session-writer fencing inventory.
+- RISK-BE-WHATSAPP-WINDOW-0001 / RISK-0032: compliant template/media and minimized admin notifications.
+- RISK-0026 (sync) / AUD-SYNC-001: implement only after both Android and Backend data-protection gates.
+
+### P2 — Feature completion after safety gates
+- RISK-0039: plan-specific 5 GB/10 GB selection and unbiased secure random selection after ingestion/sync is verified.
+- Complete customer-facing archive/receipt/admin operational visibility only after owner-approved contracts.
+- Release automation and cost optimization only after the safety and test evidence gates.
+
+### Dependency constraints
+- Android migration/backup recovery precedes sync.
+- Backend encrypted ingestion and key recovery precede customer issuance.
+- Payment policy and idempotent order creation precede self-service CONFIRM issuance.
+- Unknown-send quarantine and delivery reconciliation precede autonomous dispatcher activation.
+- Sync precedes plan-specific selection only insofar as centrally eligible stock must be verified; no card is centrally eligible before server acceptance.
+- Test execution remains separately gated and all current outcomes remain NOT RUN / DEFERRED.
