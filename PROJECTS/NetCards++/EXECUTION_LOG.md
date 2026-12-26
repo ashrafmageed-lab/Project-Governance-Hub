@@ -995,7 +995,7 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 
 ### Current source pin and status
 - Android branch: android/room-v2-backup-v3.
-- Latest Android source commit: 79c6025f86598eac3690528a7916617df30bdb55.
+- Latest Android source commit: 2a92f2b3c308d004fb870ae22780681fe532324a.
 - Android PR #3 remains Draft/open/unmerged.
 - Source-level review only. No Gradle build, KSP/Room schema generation, unit/Robolectric/UI test, PowerShell test pack, physical-device migration, backup restore drill, CI, or runtime operation was performed.
 - No user inventory or production data was accessed or changed. No merge, deployment, real WhatsApp send, or paid service.
@@ -1011,4 +1011,4 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 ### Bounded migration refinement
 - MIGRATION_2_3 now reads legacy cards in keyset batches of 256, closes each read cursor before inserting into the replacement table, and therefore avoids holding the full inventory or writing while a source cursor is active.
 - The rollback fixture injects a key-provider failure after the first encrypted row has been copied, so the intended test asserts transactional rollback after partial work. Test remains NOT RUN.
-- Latest Android source commit after this refinement: 79c6025f86598eac3690528a7916617df30bdb55.
+- Latest Android source commit after this refinement: 2a92f2b3c308d004fb870ae22780681fe532324a.
