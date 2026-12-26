@@ -89,14 +89,6 @@
           "repository": "backend",
           "kind": "npm",
           "args": [
-            "ci"
-          ],
-          "workingDirectory": "backend"
-        },
-        {
-          "repository": "backend",
-          "kind": "npm",
-          "args": [
             "run",
             "check"
           ],
@@ -167,14 +159,6 @@
           "repository": "backend",
           "kind": "npm",
           "args": [
-            "ci"
-          ],
-          "workingDirectory": "backend"
-        },
-        {
-          "repository": "backend",
-          "kind": "npm",
-          "args": [
             "run",
             "check"
           ],
@@ -237,14 +221,6 @@
           "repository": "backend",
           "kind": "npm",
           "args": [
-            "ci"
-          ],
-          "workingDirectory": "backend"
-        },
-        {
-          "repository": "backend",
-          "kind": "npm",
-          "args": [
             "test"
           ],
           "workingDirectory": "backend"
@@ -283,14 +259,6 @@
           "repository": "android",
           "kind": "android-helper",
           "path": "scripts/verify-room-v2-backup-v3.ps1"
-        },
-        {
-          "repository": "backend",
-          "kind": "npm",
-          "args": [
-            "ci"
-          ],
-          "workingDirectory": "backend"
         },
         {
           "repository": "backend",
