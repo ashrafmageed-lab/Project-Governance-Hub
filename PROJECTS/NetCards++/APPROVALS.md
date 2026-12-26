@@ -37,3 +37,11 @@
 - commit الناتج: `51e29a9521d11f2718cbe4610a00d6f99da2d739`.
 - التحقق: الملف لم يعد موجودًا على الفرع (GitHub API 404 NOT_FOUND). لم يتم تشغيل GitHub Actions أو فحص سجلاتها.
 - لا تشمل الموافقة حذف أي ملف آخر أو دمج PR #6.
+
+## APR-0008 — Phase 3 remediation planning only
+- Status: APPROVED / PLANNING SCOPE ONLY
+- Date: 2026-12-26.
+- Owner authorization: selecting option 3 authorized preparation of the detailed engineering remediation plan based on completed Phase 1 and Phase 2 source audits.
+- Allowed: read existing governance records and source snapshots; define remediation order, dependencies, acceptance criteria, owner decisions, and deferred test coverage; update Governance Hub planning records.
+- Not allowed by this approval: changing Android or Backend source, tests, schemas, migrations, runtime configuration, branches or PR metadata; running tests/builds/CI; changing deployed services or D1; sending WhatsApp messages; merging PRs; production deployment; enabling real customer fulfillment; paid services.
+- Any implementation stage, test execution, business-policy choice, destructive action, merge, or deployment requires its own explicit authorization under the project constitution.
