@@ -153,3 +153,16 @@
 - Commits: migration `20981dd00cb184cc1e1bc664a6bd323e61f3cb63`; Node harness `af32b3e8509e7a66d03d8edb46b7aff81edc42f6`; schema tests `b9a4d8c291bf312c7e0f2770020893802481fc25`; outbound retry logic `ac67cf7c23f2591fedd7829d3adb414cf7a75e8d`; Python harness `7a4d0ae71ae7df5735be6fab028f8d0b9050e70f`; retry tests `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
 - Verification: live compare confirms 6 commits ahead of protected baseline, 0 behind, 5 changed files. Source diff was reviewed. Tests were added but NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or merge.
 - Remaining scope: integrate dead-letter/next-attempt data into operations views; reconcile Webhook multi-event handling and safe claim/recovery; implement idempotent conversation reply queue and customer CONFIRM path; connect Dispatcher to a bounded scheduled trigger; port card cipher with mandatory card-ID AAD; run exact-SHA test batch in an approved environment.
+
+
+
+## VER-0009 — Multi-event Webhook normalization and guarded per-event processing (2026-12-26)
+- Component: NC-BACKEND / WhatsApp API / Idempotency / QA.
+- Continued on the same working branch and Draft PR #7; protected Gravity baseline remains unchanged.
+- Added `normalizeWebhookEvents` in `backend/src/whatsapp.js` to enumerate every message/status across entries and changes. Event payload hashes are based on each individual provider event, not the enclosing webhook batch, so a message redelivered in a differently composed batch remains the same event.
+- Updated Worker webhook receive path to process events sequentially. Each new event is inserted with `INSERT OR IGNORE` and status `PROCESSING` in one unique-key claim; duplicates in PROCESSING/PROCESSED do not repeat side effects; legacy RECEIVED and FAILED rows remain quarantined; payload-hash conflicts return 409.
+- Added integration tests for two messages in one batch and for redelivery of the same message in a different batch composition.
+- Latest branch head: `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`. Compare against protected baseline: 9 commits ahead / 0 behind, 8 changed files.
+- Updated Draft PR #7 title/body and verified GitHub now reports mergeable=true; it remains Draft, open, and not merged.
+- Tests remain NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or production changes.
+- Important remaining liveness gap: a worker crash after claiming an event can leave PROCESSING indefinitely. This patch intentionally does not reclaim it; safe recovery needs fencing/checkpoints so a stale worker cannot commit side effects after another worker takes over.
