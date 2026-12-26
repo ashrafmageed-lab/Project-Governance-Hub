@@ -462,3 +462,9 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 - No build, test, generated Room schema, CI, physical-device migration or restore drill has run. No user data was read or changed.
 - Wave 2 is NOT COMPLETE. Before any release/update to existing stock, require a verified encrypted portable backup, exact-SHA migration and backup tests, generated schema review, physical-device upgrade/restore and independent security/DB review. Do not start Android→D1 sync before these gates close.
 - Keystore recovery remains dependent on the owner-held encrypted portable backup/passphrase; key escrow/rotation is not implemented. No merge, deployment or production action is authorized.
+
+### APR-0011 independent review checkpoint
+- Source-only review performed against Android head 2a92f2b3c308d004fb870ae22780681fe532324a.
+- Review found: first-open cleanup currently runs for fresh databases too (REV-AND-001); generated Room schema JSON is absent from branch (REV-AND-002); no test covers the 256-row migration batch boundary (REV-AND-003).
+- These findings are open; no code was changed during review. All tests remain NOT RUN.
+- Next: resolve or explicitly accept the cleanup behavior, add 257+ row and startup/failure coverage, then generate/review schema through an authorized Gradle/KSP build. Do not run tests or builds until separate owner authorization.
