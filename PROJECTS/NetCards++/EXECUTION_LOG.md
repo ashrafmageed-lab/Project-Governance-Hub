@@ -560,3 +560,16 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Confirmed existing order reservation uses conditional `UPDATE cards ... WHERE status='AVAILABLE'`, order/card linkage and a unique idempotency key; confirmation batches card issuance, order status, audit, session completion, and outbound enqueue. Existing production-path tests are present but NOT RUN at this head.
 - Tests/builds/live D1/Meta/Worker execution: NOT RUN. No application source changed, no deployment, no merge.
 - Classification: SOURCE REVIEW COMPLETE / SECURITY SIGNATURE CHECK SOURCE-PRESENT / OPERATOR RECOVERY GAP CONFIRMED / PAYMENT SETTLEMENT POLICY OWNER DECISION.
+
+
+## Backend PR #7 — Card encryption and delivery-content source review (2026-12-26)
+
+- Reviewed exact Backend head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `card_cipher.js`, `card_delivery.js`, `outbound_dispatcher.js`, `outbound.js`, `orders.js`, and Worker `index.js`; inspected corresponding cipher/delivery/dispatcher tests as source only.
+- Positive source finding: `card_cipher.js` implements AES-256-GCM, 12-byte random IVs, card-ID-bound AAD, key IDs, and key-ring lookup. Ciphertext format is versioned `v1:keyId:iv:ciphertext`. Unit tests are authored for round-trip, card-ID binding, key rotation lookup, wrong-key and malformed-ciphertext rejection. Tests NOT RUN.
+- Confirmed integration blocker: Worker `index.js` does not import or invoke `encryptCardPassword`, `decryptCardPassword`, `composeCardDeliveryContent`, `dispatchOutboundMessage`, or `createWhatsAppCloudApiClient`. The reviewed Worker has no card import route/path that encrypts passwords before persistence. Thus encryption and delivery helpers are not demonstrated as production runtime paths; do not claim stored card passwords are encrypted.
+- Confirmed delivery composer reads `password_ciphertext`, decrypts it in memory bound to card ID, and constructs a plaintext WhatsApp body. This helper itself does not log the plaintext. However, it is not wired into Worker dispatch.
+- Confirmed image outbound rows are queued, but no Worker runtime image-content/media resolver or provider client wiring was found. `buildProviderInput` requires a media ID or link supplied by an external composer; no such production wiring is present in reviewed Worker.
+- Admin notification composer exists and includes card username/password, customer identifier, category, and payment-method claim in its plaintext message. No reviewed production path creates/sends this admin notification. Before wiring it, owner must approve recipient and exact data-minimization policy; do not expose card credentials to an admin channel by assumption.
+- Key lifecycle/operations remain unproven: no documented secret provisioning, backup/escrow, rotation procedure, old-key retirement, or recovery test was found in reviewed Worker/config path. Existing unit test describes key-ring rotation behavior only; it is not operational evidence.
+- No application source changed. No tests/build/live D1/Meta/Worker execution, no deployment, no real messages, no merge.
+- Classification: CRYPTO PRIMITIVES SOURCE-PRESENT / PRODUCTION ENCRYPTION WIRING ABSENT / DELIVERY AND IMAGE RUNTIME WIRING ABSENT / KEY OPERATIONS UNVERIFIED.
