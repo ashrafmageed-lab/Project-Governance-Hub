@@ -440,3 +440,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Expected: if the source contains invalid rows, the UI must show the count/details before destructive confirmation and must not silently replace the stock with only the valid subset.
 - Current source finding: delete and per-card insert operations are not wrapped in one transaction; callers pass only valid parsed cards while retaining invalid-line diagnostics for a later report.
 - Classification: SOURCE REVIEW ONLY; rollback/fault-injection tests NOT IMPLEMENTED and NOT RUN.
+
+
+### Limited isolated SQLite reproduction — VER-0013 (2026-12-26)
+- Scope: reproduced the SQL semantics of the current Room schema and DAO operations in an isolated in-memory SQLite database; this did not execute Android, Room, Kotlin, or the repository test suite.
+- Backup replay scenario: two restore passes each inserted a category with a generated local ID and a card with the same username. Observed final counts: 2 categories / 2 cards. This demonstrates why the existing per-category unique index does not prevent replay duplicates when category IDs are regenerated.
+- Replace-import failure scenario: deleted AVAILABLE cards, inserted one replacement row, then injected a failure before remaining rows. Because the modeled sequence had no encompassing transaction, the deletion and first insert remained committed. This demonstrates the partial-write risk in the DAO call sequence.
+- Classification: LIMITED ISOLATED SQL SEMANTIC REPRODUCTION; NOT an Android/Room test, NOT a build, NOT a PASS for the application.
+- Required next evidence: implement regression tests against the real Room in-memory database and run them on the exact implementation SHA.
