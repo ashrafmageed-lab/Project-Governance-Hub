@@ -327,3 +327,17 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - Source changes are on Android PR #3 at eaec31b573f49a9cad1ed760e4912aa6e1080508: PIN verification before share, no-PIN fail-closed guidance, and current-PIN verification before changing an existing PIN.
 - The PIN gate does not touch the Backend/WhatsApp fulfillment path; customers still receive cards automatically without Android app entry or PIN.
 - Source wiring was inspected, but build/tests/device checks are NOT RUN. Four-digit PIN with no persistent throttling or Keystore-bound protection remains a residual risk. Status CODED / VERIFICATION PENDING, not VERIFIED.
+
+## AUD-AND-001 / APR-0011 — Room credential-at-rest remediation source checkpoint — 2026-12-26
+- Owner authorized Android Room card-password encryption and a data-preserving migration (APR-0011).
+- Source implementation on android/room-v2-backup-v3 at commit 713661a74fda243c6b3c4a8cf63280af4ac58790:
+  - AES-256-GCM with an Android Keystore per-install key; randomized nonce and authentication tag.
+  - Immutable card stable UUID bound into AES-GCM AAD and checked by the CardEntity accessor.
+  - Room v3 BLOB password column through a property-scoped converter.
+  - Non-destructive v2→v3 cards-table rebuild; existing v1 upgrades 1→2→3. IDs, stable UUIDs, category relationships, status, timestamps and indexes are copied and checked.
+  - SQLite secure_delete plus first-open WAL checkpoint/truncation and VACUUM cleanup.
+  - Existing encrypted portable backup v3 remains passphrase-based and compatible; explicit legacy v2 import is encrypted when written to Room.
+- Test source added for migration success/rollback, encrypted storage, wrong-key/tamper behavior and per-card ciphertext substitution. All tests NOT RUN. Build, KSP schema generation, device migration and backup restore NOT RUN.
+- Classification: CODED / VERIFICATION PENDING. AUD-AND-001 and RISK-0001 remain OPEN until exact-SHA tests, schema review, pre-upgrade encrypted backup/verified restore and physical-device migration/restore are evidenced.
+- Residual: Keystore key is installation-local and not exported; recovery depends on the encrypted portable backup/passphrase. Hardware backing varies. SQLite cleanup is not forensic flash erasure. Key rotation/escrow and maximum-inventory performance remain unverified.
+- No user data was accessed/changed, no test/CI/build was run, no merge/deployment/WhatsApp send occurred.
