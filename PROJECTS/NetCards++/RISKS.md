@@ -467,3 +467,12 @@
 - Impact: encryption helpers alone do not protect imported card passwords at rest, and the current runtime entry point does not establish safe card content composition for delivery.
 - Required action: implement a validated card-ingestion path that encrypts before persistence, key configuration/rotation/recovery policy, and explicit dispatcher composition wiring. Ensure no plaintext password enters logs, admin responses, or queue metadata. Add tests for wrong key, wrong card AAD, legacy/plaintext migration, and failure-safe import.
 - Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
+
+
+## RISK-BE-WHATSAPP-WINDOW-0001 — Service-window/template policy is not wired into outbound dispatch
+
+- Severity: High / release-blocking for compliant outbound delivery.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `whatsapp_delivery_policy.js` exposes a 24-hour service-window decision and template payload builder; `whatsapp_cloud_api.js` supports `sendTemplate`; however `outbound_dispatcher.js` builds only text/image provider inputs and invokes only `client.sendText` or `client.sendImage`. No policy resolution or template selection is wired in the reviewed Worker runtime.
+- Impact: delayed retries or outbound messages outside the customer service window have no demonstrated compliant template path.
+- Required action: integrate last-customer-activity lookup, 24-hour window decision, approved template name/language/parameter contract, and template dispatch into the bounded worker. Test inside-window, boundary, outside-window, missing-template, and retry-after-window-expiry cases. Do not send real messages before owner-approved staging.
+- Status: OPEN / SOURCE REVIEW ONLY.
