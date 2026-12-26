@@ -200,3 +200,11 @@
 - Current Backend PR #7 state: test-fixture-only correction committed, rerun NOT RUN; runtime integration/security/payment/recovery gaps remain OPEN as detailed in RISKS.md.
 - Current Android PR #3 state: source changes written, Android/Room/Windows/device verification NOT RUN; do not claim verified fixes.
 - No new application fix is classified VERIFIED in this checkpoint. See EXECUTION_LOG.md and RISKS.md for the full evidence-backed classification and risk IDs.
+
+
+## Canonical deep audit protocol — 2026-12-26
+
+- Master protocol: `PROJECTS/NetCards++/AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md` (AUDIT-MASTER-001).
+- The protocol requires fresh evidence validation from current repository/branch/commit state while preserving prior findings and history.
+- Audit is gated by layer. Only Phase 0 (read-only repository/evidence inventory) is authorized to start; later phases require review of the previous phase's report and owner direction.
+- No application source or tests changed when adopting the protocol. Phase 0 has NOT STARTED; no test/build/CI/deployment/live-message result is claimed.
