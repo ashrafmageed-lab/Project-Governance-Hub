@@ -355,3 +355,11 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Findings: no customer WhatsApp call into reserve/confirm; no production card encryption-on-ingest path; no complete image-content configuration; no admin recipient contract.
 - Classification: SOURCE REVIEW ONLY; no executable tests run.
 - Required test batch after implementation: duplicate CONFIRM event; same customer concurrent confirmations; two customers competing for final card; idempotency-key collision/conflict; rollback after each transaction statement; selected-card ciphertext invalid/wrong-card AAD; duplicate order confirmation; text/image/admin queue uniqueness; delivery failure and unknown outcome without second issue.
+
+
+## AUD-SYNC-001 — Android to D1 inventory synchronization readiness
+- Components: NC-ANDROID / NC-BACKEND / DB / Security.
+- Classification: SOURCE REVIEW ONLY; implementation and tests NOT STARTED.
+- Confirmed source gaps: no immutable global card/category ID; Android Room destructive migration fallback; no INTERNET permission; backup restore remaps IDs; Backend has no production inventory ingestion/encryption endpoint.
+- Required test pack (not yet implemented): (1) Room v1→new schema migration preserves all cards/categories/statuses; (2) backup/restore preserves UUID identity and remains backward compatible; (3) same sync batch replay inserts no duplicates; (4) interrupted upload resumes without loss; (5) stale revision conflict never overwrites newer server state; (6) category tombstone cannot orphan or erase stock; (7) ciphertext decrypts only with matching card UUID AAD; (8) invalid ciphertext/duplicate identity is rejected without partial batch acceptance; (9) Android local operations continue Offline; (10) Android local issue vs central WhatsApp reservation cannot allocate one card twice.
+- Execution status: NOT RUN; no tests added or executed in this checkpoint. No PASS claimed. Required exact-SHA evidence and separate Android/Backend results.
