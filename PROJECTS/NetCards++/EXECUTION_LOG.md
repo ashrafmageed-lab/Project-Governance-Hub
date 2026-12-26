@@ -246,3 +246,12 @@
 - Critical consequence: if a card is centrally eligible and Android can also dispense it while offline, eventual sync is too late to prevent a double issue. Idempotency does not solve independent concurrent writers with no connectivity.
 - Recorded RISK-0027, ARCHITECTURE boundary, roadmap gate, and AUD-SYNC-002. Candidate safe design is mutually exclusive per-card ownership/pools (LOCAL_ANDROID vs CENTRAL_WHATSAPP), but it is NOT approved and must not be implemented until owner decision.
 - No Android/Backend application code changed; no build/tests run; no merge/deploy/real sends; no GitHub Actions/CircleCI; protected Gravity branch untouched.
+
+
+## TASK-0014 — اعتماد أرشيف التسليم والتحصيل وتوضيح قناة الصرف الوحيدة (2026-12-26)
+- Owner clarified and approved: لا يوجد صرف كروت للعملاء Offline؛ جميع العملاء يستلمون الكروت عبر WhatsApp فقط.
+- DEC-0008 records WhatsApp as the sole customer fulfillment channel. Android remains an offline-capable inventory/admin application, but not a customer-issuance channel.
+- Saved detailed planned feature specification at `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`: customer delivery archive, payment ledger, partial payments, weekly debt filters/reports, and 72-hour WhatsApp reminder.
+- Updated ARCHITECTURE.md, DECISIONS.md, ROADMAP.md, and RISKS.md. Superseded the proposed LOCAL_ANDROID/CENTRAL_WHATSAPP dual-pool model; RISK-0027 now tracks enforcement of WhatsApp-only issuance. Added RISK-0028 for false reminders caused by offline pending payment updates.
+- Important design constraint: D1 owns canonical customer delivery/payment state. Android may record admin payment changes offline as pending sync, but no automated reminder may be sent if payment freshness cannot be established; hold for review.
+- Status: DOCUMENTATION ONLY / FEATURE PLANNED. No Android or Backend source changed. No tests/build executed. No merge, deploy, or real WhatsApp send. No GitHub Actions/CircleCI. Protected Gravity branch untouched.
