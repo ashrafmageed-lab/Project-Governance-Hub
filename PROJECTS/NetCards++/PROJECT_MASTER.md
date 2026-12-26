@@ -101,3 +101,11 @@
 - Customer issuance is blocked pending: owner payment-policy decision; verified production card encryption-on-ingest and key lineage; image media source; admin notification recipient/config.
 - Do not issue stock based only on a customer-declared payment method until owner explicitly approves that rule.
 - No tests run in this audit; no merge, deployment, real sends, or Gravity modifications.
+
+
+## Android → D1 inventory sync decision and audit — 2026-12-26
+- Owner confirmed that WhatsApp stock will reach D1 through synchronization from the Android app.
+- Decision DEC-0007 and architecture boundary recorded in DECISIONS.md and ARCHITECTURE.md.
+- Android main source review confirmed blockers: local auto-generated Long IDs, backup restore ID remapping, Room v1 destructive migration fallback, no INTERNET permission, and plaintext password fields in the inspected Room entity/JSON builder (full backup caller chain still requires review).
+- Backend PR #7 schema expects TEXT identities and encrypted password ciphertext, but no production inventory ingestion/encryption path exists.
+- Status: DESIGN/AUDIT REQUIRED; no application code changes, no tests/build, no merge, no deployment, no WhatsApp sends. Protected Gravity branch remains untouched.
