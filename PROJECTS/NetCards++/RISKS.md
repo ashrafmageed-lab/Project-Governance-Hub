@@ -687,3 +687,54 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Minimal plan: preserve the export/backup function; owner must define permitted administrative export destinations and whether WhatsApp share remains allowed for administrative use. Separate administrative file export from customer fulfillment and ensure no Android action can be treated as a customer delivery or update central status.
 - Acceptance: Android retains approved inventory export; no customer credential delivery can bypass Backend/D1; any allowed admin transfer is explicit, auditable, and does not change central stock state.
 - Tests: deferred; none run. Related risks: RISK-0027 and RISK-0001.
+
+
+## AUD-AND-004 — Trash restore converts previously ISSUED cards to AVAILABLE
+- Component: NC-ANDROID / inventory integrity.
+- Severity/status: HIGH — DISCOVERED / OPEN; source-level finding, not runtime-tested.
+- Exact source: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; `app/src/main/java/com/example/cardsmanager/data/CardsDao.kt:249-253`; `CategoriesViewModel.kt:128-133`; `CategoriesScreen.kt:120-130`; `TrashScreen.kt:85-110`.
+- Evidence: `softDeleteAllCardsInCategory` moves every card in a category to TRASH, including ISSUED cards. Both `restoreFromTrash` and `restoreAllFromTrash` unconditionally set status to AVAILABLE. No original-status field is retained. The per-card restore also leaves the previous `issuedAt` value intact.
+- Impact: a previously issued card can reappear as available inventory after trash restoration. This can cause local inventory misrepresentation and, if later synchronized without explicit ownership rules, could reopen a card that must not be reissued.
+- Required action: preserve prior status in a reversible trash model (or restrict trash operations to AVAILABLE cards); define how legacy trash rows are handled; ensure restore preserves ISSUED and its timestamp. Do not silently remove trash/restore functionality.
+- Acceptance: AVAILABLE, ISSUED, and TRASH transitions round-trip without changing prior issuance state; restore cannot make an issued card available; transaction and regression evidence required.
+- Tests: deferred; NOT RUN. No code changed.
+
+## AUD-AND-005 — Optional PIN lock does not relock on app background and can retain unlocked state
+- Component: NC-ANDROID / application security.
+- Severity/status: MEDIUM — DISCOVERED / OPEN; source-level finding.
+- Exact source: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; `app/src/main/java/com/example/cardsmanager/ui/CardsApp.kt:80-90`; `app/src/main/java/com/example/MainActivity.kt:17-32`.
+- Evidence: `isAppUnlocked` is held with `rememberSaveable(pinLockEnabled)`; after a successful unlock there is no lifecycle observer in the inspected app entry path to relock when the app backgrounds or the activity is recreated. Saved-state restoration can preserve the unlocked boolean.
+- Impact: a user who expects the PIN to protect a resumed/reopened app may return to card credentials without re-entering the PIN. The PIN is an application UI gate, not database encryption or at-rest protection.
+- Required action: owner to define lock timeout/background policy; implement lifecycle-aware relocking and ensure restored saved state cannot bypass the gate. Preserve the existing optional PIN feature.
+- Acceptance: background/resume, activity recreation, process death/state restoration, and lock-setting changes all require PIN according to the approved policy.
+- Tests: deferred; NOT RUN.
+
+## AUD-AND-006 — Text-file import has no input-size or row-count bound
+- Component: NC-ANDROID / import reliability.
+- Severity/status: MEDIUM — DISCOVERED / OPEN; source-level finding.
+- Exact source: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; `app/src/main/java/com/example/cardsmanager/data/TextFiles.kt:10-19`.
+- Evidence: `readTextFromUri` reads every line into an unbounded `StringBuilder` and returns one full String. Unlike encrypted backup document I/O, this import path has no maximum byte/character or row limit.
+- Impact: selecting a very large or malformed text file can consume excessive memory and crash the app; no bounded failure is presented to the operator.
+- Required action: define a conservative import size/row limit compatible with real inventory files, enforce it while streaming, use explicit UTF-8 decoding with malformed-input rejection, and surface a clear recoverable error. Do not change accepted import formats without compatibility review.
+- Acceptance: boundary-size file succeeds; oversized and malformed files fail before excessive allocation; existing valid import formats remain supported.
+- Tests: deferred; NOT RUN.
+
+## AUD-AND-007 — Backup crypto and JSON processing run on the UI coroutine dispatcher
+- Component: NC-ANDROID / backup reliability and UX.
+- Severity/status: MEDIUM — DISCOVERED / OPEN; source-level call-path finding.
+- Exact source: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; `SettingsScreen.kt:154-167`; `SettingsViewModel.kt:73-84`; `BackupManager.kt:29-74,87-99`; `BackupCrypto.kt:37-79`.
+- Evidence: export and restore are launched from Compose/viewModel scopes without switching CPU-heavy work to Dispatchers.Default/IO. Backup serialization, PBKDF2-HMAC-SHA256 key derivation (600,000 iterations), decryption, and JSON validation therefore execute on the caller's main dispatcher. Document stream I/O itself is moved to Dispatchers.IO, but the crypto/parse work is not.
+- Impact: large inventories or slow devices can freeze the UI or trigger responsiveness/ANR problems during backup and restore.
+- Required action: move CPU-heavy serialization/crypto/validation to an appropriate background dispatcher while keeping Room and document I/O boundaries correct; avoid exposing passphrases or plaintext in logs.
+- Acceptance: UI remains responsive at maximum supported backup sizes; cancellation/error handling is safe; exact-SHA performance and correctness tests required.
+- Tests: deferred; NOT RUN.
+
+## AUD-AND-008 — Full database reset is not one atomic transaction
+- Component: NC-ANDROID / database consistency.
+- Severity/status: LOW — DISCOVERED / OPEN; source-level finding.
+- Exact source: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; `CardsRepository.kt:150-153`; `CardsDao.kt:236-240`.
+- Evidence: `clearAllData` invokes `clearAllCards` and `clearAllCategories` as two separate DAO calls, with no enclosing transaction.
+- Impact: interruption between calls can leave a partially reset database (cards deleted while categories remain). The action is explicitly destructive and user-confirmed, but the final state is not atomic.
+- Required action: retain the explicit confirmation and make the reset a single Room transaction; document that it permanently deletes inventory.
+- Acceptance: injected failure rolls back the entire reset, or the UI reports a clear incomplete state without claiming success.
+- Tests: deferred; NOT RUN.
