@@ -208,3 +208,13 @@
 - The protocol requires fresh evidence validation from current repository/branch/commit state while preserving prior findings and history.
 - Audit is gated by layer. Only Phase 0 (read-only repository/evidence inventory) is authorized to start; later phases require review of the previous phase's report and owner direction.
 - No application source or tests changed when adopting the protocol. Phase 0 has NOT STARTED; no test/build/CI/deployment/live-message result is claimed.
+
+
+## Live audit checkpoint — AUDIT-MASTER-001 Phase 0 — 2026-12-26
+- Phase 0 fresh inventory is COMPLETE and READ-ONLY. Exact repository heads, PR/branch relationships, tree/test/migration inventory, and discrepancies are recorded in `EXECUTION_LOG.md` and `TEST_REGISTER.md`.
+- Android current candidate: PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; legacy main @ `1a73065e1c480bf416fd1041f95e023f4c814473`.
+- Backend current candidate: PR #7 @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; Gravity base @ `7651def287e6d3d41fdab966d69f441c54a66dec`; default master @ `2d0faa8c7a82b5f86ad0af72635d300bb37b7b3a`.
+- Gravity branch remains preserved. Android/Backend PR chains contain divergence/parallel branches requiring reconciliation; an unlinked Android branch requires review but was not modified.
+- Governance test-pack pins and stale test-register details were corrected. No application repository was changed.
+- All tests remain NOT RUN / DEFERRED until 2026-12-27. No build, CI, deployment, live D1, or WhatsApp send was run.
+- Phase 1 architecture/data-flow audit is NOT STARTED and remains gated on explicit owner direction.
