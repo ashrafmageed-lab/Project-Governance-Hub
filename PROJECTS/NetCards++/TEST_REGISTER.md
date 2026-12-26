@@ -1019,3 +1019,10 @@ No test source, selector, pack command, or test result was changed by registerin
 - `NC-AND-TRASH-002`: mixed restore-all state preservation case written; injected-failure rollback case is still outstanding; PARTIAL / NOT RUN.
 - `NC-AND-UNDO-001`: guarded local undo and affected-row behavior source case written; NOT RUN.
 - No test result is PASS. No test/build/CI command was executed. Test execution remains separately authorized only.
+
+### Android administrator PIN export gate — APR-0010
+| Test ID | Layer / Component | Proposed responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-EXPORT-001 | UI/Security | Export opens share chooser only after correct PIN; wrong PIN, cancel, and missing PIN never invoke sharing. | APR-0010 / AUD-AND-003 | PROPOSED / NOT RUN |
+| NC-AND-EXPORT-002 | UI/Security | Changing an existing PIN requires successful verification of the current PIN; initial PIN setup remains possible. | APR-0010 | PROPOSED / NOT RUN |
+- No tests were added or executed for this PIN gate in this change. The above cases are registered as proposed coverage; no PASS is claimed.
