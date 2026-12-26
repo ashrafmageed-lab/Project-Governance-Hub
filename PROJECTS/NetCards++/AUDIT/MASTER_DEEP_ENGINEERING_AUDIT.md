@@ -303,3 +303,21 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - Owner decisions required before implementation are explicitly listed: payment policy, PIN timeout, administrative export/share permissions, card image/media source, admin notification recipients/payload, import limits, encryption-key recovery and test-start authorization.
 - No Android/Backend source, test, schema, migration, branch, PR metadata or runtime resource changed. No build/test/CI/D1/Worker/Meta/WhatsApp/deployment operation ran.
 - Phase 4 implementation is NOT STARTED and requires a separate explicit owner instruction.
+
+
+## Phase 4 first implementation wave — Android inventory-state integrity — 2026-12-26
+**Status: SOURCE CHANGES WRITTEN / VERIFICATION PENDING. Authorization: APR-0009.**
+
+### Baseline and implementation
+- Android baseline reviewed for this wave: `b25841766ae917a8840995db3d8c672df879ab6e`.
+- Android implementation head: `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`.
+- AUD-AND-004: trash restore uses retained `issuedAt` to preserve ISSUED versus AVAILABLE; no schema change.
+- AUD-AND-002: local undo is conditional on ISSUED and explicitly described as local-only; WhatsApp delivery is not reversed.
+- AUD-AND-003: warning confirmation added before inventory credential export/share. It is not a role-based authorization system; owner decision remains open.
+- Test source added for trash restore and undo; NOT RUN.
+
+### Acceptance and restrictions
+- No finding is VERIFIED until tests and required independent review are completed.
+- No Gradle build, Room schema generation, test, CI, PowerShell/device/backup restore verification, or test pack was run.
+- No data was read or changed; no migration, merge, branch deletion, force push, production action, D1/Worker/Meta operation, real WhatsApp send, or paid service.
+- Next review must verify that all soft-delete paths retain `issuedAt`, the restore semantics match legacy data, and the warning barrier does not get mislabeled as admin authorization.
