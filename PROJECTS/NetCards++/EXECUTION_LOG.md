@@ -457,3 +457,34 @@
 ### Test ID attribution clarification — 2026-12-26
 - `NC-BE-WEBHOOK-002` is excluded only from canonical ID-level attribution until historical mapping is resolved. The full Node test suite still executes all current declarations; no source test was skipped or removed.
 - `NC-AND-SMOKE-003` remains a separate instrumentation/device gate and is not executed by the JVM/Robolectric helper.
+
+## VER-TEST-PACKS-0002 — Independent runner review and corrective implementation (2026-12-26)
+
+### Re-inspection
+- Re-fetched the live Governance PR #3 head before editing; it was `47801f7258a1fd721d47d31af699a95f0f3c587c`, Draft/open/unmerged.
+- Re-inspected the current Test Packs runner, manifest, README, Android helper, and Backend package scripts.
+- Confirmed the prior review's statement that the Governance runner default evidence path was inside its own repository was stale: current runner defaults to `TEST_PACKS/evidence`; this was corrected to a default outside all repositories.
+- Confirmed the Android helper still writes to Android `test-results/`, which is ignored by `.gitignore`. It does not normally dirty Git, but violates the stronger centralized evidence policy. No Android repository file was changed because the task's owner-approval boundary requires explicit approval for that cross-repository change.
+
+### Implemented Governance-only corrections
+- Runner now requires `-ExpectedGovernanceSha` (40 hex chars) and validates Governance branch, exact SHA, clean tree, and normalized GitHub origin repository.
+- Runner validates each participating app repository's pinned branch/SHA/clean state before each command and after each command; identity drift blocks the pack.
+- Default evidence root moved to `%LOCALAPPDATA%\NetCardsPP\TestEvidence`; caller-supplied evidence paths inside any participating repository are rejected.
+- Added heuristic evidence scan for Bearer tokens, WhatsApp access-token-like strings, and credential assignments. It records file/line/pattern only, withholds matched values, and blocks the pack for human review on any match. A clean scan is not a security certification.
+- README updated with mandatory Governance SHA argument, evidence behavior, scan limitations, and Android helper owner-approval boundary.
+- Manifest now declares canonical Governance repository and branch identity.
+
+### Commits
+- Runner identity/evidence correction: `2c036887d2942c18a27ed30ba3c3d98112bac575`.
+- Remote normalization correction: `c091afb6d2d316217881e10bd5ba98147381de3b`.
+- Manifest identity metadata: `39294caa76ae6becae2498990f3457d559b5b5dd`.
+- README operating instructions: `4c9fcdb413658b6d7935b85bb26a27f48b374a71`.
+
+### Verification status
+- Source review: completed for files listed above.
+- JSON parse/serialization: executed in authoring environment before manifest update.
+- PowerShell parser/runtime validation: NOT RUN (no PowerShell execution evidence).
+- Windows execution: NOT RUN.
+- Android/Backend tests and builds: NOT RUN.
+- No GitHub Actions, CircleCI, app code changes, merge, deployment, or WhatsApp send.
+- Independent post-change review and live Windows acceptance remain outstanding.
