@@ -361,3 +361,13 @@
 - Added BackupDocumentIO with a 14 MiB bounded read/write and strict UTF-8 decode; added four unit-test sources for roundtrip bytes and empty/oversized rejection.
 - This is user-mediated SAF/provider integration, NOT direct Drive API/OAuth, automatic background cloud sync, or a guarantee that Drive appears on every device. Google Drive app/account and its document provider must be available; user chooses Drive in the system picker. No extra Drive SDK, cloud service, or paid dependency added.
 - Android build, Robolectric/unit tests, and real-device Google Drive save/restore are NOT RUN. Latest Android head b25841766ae917a8840995db3d8c672df879ab6e; Draft PR #3 remains open/unmerged.
+
+
+## VER-0020 — Al-Bahr Al-Mabni random plan-selection feature specification (2026-12-26)
+- Owner confirmed the requirement: category `المبنى البحري`, plans `5 GB` and `10 GB`, WhatsApp flow through payment-method declaration, and random selection of an existing card.
+- Source review: Android `CardEntity.plan` already exists. Backend PR #7 `reserveCard` currently filters by category only and selects FIFO by `created_at ASC, id ASC`; idempotency comparison currently omits plan.
+- Created detailed specification `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md` including role assignments, component boundaries, CSPRNG/rejection-sampling design, atomic claim/retry requirements, test matrix PLAN-001..015, risks, and staged gates.
+- Governance-only change. No Android or Backend application source changed; no feature code, migration, build, or tests executed.
+- Existing Android backup/restore gate remains OPEN: Android build/Robolectric tests, generated Room schema review, and physical-device Google Drive save→restore are NOT RUN. Backend inventory sync and issuance prerequisites also remain open.
+- Payment-method selection is a declaration, not settlement proof; owner policy decision required before customer issuance.
+- No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp sends, and no change to protected Gravity.
