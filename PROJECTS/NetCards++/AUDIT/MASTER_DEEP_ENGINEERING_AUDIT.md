@@ -295,3 +295,11 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 - No Android source, tests, migrations, branches, PR metadata, or production resources were changed. No build/test/schema/PowerShell/device/Drive/CI activity occurred.
 - Test packs remain deferred until 2026-12-27. No GitHub Actions/CircleCI or real WhatsApp sends.
 - Phase 3 is NOT STARTED; explicit owner direction required.
+
+## Phase 3 — detailed remediation strategy — owner authorized 2026-12-26
+- Status: **COMPLETE / PLAN ONLY** (APR-0008).
+- Dependency-ordered sequence: preserve source lineage; Android inventory-state integrity; Android at-rest protection and migration/backup recovery; Android bounded import and reliability; Backend webhook security/idempotency/recovery; encrypted card ingestion/key lifecycle; customer order flow/payment policy; outbound dispatch/template/media/delivery reconciliation; Android→D1 synchronization; integrated tests and staging.
+- P0/P1/P2 overlays and cross-wave hard gates are recorded in RISKS.md and ROADMAP.md. No risk was marked fixed or verified by planning.
+- Owner decisions required before implementation are explicitly listed: payment policy, PIN timeout, administrative export/share permissions, card image/media source, admin notification recipients/payload, import limits, encryption-key recovery and test-start authorization.
+- No Android/Backend source, test, schema, migration, branch, PR metadata or runtime resource changed. No build/test/CI/D1/Worker/Meta/WhatsApp/deployment operation ran.
+- Phase 4 implementation is NOT STARTED and requires a separate explicit owner instruction.
