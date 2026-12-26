@@ -54,3 +54,13 @@
 - فرع Backend `integration/reconcile-pr1-pr2-pr3-2026-12-26` محمي باعتباره عملًا عالي القيمة أنتج باستخدام حصة شهر كامل من Gravity. يجب الحفاظ عليه وفحصه قبل أي reconciliation، ولا يُفترض اعتماده أو دمجه تلقائيًا.
 - إزالة workflow المحظور من PR #6 نُفذت بموافقة المالك، commit `51e29a9521d11f2718cbe4610a00d6f99da2d739`; الملف غير موجود على الفرع.
 - لا تزال PR #6 غير معتمدة؛ لا دمج ولا إرسال حقيقي ولا نشر. الاختبارات لم تُنفذ في هذه المرحلة.
+
+
+## Gravity branch audit checkpoint — 2026-12-26
+- Protected Backend branch `integration/reconcile-pr1-pr2-pr3-2026-12-26` was inspected and left unchanged; live comparison reports 8 commits ahead of master and 20 changed paths.
+- Valuable assets include production-path tests, atomic reservation/issue batches, outbound lease/attempt controls, and ambiguous-delivery quarantine.
+- Not production complete: WhatsApp replies are previews only, conversation confirmation does not issue an order, Dispatcher has no autonomous trigger, webhook normalizer processes only the first event, and PROCESSING events have no safe recovery lease.
+- Gravity test harness is SQLite single-connection; it does not prove production D1 concurrency. No tests were run in this audit.
+- PR #6 and Gravity diverge (PR #6 is 5 commits ahead / 8 behind Gravity) and have conflicting migration 0004 files. No direct merge is permitted.
+- PR #6 cipher delivery caller does not pass card ID as AES-GCM AAD; security fix required before acceptance.
+- Current state: code review only; no source changes, no PR merge, no deploy, no WhatsApp send. Continue under the approved eight-discipline roadmap.
