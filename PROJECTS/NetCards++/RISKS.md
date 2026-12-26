@@ -775,3 +775,28 @@ This is a planning overlay only. It does not change the status of any individual
 - Unknown-send quarantine and delivery reconciliation precede autonomous dispatcher activation.
 - Sync precedes plan-specific selection only insofar as centrally eligible stock must be verified; no card is centrally eligible before server acceptance.
 - Test execution remains separately gated and all current outcomes remain NOT RUN / DEFERRED.
+
+
+## Phase 4 first Android inventory-integrity wave — remediation status (2026-12-26)
+This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`; it supersedes no historical evidence and does not classify any item as verified.
+
+### AUD-AND-004 — trash restore state
+- Status: CORRECTION CODED / VERIFICATION PENDING.
+- DAO restore queries now restore TRASH rows to ISSUED when `issuedAt` is non-null, otherwise AVAILABLE; `issuedAt` is preserved. Both single-row and restore-all paths are covered by test source.
+- No schema/migration change was needed because soft-delete already retains `issuedAt`.
+- Residual: test execution and review of legacy/anomalous rows remain pending.
+
+### AUD-AND-002 — local history undo
+- Status: IMPLEMENTATION ENFORCEMENT CODED / VERIFICATION PENDING.
+- DAO undo now has an ISSUED-only predicate and returns affected-row count. History requires confirmation and states that the action affects local inventory only, not WhatsApp delivery.
+- This does not create any Android-to-D1 sync authority. Any future sync must continue to treat local undo as non-authoritative over central issuance.
+
+### AUD-AND-003 — credential export/share boundary
+- Status: PARTIALLY MITIGATED / OWNER AUTHORIZATION MODEL OPEN.
+- Category and pre-purge exports now show a warning confirmation before the OS share chooser. Existing export/share capability is preserved.
+- This is not authentication or role-based authorization. The Android app has no verified admin-role gate in this source path. Do not describe export as technically admin-only until an owner-approved authorization model is designed and implemented.
+- Customer delivery remains WhatsApp Backend-only under DEC-0008.
+
+### Verification boundary
+- Test source exists; tests NOT RUN. Build, Room schema generation, device checks and CI NOT RUN.
+- No data was changed and no migration was added.
