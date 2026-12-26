@@ -87,3 +87,11 @@
 - Overlapping changed paths include backend/src/index.js, outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, and related tests.
 - A second blocking comment was posted to PR #6 (GitHub comment ID 8096551240) warning against direct merge and requiring a single canonical linear chain/reconciliation.
 - Status: confirmed branch topology; no branch was rebased, deleted, closed, merged, or force-updated.
+
+
+## VER-0006 — Webhook duplicate-claim regression found in PR #6 (2026-12-26)
+- Component: NC-BACKEND / QA / DB.
+- Evidence: PR #6 processSingleWebhookEvent reads an existing event, returns early only for PROCESSED, and otherwise proceeds; it changes FAILED to PROCESSING but does not atomically claim an existing PROCESSING event or use a lease/CAS owner token before side effects.
+- Assessment: concurrent deliveries for the same providerEventId can both execute conversation processing. This risks reintroducing the duplicate side effects defect fixed in the existing PR #1 chain.
+- A P0 blocking comment was posted to PR #6 (GitHub comment ID 8096566768).
+- No source code was modified and no concurrency test was run in this review.
