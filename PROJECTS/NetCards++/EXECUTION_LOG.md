@@ -423,3 +423,13 @@
 - JS production-path tests use local Node SQLite through a D1-compatible harness, not real Cloudflare D1. They do not establish deployed Worker scheduling or real D1 multi-process concurrency.
 - Exact-SHA package commands are documented in TEST_REGISTER. No test, Node check, Python script, Worker, D1 deployment, CI, or WhatsApp send was run. All 96 artifacts remain NOT RUN.
 - Governance TEST_REGISTER mapping commit: \`8a06ab70785df0c8557169036d5a52569cc21a54\`; follow-up ID normalization commit is recorded in the same file history.
+
+
+## VER-TEST-UNIFIED-0001 — Cross-repository overlap and test namespace adjudication (2026-12-26)
+- Defined namespace: \`NC-AND/NC-BE\` = executable Test IDs; \`TEST-000x\` = suite umbrellas; \`AUD-*\` = audit/requirement/evidence records; \`PACK-*\` = selectors only.
+- Classified Android legacy restore vs BackupManager v3, DAO issue/undo vs DEC-0008, and MessageTemplate callers as scope/overlap candidates; preserved all tests.
+- Classified Backend Python retry script vs JS production-path tests as different layers/schema heads; reservation Python direct SQL vs production reserve/confirm tests as complementary but stale-schema/FIFO reproduction; outbound queue direct SQL vs application-level functions as complementary; operations SQL metrics vs API input/dashboard shell tests as different responsibilities.
+- Kept \`NC-BE-WEBHOOK-002\` explicitly MAPPING_MISMATCH pending source-history review; no reassignment or retirement.
+- Added proposed PACK-ANDROID/BACKEND/DATABASE/CONTRACT/CRITICAL/QUICK/RELEASE membership rules. These are logical selectors only; no manifest or runner was created.
+- No application/test source changes and no test execution. No PASS claim. No CI, merge, deployment or WhatsApp send.
+- Governance TEST_REGISTER cross-repository adjudication commit: \`e353759ad5dc8ba9ab500efe8455ede6e601b376\`.
