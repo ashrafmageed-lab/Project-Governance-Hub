@@ -243,3 +243,20 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - PR #6 branch after deletion: 5 commits ahead of master. Its branch remains open for review; no merge performed.
 - Follow-up tests required: Atomic Webhook duplicate claim/concurrency and crash-reclaim; conversation reply enqueue/delivery; scheduled/Queue Dispatcher trigger; UNKNOWN/lost-response; META_4 retry classification; cipher/AAD/key rotation/plaintext-leak checks; backup/restore; Android Room migrations and real backup/restore.
 - Each future test must be recorded against the exact tested commit SHA, environment, command, complete output, exit code, and result classification.
+
+
+## AUD-GRV-001 — Gravity production-path review (2026-12-26)
+- Component: NC-BACKEND.
+- Branch: `integration/reconcile-pr1-pr2-pr3-2026-12-26`.
+- Test status: NOT RUN in this audit.
+- Inspected test assets: `orders_production_paths.test.js`, `outbound_production_paths.test.js`, `webhook_idempotency_integration.test.js`, and `helpers/d1_sqlite_harness.js`.
+- Code-review observation: the test harness uses a single in-memory SQLite connection and `BEGIN IMMEDIATE` for batch; its Promise.all test is not proof of concurrent requests against Cloudflare D1.
+- CI observation: `.circleci/config.yml` defines a manual pipeline parameter defaulting to false; no CircleCI workflow was run and no result is claimed.
+- Required future evidence: exact branch SHA; command; runtime/toolchain; timestamp; exit code; full output; separate results for Node tests, Python concurrency, queue, retry, operations, and any D1 integration tests.
+- Classification: test files present; execution NOT RUN; D1 production concurrency BLOCKED / NOT PROVEN.
+
+## AUD-GRV-002 — Cross-branch schema-v4 reconciliation gate
+- Component: NC-BACKEND / DB.
+- Test status: BLOCKED — no test run; migration histories not reconciled.
+- Evidence: Gravity and PR #6 use different migration files numbered 0004 and both claim schema version 4.
+- Required test batch: apply the final forward-only migration sequence to a fresh database and to a copy of every supported prior schema; verify all columns/indexes, no inventory/card loss, idempotent rerun behavior where supported, and restore from backup.
