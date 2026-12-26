@@ -46,3 +46,11 @@
 
 
 - Additional live finding: Backend PR #6 is on a parallel/diverged branch, not the continuation of PR #1→#2→#3. It is 45 commits behind the PR #3 tip and 8 behind the integration branch, with overlapping source files. Direct merge is prohibited until branch reconciliation is reviewed.
+
+
+
+## اعتماد خطة العمل ونقطة التوقف — 2026-12-26
+- البرومبت التنفيذي وتوزيع التخصصات الثمانية معتمدان من المالك كخطة العمل الرسمية؛ التفاصيل المرحلية في ROADMAP.md، والتفويض في ENGINEERING_TEAM.md.
+- فرع Backend `integration/reconcile-pr1-pr2-pr3-2026-12-26` محمي باعتباره عملًا عالي القيمة أنتج باستخدام حصة شهر كامل من Gravity. يجب الحفاظ عليه وفحصه قبل أي reconciliation، ولا يُفترض اعتماده أو دمجه تلقائيًا.
+- إزالة workflow المحظور من PR #6 نُفذت بموافقة المالك، commit `51e29a9521d11f2718cbe4610a00d6f99da2d739`; الملف غير موجود على الفرع.
+- لا تزال PR #6 غير معتمدة؛ لا دمج ولا إرسال حقيقي ولا نشر. الاختبارات لم تُنفذ في هذه المرحلة.
