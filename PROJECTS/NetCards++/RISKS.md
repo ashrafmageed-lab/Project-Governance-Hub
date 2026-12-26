@@ -852,3 +852,22 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - REV-AND-002: OPEN / RELEASE GATE. Generated Room schema JSON is still absent pending authorized KSP build.
 - REV-AND-004: OPEN. No PowerShell validation, Gradle build, KSP, tests or device restore has been run.
 - Exact-SHA verification batch prepared for Android commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad; no execution authorized/performed.
+
+
+## 2026-12-27 remediation progress — APR-0012 (source-only, NOT VERIFIED)
+
+### Android
+- AUD-AND-005: CODED / VERIFICATION PENDING. PIN-protected app now relocks on lifecycle ON_STOP; unlocked state is not persisted with rememberSaveable, so process recreation returns to locked state. Timeout policy is immediate-on-background. Lifecycle/device behavior NOT RUN.
+- AUD-AND-006: CODED / VERIFICATION PENDING. TextFiles.readTextFromUri streams with an 8 KiB buffer, rejects inputs above 10 MiB, and rejects malformed/unmappable UTF-8. ViewModel reports read failure through import summary. Compatibility/boundary checks NOT RUN.
+- AUD-AND-007: CODED / VERIFICATION PENDING. SettingsViewModel moves backup JSON/crypto calls to Dispatchers.Default. Responsiveness/performance NOT measured.
+- AUD-AND-008: CODED / VERIFICATION PENDING. Full reset now calls a single Room @Transaction wrapper deleting cards before categories; UI no longer reports success when reset throws. Rollback NOT tested.
+- No finding is VERIFIED. Room schema unchanged by these changes.
+
+### Backend
+- AUD-SEC-001: CORRECTION CODED / VERIFICATION PENDING. Unspecified APP_ENV now defaults to production; Worker fetch validates runtime configuration and production-safe constraints before routing. Tests/config runtime NOT RUN; deployment environment values remain UNKNOWN.
+- New source finding during review: loadContext omitted conversation_sessions.last_event_id even though commitConversationEvent uses it in unchanged-session compare-and-set and completion checks. Corrected by selecting s.last_event_id AS last_event_id in commit d695621db2b6ede5925377188ce37f5c0634a5e6. Source-only; no D1 concurrency evidence. Track under RISK-0029 until exact-SHA tests.
+- AUD-BE-002 remains OPEN: unmatched provider status callbacks can be acknowledged without a durable reconciliation workflow.
+- RISK-BE-OUTBOUND-TRIGGER-0001, RISK-BE-CUSTOMER-ORDER-FLOW-0001, RISK-BE-CARD-CRYPTO-WIRING-0001, RISK-BE-CARD-ENCRYPTION-WIRING-0001, RISK-BE-CARD-DELIVERY-WIRING-0001, RISK-BE-WHATSAPP-WINDOW-0001, RISK-BE-WEBHOOK-RECOVERY-0001, RISK-BE-CARD-KEY-LIFECYCLE-0001 remain OPEN/BLOCKED.
+- RISK-BE-PAYMENT-SETTLEMENT-0001 remains OWNER DECISION REQUIRED. A payment-method claim is not settlement proof; do not issue a customer card based on an assumed payment rule.
+- RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001 remains OWNER POLICY REQUIRED. Do not wire credential-bearing admin notifications without approved recipient and data-minimization policy.
+- No tests/build/CI/D1 operation/deployment/WhatsApp send occurred.
