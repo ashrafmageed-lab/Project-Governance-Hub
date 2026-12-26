@@ -901,3 +901,42 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 
 ### Phase 3 disposition
 **Phase 3 COMPLETE as a detailed remediation plan only.** The plan does not mark any finding fixed or verified. Phase 4 implementation requires separate explicit owner authorization identifying the first permitted scope.
+
+
+## AUDIT-MASTER-001 — Phase 4 first Android inventory-integrity wave — 2026-12-26
+**Authorization:** APR-0009. Owner replied "٤" to authorize the first Android inventory-integrity wave only.
+
+### Source baseline and branch
+- Android repository: `ashrafmageed-lab/NetCards`.
+- Existing implementation branch / PR: `android/room-v2-backup-v3`, PR #3 (Draft/open/unmerged).
+- Source baseline used for initial review: `b25841766ae917a8840995db3d8c672df879ab6e`.
+- New implementation head: `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`.
+- The branch already contained additional evidence-helper commits beyond the stated baseline before the first Phase 4 source commit; those changes were preserved. No branch reset or force update was used.
+
+### Changes written
+1. `CardsDao.kt` — trash restore now uses the retained `issuedAt` value to restore TRASH rows to ISSUED or AVAILABLE; restore operations are restricted to rows currently in TRASH. Local undo now updates only rows currently ISSUED and returns affected-row count.
+2. `CardsRepository.kt` — propagates the affected-row count from the guarded undo operation.
+3. `HomeViewModel.kt` — reports whether local undo actually changed an issued row.
+4. `HistoryScreen.kt` — adds an explicit confirmation describing the local-only effect of undo; it does not claim to reverse WhatsApp delivery.
+5. `CategoriesScreen.kt` — adds a warning confirmation before opening the OS share chooser for inventory credential exports, including pre-purge exports. Existing export/share capability remains available.
+6. Added `CardsRepositoryTrashRobolectricTest.kt` with source cases for single issued restore, available restore, mixed restore-all, and guarded undo.
+
+### Implementation commits
+- `016fa61557537c855338708826c836b98b5e8fce` — DAO state-preserving restore and guarded undo.
+- `d8501d6f88bdeff7cbf5191a57d76dd56de3581e` — repository affected-row propagation.
+- `8a43aa210415f9a6145705a68e7fade8794260b0` — HomeViewModel feedback.
+- `5697cc0bdc5a895f0b34a154aae6e49fd334e4f2` — History local-only confirmation.
+- `16b650c42d8edb30c64bd822f23fcddcdadda0da` — export warning confirmation.
+- `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30` — new trash/undo test source.
+
+### Findings disposition
+- AUD-AND-004: correction CODED; verification PENDING. No Room schema version change or migration was introduced. The implementation relies on the existing invariant that issuance sets `issuedAt` and undo clears it, while soft-delete leaves it untouched.
+- AUD-AND-002: local undo is now explicitly confirmed and guarded to ISSUED rows; it affects only local Room. No central-sync behavior is implemented or implied.
+- AUD-AND-003: warning barrier added before the existing share chooser. This is NOT role-based authorization; the app still lacks a verified admin-role enforcement boundary. Owner policy/authorization decision remains OPEN.
+- No finding is classified VERIFIED.
+
+### Tests and non-actions
+- Test source added; all cases NOT RUN.
+- No Gradle build, unit/Robolectric/UI test, schema generation, PowerShell validation, device test, backup/restore drill, CI, or test pack was run.
+- No user inventory or production database was read or modified.
+- No merge, PR readiness change, branch deletion, force push, deployment, D1/Worker/Meta operation, WhatsApp send, or paid service.
