@@ -231,3 +231,15 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Preserve environment versions, exact commands, full output, exit codes, and SHA.
 - Add integration coverage for webhook conversation replies and autonomous dispatcher trigger; existing unit tests do not prove those runtime paths.
 - GitHub Actions remains prohibited; do not inspect or use its checks/logs.
+
+
+
+## VER-0007 — Owner-approved continuation checkpoint (2026-12-26)
+- Scope: Backend PR #6 workflow removal and preservation/review of the Gravity-generated integration branch.
+- Workflow deletion: CONFIRMED at commit `51e29a9521d11f2718cbe4610a00d6f99da2d739`; file fetch returned 404 and compare shows the workflow path removed.
+- Test execution: NOT RUN in this task. No behavioral test PASS is claimed.
+- GitHub Actions: PROHIBITED; no workflow was run, retried, or inspected.
+- Gravity branch `integration/reconcile-pr1-pr2-pr3-2026-12-26`: branch comparison shows 8 commits ahead of master and 20 changed paths; its work includes production-path tests. This is branch inventory evidence only, not proof that tests pass.
+- PR #6 branch after deletion: 5 commits ahead of master. Its branch remains open for review; no merge performed.
+- Follow-up tests required: Atomic Webhook duplicate claim/concurrency and crash-reclaim; conversation reply enqueue/delivery; scheduled/Queue Dispatcher trigger; UNKNOWN/lost-response; META_4 retry classification; cipher/AAD/key rotation/plaintext-leak checks; backup/restore; Android Room migrations and real backup/restore.
+- Each future test must be recorded against the exact tested commit SHA, environment, command, complete output, exit code, and result classification.
