@@ -554,3 +554,39 @@ Use the following mutually distinct states in all new risk and execution entries
 - Android Room password-at-rest and Android→D1 sync: OPEN / NOT IMPLEMENTED OR NOT VERIFIED, respectively; retain their owning risk records.
 
 No risk is closed merely because a helper, test, module, or PR exists. Any status promotion must cite exact-SHA evidence.
+
+## AUD-GOV-001 — Stale test-pack source pins and command summary
+- Component: Governance / QA.
+- Severity: MEDIUM.
+- Status: VERIFIED FIX (Governance documentation only).
+- Evidence: Before correction, `TEST_PACKS/netcards-test-packs.json` pinned Backend to `91acf555586811e5f3e876147e3f28ee70bb8516` while live PR #7 was at `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; `TEST_REGISTER.md` also pinned Android to `8182df783634e049c171349ffa327204997896ff` and described PACK-BACKEND as running `npm ci`.
+- Root cause: governance inventory records were not refreshed after later PR commits and runner/package correction.
+- Impact: tomorrow's pack could be blocked by a stale SHA or documentation could instruct an invalid dependency-install step.
+- Correction: manifest now pins Android PR #3 at `7955e4f404614825311d8173f2d07cc827ab6bdf` and Backend PR #7 at `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; register summary now reflects no npm ci because no dependencies/lockfile exist.
+- Evidence commits: manifest `5fbffe0af19e9939623d8801da54590d0413f139`; register `55969ff052ce2f56a52642b1be4d5baa955969cb`.
+- Verification: files were re-fetched and values checked on the Governance branch. This is not a test result; all packs remain deferred.
+
+## AUD-GOV-002 — Diverged and parallel application PR chains
+- Component: Android / Backend / Repository Governance.
+- Severity: HIGH.
+- Status: DISCOVERED / OPEN.
+- Evidence: Android current PR #1→#2 comparison diverges 16 ahead / 1 behind; Backend PR #1→#2 diverges 28 ahead / 4 behind; Backend PR #2→#3 diverges 16 ahead / 1 behind. Backend PR #4/#5 branch from an older PR #3 ancestor. PR #6 is parallel from master. Gravity integration is 8 ahead of master and 6 ahead / 43 behind PR #3; PR #7 is based on Gravity and is 27 ahead / 0 behind that base.
+- Impact: choosing the wrong base or merging parallel work can omit fixes, duplicate conflicting behavior, or lose lease/UNKNOWN/idempotency protections.
+- Required action: preserve Gravity unchanged; map commits and overlapping files for every branch; choose one canonical linear chain only after independent reconciliation. No rebase, merge, force push, or branch deletion without owner approval.
+- Tests: none run; no behavior is inferred from commit ancestry.
+
+## AUD-GOV-003 — Unlinked Android branch candidate
+- Component: Android / Repository Governance.
+- Severity: MEDIUM.
+- Status: DISCOVERED / OPEN.
+- Evidence: branch `audit-and-safety-fixes` at `3052a55618b46377250110e875469a73c63ab78f` is 7 commits ahead of Android `main`, has no associated PR in the all-state PR inventory, and adds `.circleci/config.yml` plus Android source/test changes.
+- Impact: unique changes may be omitted from the canonical chain; the branch also contains a CI configuration that must not be run without authorization.
+- Required action: inspect commit/file overlap and ownership, then classify as linked, stale, or orphan. Preserve until reviewed. Do not run CircleCI and do not delete the branch.
+
+## AUD-GOV-004 — Stale PR description snapshots
+- Component: Android / Backend / Repository Governance.
+- Severity: LOW.
+- Status: DISCOVERED / OPEN.
+- Evidence: Android PR #3 description reports head `b25841766ae917a8840995db3d8c672df879ab6e` and 28 commits ahead, while live PR head is `7955e4f404614825311d8173f2d07cc827ab6bdf` and current comparison is 32 ahead. Backend PR #7 description reports 26 commits ahead, while current comparison is 27 ahead.
+- Impact: reviewers may rely on stale summary metadata when assessing the current diff.
+- Required action: refresh PR descriptions only after reviewing the complete current diff and with owner authorization; no PR metadata was edited during Phase 0.
