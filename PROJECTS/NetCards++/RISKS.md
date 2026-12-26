@@ -147,3 +147,18 @@
 - Evidence: PR #6 AES-GCM cipher accepts optional AAD and its unit test exercises AAD, but `composeCardDeliveryContent` calls `decryptCardPassword(ciphertext, env)` without passing stable card ID as AAD.
 - Impact: the intended per-card binding is not enforced by the production caller; ciphertext could be substituted between records encrypted under the same key without this additional binding check.
 - Required action: pass stable card ID as AAD on both encryption and decryption paths, define key rotation/migration behavior, and test cross-card ciphertext substitution. Never log plaintext.
+
+
+## RISK-0023 — PR #6 may automatically retry an ambiguous WhatsApp send
+- Component: NC-BACKEND / WhatsApp API / Safety.
+- Status: OPEN — P0 confirmed by source inspection.
+- Evidence: Cloud API client sets `outcomeUnknown=true` for network errors and HTTP 408/5xx, but Dispatcher records FAILED with retryable=true; PR #6's outbound migration/logic has no equivalent of Gravity's `delivery_uncertain` quarantine.
+- Impact: Meta may have accepted the message while the response was lost; retry can deliver the same card credentials more than once.
+- Required action: preserve UNKNOWN/uncertain quarantine; retry only definite explicit provider rejections according to policy (e.g. confirmed 429); require manual reconciliation for unknown outcomes. Add failure-injection tests for accepted-but-response-lost cases.
+
+## RISK-0024 — PR #6 outbound result can update message without matching attempt
+- Component: NC-BACKEND / DB.
+- Status: OPEN — confirmed by source inspection.
+- Evidence: PR #6 `recordOutboundResult` updates `outbound_messages` by lease token, then updates `outbound_attempts`; the first UPDATE is not guarded by EXISTS for the exact CLAIMED attempt. If the attempt row is missing/mismatched, the second UPDATE can affect zero rows while the message transition already occurred.
+- Impact: outbound message status and immutable attempt ledger can diverge, weakening auditability and retry safety.
+- Required action: restore Gravity's matching-attempt EXISTS guard in the message transition and preserve tests proving both records remain unchanged when the attempt is missing or mismatched.
