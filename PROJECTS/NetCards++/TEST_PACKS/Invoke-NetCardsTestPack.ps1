@@ -247,5 +247,7 @@ $summaryLines | Set-Content -LiteralPath (Join-Path $runDir "SUMMARY.txt") -Enco
 
 Write-Host "Pack status: $($summary.packStatus)"
 Write-Host "Evidence: $runDir"
-if ($failed) { exit 1 }
+if ($summary.packStatus -eq "BLOCKED") { exit 2 }
+if ($summary.packStatus -eq "FAIL") { exit 1 }
+if ($summary.packStatus -eq "PASS_WITH_MANUAL_GATES_OPEN") { exit 3 }
 exit 0
