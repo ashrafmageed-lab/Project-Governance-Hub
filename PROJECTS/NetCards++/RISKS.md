@@ -476,3 +476,20 @@
 - Impact: delayed retries or outbound messages outside the customer service window have no demonstrated compliant template path.
 - Required action: integrate last-customer-activity lookup, 24-hour window decision, approved template name/language/parameter contract, and template dispatch into the bounded worker. Test inside-window, boundary, outside-window, missing-template, and retry-after-window-expiry cases. Do not send real messages before owner-approved staging.
 - Status: OPEN / SOURCE REVIEW ONLY.
+
+
+## RISK-BE-WEBHOOK-RECOVERY-0001 — Quarantined webhook events have no safe operator recovery workflow
+
+- Severity: High / operational reliability blocker.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `claimWebhookEvent` returns `quarantined` for FAILED and legacy RECEIVED rows. `processSingleWebhookEvent` acknowledges quarantined rows without replay. `backend/test/webhook_idempotency_integration.test.js` explicitly tests that FAILED/RECEIVED events are never replayed automatically. No admin route or reviewed operator workflow for inspection/recovery was found in `index.js`.
+- Impact: a transient internal failure can leave a valid customer message or delivery-status event unapplied. Automatic replay is intentionally disabled to avoid duplicate side effects, but there is no demonstrated safe recovery route.
+- Required action: design a fenced operator recovery workflow with payload-hash verification, prior-side-effect inspection, explicit replay eligibility, lease token ownership, audit trail, and no automatic replay of ambiguous outcomes. Keep duplicate safety as the primary invariant.
+- Status: OPEN / SOURCE REVIEW ONLY.
+
+## RISK-BE-PAYMENT-SETTLEMENT-0001 — Payment method declaration is not payment settlement evidence
+
+- Severity: High / business-policy decision before real customer dispensing.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `validateReservationInput` validates allowed method names and `reserveCard` stores `payment_method_claim`; no settlement proof/verification is part of this function.
+- Impact: if customer confirmation is treated as paid status, a card may be issued without confirmed receipt of funds.
+- Required action: owner must decide whether the system is intentionally trust-based/manual-review or requires verified payment integration/admin approval before issuance. Do not infer payment success from the selected method. No paid provider or payment integration without explicit owner approval.
+- Status: OPEN / OWNER DECISION REQUIRED / NO IMPLEMENTATION.
