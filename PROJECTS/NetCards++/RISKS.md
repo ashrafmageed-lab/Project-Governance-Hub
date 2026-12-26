@@ -800,3 +800,11 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 ### Verification boundary
 - Test source exists; tests NOT RUN. Build, Room schema generation, device checks and CI NOT RUN.
 - No data was changed and no migration was added.
+
+## Android credential export — PIN authorization boundary (APR-0010)
+- Status: CODED / VERIFICATION PENDING.
+- Category and pre-purge export now require the existing administrator PIN after the credential warning and before opening the Android share chooser. Missing PIN fails closed and points the owner to Settings.
+- Existing PIN changes require the current PIN first; this closes the direct settings reset path that would otherwise bypass the export gate.
+- Residual security risk: current PIN is four digits, PBKDF2-derived in SharedPreferences, without persistent failed-attempt throttling or Android Keystore-bound protection. The gate is a local access barrier, not a server-side identity or role system; a compromised/rooted device or extracted preference store is outside this control.
+- Customer delivery is unaffected and remains Backend/WhatsApp-only. No PIN is requested for automated customer fulfillment.
+- Verification: build, UI tests, device test and manual export scenarios NOT RUN. Keep the finding unverified until evidence is collected.
