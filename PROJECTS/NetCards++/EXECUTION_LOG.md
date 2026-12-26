@@ -280,3 +280,8 @@
 - Confirmed export path: card text export includes usernames/passwords and is shared as `text/plain` through the Sharesheet/WhatsApp. This is distinct from encrypted portable backup and must not be described as encrypted. Under DEC-0008, the reachable Android local dispense/share-to-customer path requires a separate enforcement review; preserve administrative inventory features.
 - Confirmed UI discrepancy: HomeScreen wires the Storage Access Framework file picker; CategoriesScreen passes a no-op `onPickFileClick` for its recharge dialog, although text import remains wired.
 - These are source-level findings only. No import/restore scenario was executed and no application source changed.
+
+
+### VER-0013 limited reproduction evidence
+- An isolated in-memory SQLite script reproduced the current SQL semantics: replaying the same import sequence twice resulted in 2 categories and 2 cards; a simulated failure after deleting AVAILABLE stock and inserting only the first replacement row left a partial result.
+- This is a limited SQL semantics check only, not a Room/Android execution and not a project test PASS. Exact details are recorded in TEST_REGISTER.md.
