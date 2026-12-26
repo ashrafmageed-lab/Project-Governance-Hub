@@ -138,3 +138,18 @@
 - Attempt ledger: PR #6 result handling updates outbound_messages before verifying that the exact matching CLAIMED attempt exists. A zero-row attempt update does not by itself roll back the preceding message update; the function can return lease_lost with message/attempt records inconsistent. Gravity has an EXISTS guard and tests for missing/mismatched attempts. Preserve this protection.
 - Review comment posted to PR #6 (ID 8096889646). No code was changed; no tests were run; no Actions/CircleCI/deployment/WhatsApp sends occurred.
 - Reconciliation rule: retain Gravity's uncertain-delivery quarantine and lease-bound attempt consistency; retain PR #6's useful multi-event normalization, backoff/dead-letter, AES-GCM, and confirmation journey only after fixing the claim/retry/AAD/migration issues. Explicitly distinguish definite provider rejection from unknown acceptance.
+
+
+
+## VER-0008 — Gravity-based Backend reconciliation branch and outbound retry foundation (2026-12-26)
+- Component: NC-BACKEND / DB / Outbound / QA.
+- Protected baseline: `integration/reconcile-pr1-pr2-pr3-2026-12-26`, exact head SHA `7651def287e6d3d41fdab966d69f441c54a66dec`. The branch was not modified.
+- Created working branch `feat/backend-reconcile-gravity-2026-12-26` from that exact SHA. It is a direct child of the protected baseline; no rebase, force push, or history rewrite.
+- Opened Draft PR #7 targeting the protected Gravity integration branch: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7. PR #7 is not merged; initial mergeable state was false and must be rechecked after GitHub recalculates it.
+- Current head SHA at this checkpoint: `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
+- Added `backend/migrations/0005_outbound_retry_backoff.sql` to avoid the conflicting schema-v4 migration names. It adds next_attempt_at, max_attempts (default 5, constrained 1–100), dead_lettered_at, retry index, and advances schema metadata to 5. Migration is additive; it does not modify inventory/order/card state.
+- Updated Node D1 harness and Python retry harness to include migration 0005; added tests for schema-v5 defaults/index, exponential backoff due-time, permanent-failure dead-letter, and attempt-limit dead-letter.
+- Updated `backend/src/outbound.js`: claims now respect due time, attempt limit and dead-letter state; explicit retryable failures use exponential backoff (30 seconds base, capped at 30 minutes); permanent/exhausted failures are dead-lettered; UNKNOWN remains delivery_uncertain and is not retried; result writes still require the matching CLAIMED attempt and lease.
+- Commits: migration `20981dd00cb184cc1e1bc664a6bd323e61f3cb63`; Node harness `af32b3e8509e7a66d03d8edb46b7aff81edc42f6`; schema tests `b9a4d8c291bf312c7e0f2770020893802481fc25`; outbound retry logic `ac67cf7c23f2591fedd7829d3adb414cf7a75e8d`; Python harness `7a4d0ae71ae7df5735be6fab028f8d0b9050e70f`; retry tests `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
+- Verification: live compare confirms 6 commits ahead of protected baseline, 0 behind, 5 changed files. Source diff was reviewed. Tests were added but NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or merge.
+- Remaining scope: integrate dead-letter/next-attempt data into operations views; reconcile Webhook multi-event handling and safe claim/recovery; implement idempotent conversation reply queue and customer CONFIRM path; connect Dispatcher to a bounded scheduled trigger; port card cipher with mandatory card-ID AAD; run exact-SHA test batch in an approved environment.
