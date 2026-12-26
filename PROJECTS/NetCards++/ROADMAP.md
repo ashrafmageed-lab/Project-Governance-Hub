@@ -277,3 +277,11 @@
 - Randomness applies only to selecting an existing AVAILABLE card inside the exact category+plan. Do not generate/change passwords. Use Web Crypto CSPRNG with unbiased bounded sampling; never Math.random/FIFO/ORDER BY RANDOM.
 - Detailed spec: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`.
 - Current status: SPECIFICATION RECORDED; source implementation NOT STARTED. The Android backup/restore gate remains open (exact-SHA build/tests, Room schema review, and physical-device Drive roundtrip not run). Do not begin backend implementation or sync until that gate closes, unless the owner explicitly approves a roadmap exception.
+
+
+### Unified test-system implementation — 2026-12-26
+- Completed materialization of the initial pack selector manifest and local Windows runner source under `TEST_PACKS/`.
+- Next gate: independent PowerShell syntax/runtime review, verify manifest paths and package commands against the exact pinned application heads, then owner-run PACK-QUICK first.
+- After that, run Backend and Android batches separately on their pinned clean checkouts and retain the exact evidence folders. Do not infer individual Test ID PASS from a suite-level result.
+- Remaining manual/release gates remain unchanged: Android instrumentation and physical Drive roundtrip, generated Room schema review, real D1/Worker integration/scheduling, security/recovery review, and owner-approved staging.
+- No test/build/CI was run as part of creating the pack system.
