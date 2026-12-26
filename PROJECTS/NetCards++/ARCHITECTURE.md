@@ -30,3 +30,10 @@
 - مراجعة Backend PR #7 أظهرت عدم وجود مسار إنتاجي لاستقبال/تشفير مخزون Android حتى الآن.
 - هذه الوثيقة لا تثبت اكتمال التكامل أو جاهزية أي كارت للصرف.
 
+
+
+### Android PR-chain clarification — 2026-12-26
+- Android PR #1 and child PR #2 are Draft/open/unmerged. Their proposed branch chain removes the destructive migration fallback; main still contains it until approved merge.
+- PR #2 adds authenticated encrypted portable backup format and atomic restore, but Room card passwords remain plain fields in the inspected entity and there are no stable cross-installation UUIDs. Backup encryption is not equivalent to database-at-rest encryption.
+- Backup restore intentionally maps old category IDs to new local IDs and creates new card rows; this is valid for portable restore but confirms that local numeric IDs cannot serve as synchronization identity.
+- No Internet permission exists on the proposed PR #2 branch yet.
