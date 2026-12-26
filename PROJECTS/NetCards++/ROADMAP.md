@@ -268,3 +268,12 @@
 - Added SAF CreateDocument/OpenDocument in Settings backup UI. User can choose Google Drive as a provider when available; backup is encrypted before writing. Restore can open the same document from Drive or device.
 - Existing share flow and manual paste restore remain available. No direct Drive API or background sync.
 - Unit-test source added for bounded document I/O; all tests and real-device Drive roundtrip remain NOT RUN. This feature is source-implemented but not yet verified operationally.
+
+
+## Owner-approved feature — Al-Bahr Al-Mabni random plan selection (2026-12-26)
+- Requirement approved: one category named `المبنى البحري`, with plans `5 GB` and `10 GB`; the plan is a card attribute, not a second category hierarchy.
+- Customer flow: WhatsApp category → plan → payment-method declaration → order confirmation according to an explicit owner-approved payment policy.
+- Customer fulfillment remains WhatsApp-only (DEC-0008). Android remains offline inventory administration; no customer dispense path.
+- Randomness applies only to selecting an existing AVAILABLE card inside the exact category+plan. Do not generate/change passwords. Use Web Crypto CSPRNG with unbiased bounded sampling; never Math.random/FIFO/ORDER BY RANDOM.
+- Detailed spec: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`.
+- Current status: SPECIFICATION RECORDED; source implementation NOT STARTED. The Android backup/restore gate remains open (exact-SHA build/tests, Room schema review, and physical-device Drive roundtrip not run). Do not begin backend implementation or sync until that gate closes, unless the owner explicitly approves a roadmap exception.
