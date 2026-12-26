@@ -543,3 +543,8 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Positive source finding: migration `0003_outbound_delivery_queue.sql` defines a partial unique index on `outbound_messages(order_id, kind)`, protecting one message of each kind per order; `confirmOrder` performs issue/order/audit/session/outbound queue statements in one D1 batch. This is source-level evidence only, not runtime test evidence.
 - Tests/build/Cloudflare D1 execution/Worker scheduling/Meta sends: NOT RUN. No app source changed, no deployment, no merge.
 - Classification: SOURCE REVIEW COMPLETE / THREE RUNTIME-INTEGRATION BLOCKERS CONFIRMED / IMPLEMENTATION NOT STARTED.
+
+
+### Additional outbound policy finding
+- Reviewed `backend/src/whatsapp_delivery_policy.js`, `backend/src/whatsapp_cloud_api.js`, and `backend/src/outbound_dispatcher.js`: the 24-hour service-window/template policy and Cloud API template method exist, but the dispatcher currently routes only text/image and does not select a template based on customer activity. Delayed retry after the service window therefore has no demonstrated compliant template dispatch path.
+- Added `RISK-BE-WHATSAPP-WINDOW-0001` to RISKS.md. No application source changed; no tests or real sends performed.
