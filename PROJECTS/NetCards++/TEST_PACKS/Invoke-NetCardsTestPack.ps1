@@ -23,8 +23,8 @@ $pack = @($manifest.packs | Where-Object { $_.id -eq $PackId }) | Select-Object 
 if ($null -eq $pack) { throw "Unknown pack: $PackId" }
 
 $governanceExpectedBranch = [string]$manifest.governance.branch
-$governanceExpectedRemote = [string]$manifest.governance.remote
-if ([string]::IsNullOrWhiteSpace($governanceExpectedBranch) -or [string]::IsNullOrWhiteSpace($governanceExpectedRemote)) {
+$governanceExpectedRepository = [string]$manifest.governance.repository
+if ([string]::IsNullOrWhiteSpace($governanceExpectedBranch) -or [string]::IsNullOrWhiteSpace($governanceExpectedRepository)) {
     throw "Manifest governance branch/remote identity is missing."
 }
 if ([string]::IsNullOrWhiteSpace($EvidenceRoot)) {
@@ -54,9 +54,11 @@ function Assert-GovernanceIdentity {
     $shaNow = Get-GitValue $governanceRoot @("rev-parse", "HEAD")
     $dirtyNow = Get-GitValue $governanceRoot @("status", "--porcelain")
     $remoteNow = Get-GitValue $governanceRoot @("remote", "get-url", "origin")
+    $remoteMatch = [regex]::Match($remoteNow.Trim(), "(?i)(?:github\.com[:/])([^/]+/[^/]+?)(?:\.git)?$")
+    if (-not $remoteMatch.Success) { throw "Could not normalize Governance origin URL." }
     if ($branchNow -ne $governanceExpectedBranch) { throw "Governance branch changed: $branchNow" }
     if ($shaNow -ne $ExpectedGovernanceSha) { throw "Governance SHA changed/mismatch: $shaNow" }
-    if ($remoteNow.TrimEnd("/") -ne $governanceExpectedRemote.TrimEnd("/")) { throw "Governance origin mismatch." }
+    if ($remoteMatch.Groups[1].Value -ne $governanceExpectedRepository) { throw "Governance origin repository mismatch." }
     if (-not [string]::IsNullOrWhiteSpace($dirtyNow)) { throw "Governance working tree is not clean." }
 }
 function Assert-ApplicationIdentity([string]$RepoKey) {
@@ -133,7 +135,7 @@ foreach ($toolName in @("node", "npm", "py", "python3", "python", "java")) {
 }
 $summary = [ordered]@{
     project = $manifest.project; packId = $PackId; startedAt = (Get-Date).ToString("o")
-    governance = [ordered]@{ branch = $governanceExpectedBranch; commit = $ExpectedGovernanceSha; remote = $governanceExpectedRemote }
+    governance = [ordered]@{ branch = $governanceExpectedBranch; commit = $ExpectedGovernanceSha; repository = $governanceExpectedRepository }
     environment = $environment; manifestPath = $manifestPath
     githubActions = "NOT USED / PROHIBITED"; circleCi = "NOT USED / NOT AUTHORIZED"
     realWhatsAppSends = "NOT PERFORMED"; productionDeployment = "NOT PERFORMED"
