@@ -296,3 +296,14 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Existing Webhook tests also cover concurrent duplicate delivery, payload conflict, FAILED/RECEIVED quarantine, processed duplicate, invalid signature and valid signature.
 - Execution status: NOT RUN. No PASS is claimed.
 - Required exact-SHA command: `cd backend && npm test`; additionally run `npm run check`. Test harness uses one SQLite connection and is not proof of production D1 concurrency.
+
+
+
+## AUD-OPS-004 — Dead-letter and retry schedule operations visibility
+- Component: NC-BACKEND / Operations / DB.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Head SHA: `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`.
+- Added dashboard/API fields: dead-letter count, max attempts, next attempt time, dead-letter timestamp, and dead-letter-only filter.
+- Updated Python operations regression harness to apply migrations 0001–0005 and assert dead-letter metrics.
+- Execution status: NOT RUN. No PASS is claimed.
+- Required exact-SHA command: `cd backend && npm run test:operations`; also run `npm test` and `npm run check`.
