@@ -95,3 +95,19 @@
 - Assessment: concurrent deliveries for the same providerEventId can both execute conversation processing. This risks reintroducing the duplicate side effects defect fixed in the existing PR #1 chain.
 - A P0 blocking comment was posted to PR #6 (GitHub comment ID 8096566768).
 - No source code was modified and no concurrency test was run in this review.
+
+
+
+## TASK-0008 — Owner-approved continuation plan and removal of prohibited workflow (2026-12-26)
+- Component: NC-BACKEND / Governance.
+- Owner approval: explicit approval received to remove only `.github/workflows/backend-ci.yml` from Backend PR #6 branch; the owner also approved the previously prepared eight-discipline engineering prompt as the project execution plan and roadmap.
+- Backend branch: `feat/phase-a-audit-hardening`.
+- Removed path: `.github/workflows/backend-ci.yml`.
+- Pre-delete blob SHA: `214e5b6baa767a63cba734f24c6d4d8de392b185`.
+- Deletion commit / resulting branch head: `51e29a9521d11f2718cbe4610a00d6f99da2d739`.
+- Verification: fetching the same path from the branch returned GitHub 404 NOT_FOUND; compare against master also lists the workflow as removed. No GitHub Actions were run or inspected.
+- No other source file was changed in this deletion action; no PR merge, deployment, or real WhatsApp send occurred.
+- Important preservation instruction: `integration/reconcile-pr1-pr2-pr3-2026-12-26` was produced using the owner's full-month Gravity quota. Treat it as a protected, high-value engineering artifact. Do not delete, overwrite, rebase, force-push, close, or discard its commits. Preserve it intact while conducting commit-by-commit and file-by-file review and extracting compatible work into the single canonical linear chain. Its value does not imply automatic acceptance of every change.
+- Live comparison after deletion: integration branch is 8 commits ahead of master and contains 20 changed paths, including production-path tests and .circleci/config.yml; PR #6 branch is now 5 commits ahead of master. Integration vs PR #3 branch is diverged (6 ahead / 43 behind), so it is valuable but not yet proven to be the canonical continuation. Preserve first; reconcile only after evidence-based review.
+- The approved execution plan is now recorded in ROADMAP.md and ENGINEERING_TEAM.md. Eight disciplines remain: architecture, Android, Backend, WhatsApp API, database, security, QA, and DevOps/independent review.
+- Current code status remains NOT MERGED and tests NOT RUN in this task. No test PASS is claimed.
