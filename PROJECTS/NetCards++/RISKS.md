@@ -526,3 +526,31 @@
 - Impact: if wired to an unapproved recipient or weakly protected admin channel, card credentials would be disclosed beyond the customer delivery path.
 - Required action: owner must explicitly approve recipient and whether admin needs full credentials. Prefer order/card identifiers and status only unless credentials are demonstrably required; enforce recipient allowlist and audit access. No real admin notifications before approval.
 - Status: OPEN / NOT WIRED / OWNER APPROVAL REQUIRED.
+
+
+
+## Status separation policy — 2026-12-26
+
+Use the following mutually distinct states in all new risk and execution entries:
+- DISCOVERED / OPEN / CORRECTION NOT STARTED: source or design review confirms a gap; no corrective code has been implemented.
+- CORRECTION WRITTEN / VERIFICATION PENDING: code or test fixture has changed, but required tests/build/runtime evidence is absent. Keep the risk OPEN unless its acceptance criteria explicitly allow source-only mitigation.
+- VERIFIED FIX: only after exact-commit, relevant test/build/runtime evidence is captured and reviewed. Record command, environment, commit SHA, result, and evidence location.
+- OWNER DECISION REQUIRED: a policy/approval question, not a code defect and not a completed fix.
+- BLOCKED: work cannot safely proceed until a named prerequisite or decision is resolved.
+
+### Current classification snapshot
+- RISK-0013: test fixture correction committed at Backend 4a92c0f4b066a68b6a16e009a2f3691b853363bf; rerun NOT RUN; OPEN / CORRECTION WRITTEN / VERIFICATION PENDING.
+- RISK-BE-OUTBOUND-TRIGGER-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-CUSTOMER-ORDER-FLOW-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-CARD-CRYPTO-WIRING-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-WHATSAPP-WINDOW-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-WEBHOOK-RECOVERY-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-PAYMENT-SETTLEMENT-0001: OWNER DECISION REQUIRED / OPEN; a payment-method declaration is not settlement proof.
+- RISK-BE-CARD-DELIVERY-WIRING-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-CARD-KEY-LIFECYCLE-0001: OPEN / DISCOVERED / CORRECTION NOT STARTED.
+- RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001: OWNER POLICY REQUIRED / OPEN; do not wire credential-bearing admin notifications until recipient and minimum-data policy are approved.
+- RISK-TESTPACK-0002: helper path change is source-reviewed, but PowerShell/Windows runtime evidence is absent; retain the limited source-level mitigation label and do not describe runtime as verified.
+- Android backup/restore and Room v2 acceptance gates: SOURCE CHANGES WRITTEN / VERIFICATION PENDING; no Android PASS.
+- Android Room password-at-rest and Android→D1 sync: OPEN / NOT IMPLEMENTED OR NOT VERIFIED, respectively; retain their owning risk records.
+
+No risk is closed merely because a helper, test, module, or PR exists. Any status promotion must cite exact-SHA evidence.
