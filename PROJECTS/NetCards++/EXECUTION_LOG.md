@@ -400,3 +400,14 @@
 - Android change commit: `8182df783634e049c171349ffa327204997896ff`. Script blob SHA: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
 - Verification status: SOURCE UPDATED / NOT EXECUTED / NOT POWERSHELL-VALIDATED. No build, tests, KSP schema generation, CI, merge, or deployment occurred. User must run the script on Windows and return the generated `SUMMARY.txt` and logs.
 - Android PR #3 remains Draft/open/unmerged. No test source, application source, wrapper binaries, or test definitions were changed.
+
+
+## VER-TEST-AND-0001 — Android test-to-ID mapping (2026-12-26)
+- Source inspected at exact Android PR #3 commit \`8182df783634e049c171349ffa327204997896ff\`, branch \`android/room-v2-backup-v3\`.
+- Read all 11 files under \`app/src/test\` and the single \`app/src/androidTest\` file; enumerated every JUnit \`@Test\` declaration and reviewed method assertions/fixtures.
+- Reconciled inventory: 48 local JUnit methods + 1 instrumentation method = 49. Every method now has exactly one canonical Test ID in Governance \`TEST_REGISTER.md\`. Existing IDs were retained; new IDs were assigned only to already-existing methods. No test source or application source was changed.
+- New ID groups: \`NC-AND-SEC-001..005\`, \`NC-AND-BACKUP-001..009\`, \`NC-AND-DOC-001..004\`, \`NC-AND-DB-007..011\`, \`NC-AND-IMPORT-001..004\`, and \`NC-AND-AUTH-001..004\`. Existing \`NC-AND-UNIT-001..009\`, \`NC-AND-DB-001..006\`, and \`NC-AND-SMOKE-001..003\` retained.
+- Source blob SHAs and one-responsibility descriptions are recorded beside each method in TEST_REGISTER. All mapped tests are ACTIVE as source inventory only; execution remains NOT RUN / BLOCKED. No PASS/FAIL claim.
+- Adjudications left open, with no deletion: DAO dispense/undo tests versus DEC-0008; legacy DAO restore tests versus current BackupManager v3 restore; legacy MessageTemplate use versus DEC-0008; SAF/Google Drive physical-device coverage remains absent.
+- Android test execution, Gradle build, KSP schema generation, device tests, CI, merge, deployment and WhatsApp sends were NOT performed.
+- Governance TEST_REGISTER update commit: \`f3c33baac7e11af3826e1c74ac34202cc4dfa7b9\`.
