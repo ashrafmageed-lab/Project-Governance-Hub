@@ -1002,8 +1002,9 @@ The following test responsibilities were identified from Phase 2 source review. 
 
 | Test ID | Layer / Component | Proposed responsibility | Traceability | Lifecycle |
 |---|---|---|---|---|
-| NC-AND-TRASH-001 | Database/Transaction | Soft-delete then restore one ISSUED card; preserve ISSUED status and issuedAt, never reopen as AVAILABLE. | AUD-AND-004 | PROPOSED |
-| NC-AND-TRASH-002 | Database/Recovery | Restore all mixed AVAILABLE/ISSUED trash rows and preserve each pre-trash status; rollback on injected failure. | AUD-AND-004 | PROPOSED |
+| NC-AND-TRASH-001 | Database/Transaction | Soft-delete then restore one ISSUED card; preserve ISSUED status and issuedAt, never reopen as AVAILABLE; also confirm AVAILABLE remains AVAILABLE. | AUD-AND-004 | IMPLEMENTED / NOT RUN |
+| NC-AND-TRASH-002 | Database/Recovery | Restore all mixed AVAILABLE/ISSUED trash rows and preserve each pre-trash status. Injected-failure rollback coverage remains outstanding. | AUD-AND-004 | PARTIAL / NOT RUN |
+| NC-AND-UNDO-001 | Database/Transaction | Local undo changes only an ISSUED row to AVAILABLE and returns zero affected rows for non-ISSUED cards. | AUD-AND-002 | IMPLEMENTED / NOT RUN |
 | NC-AND-AUTH-005 | Security/Recovery | PIN-enabled app backgrounds and resumes according to the approved lock policy; no unlocked state survives beyond the policy timeout. | AUD-AND-005 | PROPOSED |
 | NC-AND-AUTH-006 | Security/Recovery | Activity/process saved-state restoration cannot bypass the PIN gate. | AUD-AND-005 | PROPOSED |
 | NC-AND-IMPORT-005 | Component/Boundary | Text import enforces documented byte/row limits during streaming and rejects oversized/malformed input without unbounded allocation. | AUD-AND-006 | PROPOSED |
@@ -1011,3 +1012,10 @@ The following test responsibilities were identified from Phase 2 source review. 
 | NC-AND-DB-012 | Database/Transaction | Full reset is atomic; injected failure leaves either the complete pre-reset inventory or the complete reset state, never a partial state. | AUD-AND-008 | PROPOSED |
 
 No test source, selector, pack command, or test result was changed by registering these proposals. Before implementation, inspect existing test files and IDs to avoid overlap, then obtain the appropriate owner authorization for any behavior-affecting remediation.
+
+### Phase 4 first Android inventory-integrity wave — 2026-12-26
+- Test source file: `app/src/test/java/com/example/cardsmanager/data/CardsRepositoryTrashRobolectricTest.kt`.
+- `NC-AND-TRASH-001`: source cases written for ISSUED restore with timestamp preservation and AVAILABLE restore; NOT RUN.
+- `NC-AND-TRASH-002`: mixed restore-all state preservation case written; injected-failure rollback case is still outstanding; PARTIAL / NOT RUN.
+- `NC-AND-UNDO-001`: guarded local undo and affected-row behavior source case written; NOT RUN.
+- No test result is PASS. No test/build/CI command was executed. Test execution remains separately authorized only.
