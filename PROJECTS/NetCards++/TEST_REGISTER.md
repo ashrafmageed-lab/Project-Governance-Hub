@@ -320,7 +320,7 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 ## AUD-WH-004 — Atomic conversation reply and fenced recovery regression set
 - Component: NC-BACKEND / Webhook / DB / QA.
 - Branch: `feat/backend-reconcile-gravity-2026-12-26`.
-- Latest checkpoint SHA: `ac4ee0e1667eb2414be24b45898eeb30fa2886b8`.
+- Latest checkpoint SHA: `91acf555586811e5f3e876147e3f28ee70bb8516`.
 - Added/extended cases in `webhook_idempotency_integration.test.js`:
   - Conversation event commits one session transition and one CUSTOMER_TEXT outbox row with its reply body/source_event_id.
   - Duplicate delivery does not enqueue a second reply.
@@ -337,3 +337,15 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Scope: new event lease/fence fields, session revision/last_event_id, outbound body/source_event_id uniqueness, and trigger requiring session + reply outbox before a conversation event becomes PROCESSED.
 - Limited verification: isolated Python SQLite DDL smoke check confirmed the migration statements and trigger creation; an incomplete conversation completion was rejected with `conversation_commit_marker_missing`.
 - Classification: LIMITED ISOLATED SQL CHECK ONLY; full migration chain, Node tests, D1 integration, and exact-SHA project suite NOT RUN. Do not mark the feature PASS.
+
+
+## AUD-WH-006 — Stale worker fencing
+- Component: NC-BACKEND / Webhook / DB.
+- Test: `webhook_idempotency_integration.test.js::stale Webhook worker token cannot commit any conversation side effects`.
+- Expected: a worker presenting an obsolete processing token creates no customer, session, reply, or audit side effects.
+- Classification: TEST WRITTEN; NOT RUN.
+
+## AUD-OUT-006 — Conversation reply body projection
+- Component: NC-BACKEND / Outbound.
+- Test: `outbound_dispatcher.test.js::builds provider input without storing card credentials` extended to assert that a queued message body can be used when no composed card content is supplied.
+- Classification: TEST WRITTEN; NOT RUN.

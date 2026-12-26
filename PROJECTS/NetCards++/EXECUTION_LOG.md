@@ -201,6 +201,7 @@
 - Updated `confirmOrder` to increment the session revision and clear the last-event fence when it moves CONFIRM to COMPLETED, preventing a stale conversation writer from overwriting order completion.
 - Added regression cases for conversation reply persistence, duplicate reply prevention, expired fenced-event recovery, legacy PROCESSING quarantine, and order-completion session revision.
 - A minimal isolated SQLite DDL/trigger smoke check was executed for the new migration shape; it is not a full migration-chain test and is not a project test-suite PASS.
+- Follow-up hardening expires a deferred claim after bounded session-CAS retries so a provider retry can reclaim it without waiting for the original lease.
 - Full project tests, `npm run check`, D1 production concurrency, and real WhatsApp dispatch were NOT RUN. No CircleCI or GitHub Actions execution.
-- Latest Backend head at this checkpoint: `ac4ee0e1667eb2414be24b45898eeb30fa2886b8`. PR #7 remains Draft/open/unmerged; no deployment or real sends.
+- Latest Backend head at this checkpoint: `91acf555586811e5f3e876147e3f28ee70bb8516`. PR #7 remains Draft/open/unmerged; no deployment or real sends.
 - Remaining: review full diff, run exact-SHA test batch in an approved local runner, implement WhatsApp CONFIRM→reservation/issuance with idempotency, then design bounded autonomous Dispatcher scheduling. Preserve Gravity and keep sending disabled.

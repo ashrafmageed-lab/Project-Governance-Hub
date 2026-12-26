@@ -90,7 +90,7 @@
 
 - Security follow-up in PR #7 adds card-bound AES-GCM with mandatory card ID AAD, key ID/key ring support, and lease-bound customer/admin composers that read the card ID from DB. Tests were added but NOT RUN. No card ingestion/encryption workflow is connected yet; existing ciphertext format/key lineage must be inventoried before enabling the decryptor. Latest PR #7 head `2c29cab78158408ed8a84b79e8de417a5bd54193`, 20 commits ahead / 0 behind Gravity; Draft/open/mergeable and unmerged.
 ## Backend atomic conversation checkpoint — 2026-12-26
-- Backend PR #7 head: `ac4ee0e1667eb2414be24b45898eeb30fa2886b8`; Draft/open/unmerged.
+- Backend PR #7 head: `91acf555586811e5f3e876147e3f28ee70bb8516`; Draft/open/unmerged.
 - Added v6 fenced event claims and recovery, session revision/last-event CAS, atomic conversation reply outbox, and database completion guard.
 - Reviewed `confirmOrder` session completion now increments revision and clears last-event ID.
 - Regression tests are written but NOT RUN. Only an isolated SQLite DDL/trigger smoke check was performed; no claim of full test success or D1 concurrency proof.

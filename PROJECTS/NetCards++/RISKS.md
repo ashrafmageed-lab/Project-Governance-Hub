@@ -190,7 +190,7 @@
 - Component: NC-BACKEND / Webhook.
 - Mitigation added in Draft PR #7 migration v6: processing token, 2-minute lease, attempt count, compare-and-set reclaim, and token-guarded side effects. Stale workers cannot commit conversation effects after token replacement.
 - Legacy PROCESSING rows without v6 token/lease remain quarantined; they are intentionally not reclaimed automatically.
-- Residual: no lease heartbeat/renewal exists. Long-running processing may be reclaimed after lease expiry; fencing prevents stale commit, but the event may return 503 and require provider retry/recovery.
+- Residual: no lease heartbeat/renewal exists. Long-running processing may be reclaimed after lease expiry; fencing prevents stale commit. After bounded session-CAS contention, the claim is explicitly expired and the Worker returns 503 so a provider retry can reclaim it.
 - Status: MITIGATED IN CODE, NOT TESTED; manual handling for legacy rows remains open.
 
 ## RISK-0028 — Conversation replies are queued but not autonomously dispatched
