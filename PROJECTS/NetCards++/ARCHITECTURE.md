@@ -130,3 +130,11 @@
 | Customer delivery timestamp/archive | Not currently implemented as canonical row | Intended Backend/D1 owner | Schema/transition contract missing |
 
 No synchronization or field conflict policy is implemented. This matrix is a design boundary for later protocol work, not authorization to implement it.
+
+
+### Phase 1 — Android manual export/share boundary
+- `CategoriesScreen.kt:165-166` exports all cards in a category (`availableOnly=false`) and passes the credential text to `WhatsAppShareHelper.shareViaChooser`.
+- `CategoriesScreen.kt:305-306` also shares available-card export text before a purge operation.
+- `WhatsAppShareHelper.kt:33-56` can explicitly target WhatsApp/WhatsApp Business and falls back to Android ACTION_SEND chooser.
+- The UI labels export as inventory administration, but the share surface can transmit credentials manually outside Backend/D1, without a central order/delivery record. This is a potential DEC-0008 bypass, not an automatic send.
+- Preserve the existing export/share capability pending owner policy; define an administrative-only export boundary and prevent it from becoming a customer fulfillment channel before sync or release.
