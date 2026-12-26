@@ -294,3 +294,9 @@
 - Review findings remain open: REV-AND-001 (fresh database unnecessarily executes one-time VACUUM/checkpoint), REV-AND-002 (generated Room schema JSON absent; release gate), REV-AND-003 (no 257+ row batch-boundary migration test), REV-AND-004 (no build/test/device evidence).
 - All fixes remain CODED / VERIFICATION PENDING. No test or build executed. PR #3 remains Draft/open/unmerged.
 - Governance PR #3 branch latest after this review: 246fc18ad55ebdd9e72f874b83ae26b9e03bd7d2.
+
+## APR-0011 source review remediation and test batch
+- Latest Android source/test-script commit: 4d63aef786ef83c2ef2de03a64f867e3d2820cad; PR #3 remains Draft/open/unmerged.
+- Fixed fresh-install cleanup path at source level and added test source for 257-card batch-boundary migration and fresh database startup. Both NOT RUN.
+- Windows exact-SHA batch is prepared; command: `.scripts/verify-room-v2-backup-v3.ps1 -ExpectedCommitSha 4d63aef786ef83c2ef2de03a64f867e3d2820cad`.
+- No PowerShell validation, Gradle/KSP build, tests, device restore or CI run. Generated Room schema JSON remains pending. No merge/deployment or user-data change.
