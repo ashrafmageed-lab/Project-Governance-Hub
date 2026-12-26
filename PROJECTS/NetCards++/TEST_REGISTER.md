@@ -938,3 +938,14 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 ### ID attribution clarification
 - `NC-BE-WEBHOOK-002` is not used as a canonical ID-level PASS claim until source-history review resolves the mismatch. This does NOT remove or skip the corresponding current Node test declaration: full `npm test` still executes all current test declarations.
 - `NC-AND-SMOKE-003` is excluded from the Android JVM helper because it is an instrumentation/device test; it remains a separate device/emulator gate.
+
+
+## Backend PR #7 — META_4 retry fixture correction (2026-12-26)
+
+- Reviewed live PR #7 at head `91acf555586811e5f3e876147e3f28ee70bb8516` and fetched exact source for `backend/src/whatsapp_cloud_api.js`, `backend/src/outbound_dispatcher.js`, and `backend/test/outbound_dispatcher.test.js`.
+- Production Cloud API classifies HTTP 429 as retryable via `isRetryableStatus(429)`; the dispatcher intentionally propagates `error.retryable` to the persisted failure record.
+- The dispatcher test fixture threw a plain Error carrying `status: 429` and `providerCode: 4`, but omitted `retryable: true`. This made the fixture inconsistent with the production Cloud API error contract.
+- Corrected only the test fixture to include `retryable: true` and `outcomeUnknown: false`; no production code, retry policy, database logic, or send behavior changed.
+- Backend commit: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; updated test file blob: `e28f2dd3344fffd1394e630690eef2732416195e`.
+- Test execution after correction: NOT RUN. The earlier 77-test output remains a historical failed run from a local working copy with no attributable commit SHA; it is not evidence of a pass or of PR #7 behavior.
+- Classification: SOURCE REVIEW COMPLETE / TEST FIX COMMITTED / RERUN REQUIRED.
