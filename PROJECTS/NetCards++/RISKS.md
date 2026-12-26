@@ -352,3 +352,13 @@
 - Status: OPEN — OWNER POLICY DECISION REQUIRED BEFORE ISSUANCE.
 - Risk: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY only declares a method; it does not prove receipt or settlement. Treating it as proof may issue stock without payment.
 - Required mitigation: owner must explicitly define whether the declaration is sufficient for reservation/issuance or whether separate admin/provider verification is required. Do not infer this policy from the feature request.
+
+
+## RISK-0041 — Unified test inventory is not yet executable as a no-overlap system
+- Components: NC-ANDROID / NC-BACKEND / Governance / QA.
+- Status: OPEN — source inventory completed at current PR heads; canonical mapping and pack implementation incomplete.
+- Evidence: Android has 11 unit-test source files / 48 methods plus one instrumentation method; Backend has 15 Node test files / 92 declarations plus four separate Python SQLite scripts. The current register does not map every source test to a canonical Test ID and layer. It mixes TEST-000x umbrellas, NC-AND/NC-BE identifiers and AUD-prefixed audit/requirement entries. `NC-BE-WEBHOOK-002` references a concurrent FAILED-event retry test absent from the current webhook integration test file.
+- Additional risks: `outbound_retry_failures.py` overlaps production-path retry/quarantine coverage; Python scripts use different migration ranges (0001–0002, 0001–0005, or 0001–0006); Android PR #3 verification script requires `gradlew.bat`, which is absent from the audited tree.
+- Impact: running an informal subset can omit Python checks, repeat assertions at different layers, use stale schema fixtures, or fail before Android tests begin. Current inventory does not prove tests have passed.
+- Mitigation: complete canonical Test ID mapping and source-of-truth/layer ownership; classify overlap candidates before retiring anything; reconcile stale registry references and historical defect statuses; implement pack manifests as selectors only; correct the Android runner precondition before the Windows batch. Preserve separate Android and Backend evidence and exact-SHA records.
+- No tests were run and no test/source files were changed in this audit. Do not use GitHub Actions or CircleCI without explicit authorization.
