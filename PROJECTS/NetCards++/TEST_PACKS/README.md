@@ -72,3 +72,13 @@ Source files are written to the Governance review branch. The PowerShell runner 
 
 ## Android helper evidence limitation — owner decision required
 The Android helper currently creates its own ignored `test-results/` directory inside the Android checkout. This does not normally make Git report a dirty tree because `/test-results/` is ignored, but it does not meet the stronger central evidence-location policy. Moving its output requires a narrowly scoped change to `NetCards/scripts/verify-room-v2-backup-v3.ps1` to accept an external evidence path and passing that path from this runner. That Android-repository script change is intentionally not made in this Governance-only correction; obtain the owner's explicit approval before changing it. Until then, PACK-ANDROID is not approved for execution under the central-evidence policy.
+
+
+## Android helper external evidence output
+The Android verification helper accepts `-EvidenceRoot <absolute-path>`. If omitted, it defaults to `%LOCALAPPDATA%\NetCardsPP\TestEvidence`. It rejects an evidence root equal to or located inside the Android repository. The Governance pack runner passes a subdirectory under the current pack evidence directory, so Android logs, summaries, and copied Room schemas are collected with the pack evidence rather than under the Android checkout.
+
+Direct invocation example:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\verify-room-v2-backup-v3.ps1 -EvidenceRoot "$env:LOCALAPPDATA\NetCardsPP\TestEvidence\manual-android-run"
+```
+The helper still validates its pinned branch, exact HEAD SHA, and clean working tree before running. Its test/build execution remains separate from source review; do not call it successful until the actual SUMMARY.txt and logs have been inspected.
