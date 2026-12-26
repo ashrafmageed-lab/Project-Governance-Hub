@@ -67,3 +67,12 @@
 
 
 - Additional PR #6 P0 blockers confirmed: Webhook duplicates can process existing RECEIVED/PROCESSING rows; network/408/5xx outcomeUnknown can be retried and duplicate card delivery; outbound result update is not guarded by the matching CLAIMED attempt. Preserve Gravity's unique-claim, uncertain-delivery quarantine, and attempt consistency protections. Review comment: 8096889646.
+
+
+## Backend reconciliation implementation checkpoint — 2026-12-26
+- Gravity branch remains protected and unchanged at exact SHA `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- New working branch `feat/backend-reconcile-gravity-2026-12-26` and Draft PR #7 target the Gravity branch. PR #7 is not merged.
+- First code batch adds additive schema v5 for outbound backoff/dead-letter and updates outbound claims/results to enforce due times, attempt limits, explicit-rejection retry only, UNKNOWN quarantine, and attempt-ledger consistency.
+- Test coverage was added but not run. Current branch head SHA `11dfc70427c5990b143363a8c91d5aa4e5fcb41e`.
+- Remaining critical gaps: no autonomous Dispatcher trigger; no complete customer WhatsApp CONFIRM/reply queue; webhook batching/claim recovery incomplete; card cipher AAD must be mandatory at production callers; exact-SHA tests pending.
+- No merge, deploy, real WhatsApp send, CircleCI or GitHub Actions.
