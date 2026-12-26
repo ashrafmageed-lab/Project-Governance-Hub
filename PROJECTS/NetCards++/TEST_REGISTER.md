@@ -926,3 +926,10 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - PowerShell syntax/runtime validation: NOT RUN (PowerShell unavailable in authoring environment).
 - Android/Backend builds and tests: NOT RUN.
 - No CI, no test execution, no application source changes, no merge, deployment, or WhatsApp send.
+
+
+### Implementation correction — Backend workspace and dependency setup
+- Verified the actual package path is `backend/package.json`, not repository root. All Backend manifest commands now execute with working directory `backend/`; Python paths are relative to that directory.
+- Verified `backend/package.json` declares no dependencies and `backend/package-lock.json` is absent. The manifest therefore does NOT run `npm ci`; it invokes the declared Node check/test scripts and four standalone Python scripts directly.
+- Runner now records PowerShell, OS, Git, Node, npm, Python launcher/interpreter, and Java version metadata where available.
+- Android helper path was verified at the pinned Android branch. PowerShell execution remains NOT RUN.
