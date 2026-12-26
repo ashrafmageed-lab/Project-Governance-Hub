@@ -250,3 +250,11 @@
 - Source now includes Room v2 stable UUIDs and legacy receipt table; payload v3 writer/parser; strict validation; merge-only idempotent restore; v2 exact-payload receipt; atomic replace-mode import; invalid-row reject-all; DEC-0008 UI enforcement; restore state cleanup.
 - Migration, backup/restore, conflict, receipt, and import rollback Robolectric tests are written but NOT RUN. Room schema JSON is not generated. No Android build or test PASS claimed.
 - Next gate: local exact-SHA build/test and generated schema review, then independent review. Do not begin Android→D1 sync, merge, or production work until the gate is closed.
+
+
+### Additional Android implementation updates — 2026-12-26
+- Corrected CategoryEntity unique stableId @Index to match migration DDL.
+- CategoriesScreen file picker no longer uses a no-op callback; selected documents flow through TextFiles and the atomic import path.
+- Empty/all-duplicate replace source is rejected to prevent accidental clearing of AVAILABLE stock.
+- Added tests for category UUID uniqueness, dangling category references, legacy receipt rollback, and empty replace source. All remain NOT RUN.
+- Latest source head 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3; Draft Android PR #3 remains open/unmerged.

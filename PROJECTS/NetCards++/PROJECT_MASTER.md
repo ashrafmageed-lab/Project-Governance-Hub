@@ -158,3 +158,11 @@
 - Backup payload v3, strict validation, UUID-idempotent merge-only restore, legacy v2 receipt, atomic text replace import, and DEC-0008 local customer-delivery UI blocking are source-implemented.
 - Test source is present but all Android/Robolectric tests remain NOT RUN. Room schema JSON and Android build are NOT RUN. Limited Python/SQLite migration SQL reproduction is not Room test evidence.
 - Status: IMPLEMENTATION SOURCE WRITTEN / VERIFICATION OPEN. No merge, sync implementation, deployment, or real WhatsApp sends.
+
+
+### Android review correction and import completion — 2026-12-26
+- Independent review caught and fixed a missing CategoryEntity stableId unique-index declaration to match the migration DDL; do not close Room migration gate until generated schema validates.
+- CategoriesScreen document picker is now wired rather than no-op; file imports use the same parser and transaction path.
+- Replace mode rejects invalid rows and empty/all-duplicate input before deleting AVAILABLE stock.
+- Additional test sources cover category UUID uniqueness, dangling references, legacy receipt rollback, empty source protection. All Android tests/build/schema generation remain NOT RUN.
+- Latest Android source head: 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3; Draft PR #3 targets PR #2 branch and remains unmerged.

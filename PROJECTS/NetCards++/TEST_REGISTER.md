@@ -496,3 +496,12 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - DEC-0008 UI source review: local Home dispense/multi-dispense and History WhatsApp/copy actions removed/guarded; administrative history/undo/delete and stock export retained. No Compose UI test executed.
 - Restore UI state cleanup source changed; no UI lifecycle test executed.
 - Build, Robolectric, Android instrumentation, generated schema export: NOT RUN / PENDING.
+
+
+### Additional test-source coverage — Android head 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3
+- AUD-BACKUP-010: added category stableId unique-index test; migration fixture and injected rollback remain WRITTEN / NOT RUN.
+- AUD-BACKUP-012: added dangling categoryStableId rejection and legacy v2 import failure rollback asserting category rows and receipt are both rolled back. Existing same-UUID changed-content and different-UUID NOCASE conflict tests remain NOT RUN.
+- AUD-BACKUP-013: test source now directly covers invalid status and dangling category reference; duplicate source UUID, malformed UUID, wrong types, blank credentials, oversize/count boundaries remain not fully covered. PARTIAL / NOT RUN.
+- AUD-BACKUP-014: legacy exact replay and injected import failure/receipt rollback test sources added. NOT RUN.
+- AUD-IMPORT-002: added empty-source replace guard/test; fixed CategoriesScreen file picker to route through TextFiles and the same import parser/repository. Atomic trigger rollback, invalid-row rejection, empty-source guard, and non-replace append tests are all WRITTEN / NOT RUN.
+- No Android build, Room schema generation, Robolectric or UI test was executed.

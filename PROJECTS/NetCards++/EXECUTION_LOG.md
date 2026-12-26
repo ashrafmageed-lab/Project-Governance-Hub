@@ -335,3 +335,13 @@
 - Limited Python/SQLite migration SQL reproduction preserved sample rows, verified distinct UUID assignment, and returned no foreign-key violations. This remains isolated SQL evidence, NOT Room/Android PASS.
 - Status: IMPLEMENTATION SOURCE WRITTEN / TESTS NOT RUN / ROOM SCHEMA JSON NOT GENERATED. No GitHub Actions/CircleCI, merge, deployment, or real WhatsApp send.
 - Residual review gates: execute build and Robolectric tests on exact SHA; generate and review Room schema v2; complete validation matrix/fault-injection; independent Android/DB/Security/QA review. Android→D1 sync remains blocked until this gate closes.
+
+
+## VER-0017 — independent review corrections and import path completion (2026-12-26)
+- Independent Room schema review found the migration created index_categories_stableId but CategoryEntity initially lacked the matching @Index declaration. This would cause Room schema validation mismatch. Corrected by adding the unique stableId index to CategoryEntity before any build/test claim. Latest Android head now 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3.
+- Extended backup tests with category stableId unique-index enforcement, dangling category UUID rejection, and legacy v2 import failure rollback proving the category rows and receipt roll back together.
+- Extended import protection: empty/all-duplicate replace source is rejected rather than deleting all AVAILABLE stock; added Robolectric test source. ViewModels surface a synthetic invalid-row explanation.
+- Fixed the previously audited CategoriesScreen no-op file picker: OpenDocument now routes selected file through TextFiles and the same strict/atomic import path.
+- DEC-0008 review wording corrected in Home empty state and History empty state; administrative export is explicitly labeled as inventory administration, not customer delivery.
+- Repeated independent source inspection of Entities, migration, DAO, BackupManager, import ViewModels, Compose screens, and new test fixtures. Python/SQLite reproduction confirms migration index names, row preservation, FK check, receipt index, and four fresh seed categories with distinct UUIDs. Separate SQL transaction reproduction confirms rollback restores old stock. These are isolated SQL checks only.
+- Tests/build remain NOT RUN; Room schema JSON remains pending KSP generation by a real build. No Actions/CircleCI, no merge, no deployment, no real WhatsApp send.

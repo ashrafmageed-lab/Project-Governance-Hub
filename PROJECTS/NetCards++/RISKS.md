@@ -319,3 +319,11 @@
 - Status: OPEN.
 - Source changes are committed, but generated Room schema v2 and Android build/Robolectric results do not yet exist. A source-only migration fixture can still contain schema mismatch or Kotlin/Room compile defects.
 - Mitigation: generate schema JSON using configured KSP during a real build, inspect generated v2 schema against migration DDL, run unit/Robolectric/build on exact SHA, record logs/results, and obtain independent review. Do not claim completion based on written test files or isolated Python/SQLite reproduction.
+
+
+### RISK-0036 / RISK-0037 review correction — 2026-12-26
+- Independent review found CategoryEntity was missing the unique stableId @Index declaration while migration DDL created the index. Corrected on Android child branch before build/test; source now aligns entity declaration and migration index name. This is why schema generation/Room validation remains a mandatory gate.
+- Room v2 schema JSON remains not generated; no Android build or Room test has run. RISK-0037 remains OPEN.
+
+### RISK-0035 additional mitigation — empty source
+- Replace mode now also rejects an empty or all-duplicate source when no valid cards remain, preventing accidental deletion of all AVAILABLE stock from an empty file. UI exposes a synthetic validation message. Test source added, NOT RUN.

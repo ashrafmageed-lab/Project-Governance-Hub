@@ -153,3 +153,11 @@ The source implementation is now present on child branch android/room-v2-backup-
 - DEC-0008 UI enforcement removes local customer dispense and History send/copy actions; administrative inventory/history/undo/export remain. Restore cancel clears JSON/passphrase state.
 
 Tests written but NOT RUN: migration preservation/rollback; backup v3 export/replay/conflict/status; legacy v2 receipt replay; atomic replace import rollback and invalid-row gate. Room schema JSON has not been generated. Android build, Robolectric, UI tests, and independent security review remain pending. A limited Python/SQLite migration SQL reproduction passed its isolated preservation/FK checks only; it is not an Android/Room PASS. This implementation status does not close the design gate.
+
+
+## 15. Independent review corrections and import completion — 2026-12-26
+- Added the missing CategoryEntity unique stableId index declaration so Room entity schema matches MIGRATION_1_2 DDL.
+- Added test source for category UUID uniqueness, dangling v3 category reference, and legacy v2 import failure rollback (category rows and receipt must roll back together).
+- Replace-mode import also rejects empty/all-duplicate source to avoid clearing AVAILABLE stock from an empty file.
+- CategoriesScreen document picker now routes selected files through TextFiles and the same validation/atomic import path; the earlier no-op callback is removed.
+- Additional source tests remain NOT RUN. Android build, generated Room schema JSON, Robolectric and Compose UI tests remain NOT RUN. These corrections do not close the implementation gate.
