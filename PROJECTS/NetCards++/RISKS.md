@@ -493,3 +493,36 @@
 - Impact: if customer confirmation is treated as paid status, a card may be issued without confirmed receipt of funds.
 - Required action: owner must decide whether the system is intentionally trust-based/manual-review or requires verified payment integration/admin approval before issuance. Do not infer payment success from the selected method. No paid provider or payment integration without explicit owner approval.
 - Status: OPEN / OWNER DECISION REQUIRED / NO IMPLEMENTATION.
+
+
+## RISK-BE-CARD-ENCRYPTION-WIRING-0001 — Card password encryption is not wired into persistence
+
+- Severity: Critical / security blocker before any real inventory is imported.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `card_cipher.js` contains AES-256-GCM helpers, but Worker `index.js` does not import or call them. No production card import/persistence path applying `encryptCardPassword` was found in reviewed Worker source.
+- Impact: existence of crypto helper and its unit tests does not prove that card passwords are encrypted before database storage. Existing records may remain plaintext depending on the actual import path/schema.
+- Required action: trace/define the one approved card-import boundary; validate plaintext input only in memory; encrypt before INSERT/UPDATE; store only ciphertext; prevent plaintext in API responses/logs/backups; plan migration of any existing plaintext with verified backup and rollback. Do not implement until complete schema/import inventory is established.
+- Status: OPEN / SOURCE REVIEW ONLY / TESTS NOT RUN.
+
+## RISK-BE-CARD-DELIVERY-WIRING-0001 — Card delivery composer and provider dispatcher are not connected to Worker runtime
+
+- Severity: Critical / functional blocker.
+- Evidence: Worker `index.js` imports order and outbound claim/result functions but not `card_delivery.js`, `outbound_dispatcher.js`, `whatsapp_cloud_api.js`, or `card_cipher.js`. No runtime composition/provider client call or scheduled dispatcher entry point is present in reviewed Worker.
+- Impact: outbound rows can be queued and manually claimed/recorded through admin APIs, but no demonstrated production flow decrypts a card, composes the text, resolves image media, sends through Meta, and persists the provider result.
+- Required action: implement only after a safe card-import/encryption path and dispatch trigger are designed; bind all steps to leases; add service-window/template policy; image media resolver; delivery-status reconciliation; unknown-outcome quarantine. Keep real sends disabled pending owner approval.
+- Status: OPEN / SOURCE REVIEW ONLY.
+
+## RISK-BE-CARD-KEY-LIFECYCLE-0001 — Encryption key provisioning, recovery and rotation operations are undocumented/unverified
+
+- Severity: High / recoverability and confidentiality risk.
+- Evidence: helper supports key IDs and a JSON key ring and includes a rotation unit test, but reviewed Worker/config does not establish secret provisioning, protected backup/escrow, rotation runbook, old-key retirement, or restore test.
+- Impact: losing the active or historical key can permanently make stored card credentials unrecoverable; mishandled rotation can make cards undecryptable or extend exposure of retired keys.
+- Required action: define owner-controlled secret storage and backup, key IDs, active/previous key policy, rotation/re-encryption process, restore drills, and emergency access before production import.
+- Status: OPEN / OWNER SECURITY REVIEW REQUIRED.
+
+## RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001 — Admin notification composer includes plaintext card credentials
+
+- Severity: High / data minimization and access-control review.
+- Evidence: `composeAdminNotificationContent` decrypts the card password and `buildAdminNotificationText` places username/password, customer identifier and payment-method claim into the notification body. No production queue/recipient wiring was found.
+- Impact: if wired to an unapproved recipient or weakly protected admin channel, card credentials would be disclosed beyond the customer delivery path.
+- Required action: owner must explicitly approve recipient and whether admin needs full credentials. Prefer order/card identifiers and status only unless credentials are demonstrably required; enforce recipient allowlist and audit access. No real admin notifications before approval.
+- Status: OPEN / NOT WIRED / OWNER APPROVAL REQUIRED.
