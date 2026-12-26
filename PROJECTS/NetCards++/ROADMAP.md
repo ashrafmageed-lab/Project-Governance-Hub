@@ -291,3 +291,13 @@
 - Backend command paths were checked against the actual PR #7 changed-file list and `backend/package.json`; commands now run from `backend/`.
 - Removed dependency installation because the audited Backend package has no dependencies and no lockfile. Runner captures local toolchain metadata.
 - Next action remains PowerShell validation, then PACK-QUICK before full test batches.
+
+
+
+## New audit governance gate — AUDIT-MASTER-001 — 2026-12-26
+
+- Adopted `AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md` as the canonical layered deep-audit protocol.
+- Next audit activity is Phase 0 only: read-only repository, branch, PR, commit, source-of-truth, migration, test, and governance inventory across Android and Backend, using Governance Hub as the record source.
+- Phase 0 must produce exact-SHA repository maps, PR/branch dependency graph, module/migration/test/runtime-entrypoint inventory, documentation/source discrepancies, prior-finding dispositions, and a prioritized Phase 1 plan.
+- No application implementation, test edits, CI, merge, deployment, production operation, or real WhatsApp sends are authorized by this roadmap entry.
+- Phase 1 and later layers remain gated on the Phase 0 report and explicit owner direction to proceed.
