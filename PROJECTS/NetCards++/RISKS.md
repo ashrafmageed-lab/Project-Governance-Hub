@@ -394,3 +394,12 @@
 - Initial overlap decisions are recorded in TEST_REGISTER. All candidates are preserved; no tests retired/deleted. Backend direct-SQL Python scenarios and local SQLite production-function tests are explicitly distinguished by layer and migration head.
 - \`NC-BE-WEBHOOK-002\` remains a source-history mapping mismatch. Android DAO issue/undo and legacy restore/MessageTemplate call-site reviews remain open.
 - Pack membership is proposed only. No manifest, runner, or executable pack has been implemented; no tests were run. Overall risk remains OPEN.
+
+
+### RISK-0041 mitigation progress — local test packs and runner source added (2026-12-26)
+- Status: CANONICAL SOURCE INVENTORY + ID MAPPING + INITIAL OVERLAP ADJUDICATION COMPLETE / PACK SELECTORS AND RUNNER SOURCE WRITTEN / VALIDATION AND EXECUTION OPEN.
+- Materialized `TEST_PACKS/netcards-test-packs.json`, `TEST_PACKS/Invoke-NetCardsTestPack.ps1`, and `TEST_PACKS/README.md` on the existing Governance review branch.
+- Runner requires clean worktrees and exact pinned branch/SHA; it does not perform Git state changes or invoke CI. Evidence includes per-command logs and summary JSON/text.
+- Current selector implementation is command-granular, not individual-Test-ID granular. PACK-DATABASE/CONTRACT/CRITICAL run full-suite supersets; individual IDs remain NOT_INDIVIDUALLY_CLASSIFIED.
+- PowerShell validation and all pack executions remain NOT RUN. The script must be syntax/runtime checked on a Windows PowerShell host before owner use.
+- Android device instrumentation/Drive roundtrip/schema review, Backend real D1/Worker integration/scheduling, and NC-BE-WEBHOOK-002 history adjudication remain open. Risk remains OPEN; no PASS evidence exists.
