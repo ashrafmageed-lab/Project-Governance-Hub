@@ -216,7 +216,10 @@ foreach ($command in @($pack.commands)) {
 
 $summary.commands = @($results)
 if ($failed) {
-    $summary.packStatus = "FAIL_OR_BLOCKED"
+    $hasCommandFailure = @($results | Where-Object { $_.status -eq "FAIL" }).Count -gt 0
+    if ($hasCommandFailure) { $summary.packStatus = "FAIL" } else { $summary.packStatus = "BLOCKED" }
+} elseif (@($pack.manualGates).Count -gt 0 -or @($pack.excludedTestIds).Count -gt 0) {
+    $summary.packStatus = "PASS_WITH_MANUAL_GATES_OPEN"
 } else {
     $summary.packStatus = "PASS"
 }
