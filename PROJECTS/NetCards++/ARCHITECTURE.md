@@ -37,3 +37,10 @@
 - PR #2 adds authenticated encrypted portable backup format and atomic restore, but Room card passwords remain plain fields in the inspected entity and there are no stable cross-installation UUIDs. Backup encryption is not equivalent to database-at-rest encryption.
 - Backup restore intentionally maps old category IDs to new local IDs and creates new card rows; this is valid for portable restore but confirms that local numeric IDs cannot serve as synchronization identity.
 - No Internet permission exists on the proposed PR #2 branch yet.
+
+
+### Offline double-issue boundary — decision required
+- Android exposes local offline dispense operations (`dispenseNextCard`, `dispenseNextCards`, undo/restore paths); Backend independently reserves D1 stock for WhatsApp.
+- When the phone is offline, the backend cannot know that Android has locally issued a card. Therefore no retry queue or idempotency key alone can guarantee no double issue across both writers.
+- Before implementing sync, define mutually exclusive card ownership/pools or an equivalent provable allocation protocol. Candidate model: each card is assigned either `LOCAL_ANDROID` (Android may dispense offline; never central WhatsApp stock) or `CENTRAL_WHATSAPP` (D1 owns reservation/issuance; Android may manage metadata but cannot locally dispense it). The assignment must be durable, visible, and enforced in both applications.
+- This candidate is a design proposal, NOT an approved change. Preserve current Android behavior until the owner decides. Track as RISK-0027.
