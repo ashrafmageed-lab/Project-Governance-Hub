@@ -1017,3 +1017,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Added a test source case that creates an encrypted portable backup under one test Keystore key, switches to a different destination key, restores the backup, and checks the destination Room record remains readable.
 - This tests the intended separation between passphrase-encrypted portable backups and per-installation Room encryption. It remains NOT RUN.
 - Latest Android source commit: 2a92f2b3c308d004fb870ae22780681fe532324a.
+
+### APR-0011 independent source review — 2026-12-26
+- Reviewed Android PR #3 head `2a92f2b3c308d004fb870ae22780681fe532324a` directly from the branch, including Entities.kt, CardPasswordCrypto.kt, CardsDatabase.kt, CardsDao.kt, CardsRepository.kt, BackupManager.kt, build.gradle.kts, migration tests and PR file inventory.
+- Confirmed source-level design: AES-GCM/Keystore key provider, UUID AAD, BLOB TypeConverter, v1→v2→v3 migration chain, 256-row keyset batches, preservation of existing row identifiers/fields in migration SQL, transactional import path, and passphrase-encrypted portable backup compatibility. This is source inspection only, not runtime verification.
+- Review finding REV-AND-001 (P2): CardsDatabaseCallback.onOpen runs WAL checkpoint and VACUUM once for every database name whose SharedPreferences marker is absent, including brand-new empty installations. This adds avoidable first-open work and makes database opening dependent on checkpoint success. Recommend distinguish a newly created DB from an upgraded legacy DB and exercise checkpoint-busy behavior. No code change made yet.
+- Review finding REV-AND-002 (P1 release gate): PR enables KSP Room schema export to app/schemas, but the current branch tree and PR file list contain no generated schema JSON. A real Gradle/KSP build is required to generate and review the v3 schema; no schema was fabricated.
+- Review finding REV-AND-003 (P2 coverage): current migration fixtures cover one- and two-card migrations but do not exercise more than one 256-row keyset batch. Add a 257+ row migration case and verify all rows/fields/UUID binding.
+- Review finding REV-AND-004 (P2 verification): no independent Room/KSP compiler result, build result, Robolectric result, PowerShell validation or physical-device restore evidence exists. Source review cannot close the implementation.
+- PR #3 has no submitted reviews or inline review threads at this checkpoint; remains Draft/open/unmerged. No source code or user data was changed during this review. No tests/build/CI/merge/deployment/WhatsApp sends occurred.
+- Next action is to prepare an exact-SHA Windows verification batch and keep all tests NOT RUN until the owner separately authorizes execution.
