@@ -228,3 +228,12 @@
 - Required before implementation: stable immutable UUIDs; non-destructive Room migration and backup compatibility; authenticated versioned sync endpoint; idempotent per-record revisions/outbox; explicit conflict and deletion/tombstone rules; server-side encryption-on-ingest using card UUID as AAD; central eligibility only after server validation.
 - Governance DEC-0007 and ARCHITECTURE.md updated. No Android or Backend application source changed in this task. No tests/build/runner executed; no PASS claimed. No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp send, and protected Gravity branch untouched.
 - Next: complete the Android backup/export/restore call-chain audit and inspect prior Android PR branches/migrations; then draft the exact sync contract and review impact before creating an Android implementation branch.
+
+
+## VER-0012 — Follow-up review of active Android PR chain (2026-12-26)
+- Component: NC-ANDROID / DB / Security / Sync.
+- Live PR search confirmed Android PR #1 (base main, head `audit/phase-1-safety-and-data-integrity`, head SHA `9693945b02ab85388ac6feb5e5f5689145f71c2c`) and PR #2 (base PR #1 branch, head `security/encrypted-portable-backups`, head SHA `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`) are both Draft/open/unmerged.
+- Reviewed PR #2 branch `CardsDatabase.kt`: destructive migration fallback has already been removed in the active PR chain; Room remains schema version 1 and no migration for new sync identity exists yet. Do not duplicate the PR #1 fix.
+- Reviewed PR #2 `BackupManager.kt`, `BackupCrypto.kt`, `CardsDao.kt`, and `AndroidManifest.xml`: backup export uses AES-256-GCM/PBKDF2 and restore runs category/card inserts in one Room transaction; legacy plaintext backup requires explicit warning confirmation. This protects portable backup files, not Room fields at rest.
+- Stable UUIDs are still absent; card/category IDs remain local auto-generated Long values. Restore remaps old category IDs to newly inserted local IDs and creates new card IDs, so these IDs cannot be used as global sync identity. INTERNET permission is still absent.
+- Correction to the prior source note: destructive fallback is present on main but removed on the proposed PR #1→#2 branch chain. PRs remain unmerged, so main is unchanged. No source change, build, or test was made/run in this follow-up.
