@@ -573,3 +573,42 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Key lifecycle/operations remain unproven: no documented secret provisioning, backup/escrow, rotation procedure, old-key retirement, or recovery test was found in reviewed Worker/config path. Existing unit test describes key-ring rotation behavior only; it is not operational evidence.
 - No application source changed. No tests/build/live D1/Meta/Worker execution, no deployment, no real messages, no merge.
 - Classification: CRYPTO PRIMITIVES SOURCE-PRESENT / PRODUCTION ENCRYPTION WIRING ABSENT / DELIVERY AND IMAGE RUNTIME WIRING ABSENT / KEY OPERATIONS UNVERIFIED.
+
+
+
+## Unified finding / correction / verification status — 2026-12-26
+
+This section is the required status separation for all findings recorded in this execution log. Status is assessed from source evidence and exact-SHA test evidence, not from the existence of code or test files.
+
+### A. Discovered — correction not yet implemented (OPEN)
+- Backend customer WhatsApp CONFIRM does not invoke reservation/confirmation; customer self-service issuance remains blocked.
+- Backend Outbound dispatcher has no demonstrated Worker runtime wiring or automatic scheduled trigger.
+- Backend card encryption helpers, card delivery composer, image/media resolution, and Cloud API client are not wired into the Worker production path; no reviewed card-ingestion path encrypts passwords before persistence.
+- WhatsApp 24-hour service-window/template policy is not integrated into dispatcher selection.
+- Quarantined webhook events have no demonstrated fenced operator recovery workflow; automatic replay remains disabled for duplicate safety.
+- Payment-method claim is not settlement evidence; owner policy is unresolved.
+- Admin notification composer includes card credentials, but recipient and data-minimization policy are not approved; no production notification path was demonstrated.
+- Card-encryption key provisioning, backup/escrow, rotation, retirement, and recovery operations remain undocumented/unverified.
+- Android Room/backup implementation remains unverified by Windows/Android execution; generated schema review and physical-device SAF/Drive roundtrip are outstanding. Room password-at-rest protection remains unresolved.
+- Android→D1 synchronization and the Al-Bahr Al-Mabni feature implementation have not started; required backup/restore and inventory/issuance gates remain open.
+
+### B. Code/source correction made — verification pending (NOT VERIFIED)
+- Backend PR #7 test fixture for HTTP 429 was corrected to match the production error contract (retryable=true, outcomeUnknown=false) in commit 4a92c0f4b066a68b6a16e009a2f3691b853363bf. This is a test-only fixture correction, not a production-code fix. Test rerun is NOT RUN; RISK-0013 remains OPEN.
+- Android helper evidence-path isolation was implemented in the owner-approved helper-only scope, ending at 7955e4f404614825311d8173f2d07cc827ab6bdf. Source review is recorded; PowerShell parsing and Windows execution are NOT RUN. Runtime behavior is not verified.
+- Android Room v2 / backup v3 / import / DEC-0008 source changes and tests are present on the implementation PR branch, but Android build, Room schema generation, Robolectric/UI/device tests, and physical Drive roundtrip are NOT RUN. Do not classify these as verified fixes.
+
+### C. Verified correction / test pass
+- No newly reviewed application correction in this execution stage qualifies for this status.
+- Do not promote any item in section B to VERIFIED until exact-SHA evidence is captured and reviewed. A prior local test output without an attributable SHA is not accepted as evidence.
+
+### D. Owner decision / approval required
+- Payment settlement policy before customer issuance.
+- Admin notification recipient and whether any card credential may be included (default: do not include card password without explicit approval).
+- Approval of any paid service, production deployment, real WhatsApp sends, PR merge, or protected-branch change.
+- Any exception to the Android backup/restore gate before sync or feature implementation.
+
+### Evidence and governance boundaries
+- Current reviewed Backend source head: 4a92c0f4b066a68b6a16e009a2f3691b853363bf; Backend PR #7 remains Draft/open/unmerged.
+- Android implementation/helper source head: 7955e4f404614825311d8173f2d07cc827ab6bdf; Android PR #3 remains Draft/open/unmerged.
+- Governance PR #3 remains Draft/open/unmerged. No GitHub Actions, CircleCI, deployment, live D1/Worker execution, real WhatsApp send, or merge is claimed.
+- The detailed evidence and risk IDs remain in the preceding entries and RISKS.md; this classification section is an index, not a replacement for those records.
