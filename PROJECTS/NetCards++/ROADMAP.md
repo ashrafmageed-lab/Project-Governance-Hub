@@ -192,3 +192,10 @@
 - Gate C — Backend ingestion: add an authenticated D1 inventory ingestion path; validate category/card identities and uniqueness; encrypt password at ingestion with AES-256-GCM and card UUID AAD; never log plaintext; keep incoming records unavailable until validation succeeds.
 - Gate D — End-to-end proof: test fresh install, old database upgrade, backup/restore, duplicate batch replay, interrupted network, stale revision conflict, category rename/delete, Android local issue, central WhatsApp reservation/issue race, and no double issue. Every run tied to exact SHA. No GitHub Actions.
 - Do not merge, deploy, enable real sending, or introduce paid services without owner approval.
+
+
+## Additional blocking gate — offline issuance ownership
+- Source audit of Android `CardsDao` / `CardsRepository` confirmed local dispense and undo/restore paths that work without a server; Backend D1 can independently reserve stock.
+- A disconnected phone cannot inform D1 of a local dispense in real time. Therefore syncing the status later cannot prevent a central WhatsApp issue that happened first.
+- Before sync coding, obtain owner approval for mutually exclusive per-card ownership/pools (LOCAL_ANDROID vs CENTRAL_WHATSAPP) or another formally safe allocation mechanism. Do not change or remove legacy offline dispense behavior without approval.
+- Once approved, enforce the ownership invariant in Room UI/repository and D1 reservation SQL, then add race/failure tests proving no card can be issued by both paths.
