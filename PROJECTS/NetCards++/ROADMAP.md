@@ -41,3 +41,6 @@
 - PR #6 ليس امتدادًا لسلسلة PR #1→#2→#3؛ فرعه متباعد عن رأس PR #3 بمقدار 45 commit وعن فرع integration بمقدار 8 commits.
 - توجد تعديلات متداخلة في index.js وoutbound.js وoutbound_dispatcher.js وwhatsapp_cloud_api.js والاختبارات.
 - يمنع الدمج المباشر أو تشغيل فرعين متوازيين لنفس الوظيفة. يجب أولًا اعتماد رأس سلسلة واحد ثم إجراء reconciliation موثق دون إسقاط UNKNOWN/lease/idempotency fixes.
+
+
+- مانع P0 جديد في PR #6: معالجة Webhook لا تمنع عاملًا ثانيًا من متابعة حدث حالته PROCESSING؛ يجب استعادة claim/CAS/lease من سلسلة PR #1→#2→#3 وإثبات اختبار التزامن قبل أي دمج.
