@@ -114,3 +114,19 @@
 - Delivery archive/status reconciliation: INCOMPLETE.
 - Payment settlement policy: OWNER DECISION REQUIRED.
 - Runtime/deployed behavior: NOT VERIFIED; no tests or live resources were used.
+
+
+### Phase 1 — field ownership and state matrix (source-traced; protocol not implemented)
+| Entity/field | Current local/source owner | Current central owner | Sync disposition |
+|---|---|---|---|
+| Category stable identity | Android `CategoryEntity.stableId` UUID | D1 `categories.id` TEXT | Mapping/acceptance contract absent |
+| Category name/color/order | Android Room | D1 category row | Android source; server validation and category active policy need contract |
+| Card stable identity | Android `CardEntity.stableId` UUID | D1 `cards.id` TEXT | Mapping absent; legacy V2 backup restore generates new UUIDs |
+| Card username/password/plan | Android Room/import | D1 card row (password_ciphertext) | Android source for content; server must encrypt before persistence |
+| Local inventory status | Android Room AVAILABLE/ISSUED/TRASH | Not authoritative for central delivery | Must not overwrite backend reservation/issuance/delivery |
+| Central card lifecycle | Not represented as authoritative in Android | Backend/D1 AVAILABLE/RESERVED/ISSUED/DELIVERY_PENDING/DELIVERED/DELIVERY_FAILED | Backend-only authority |
+| Customer/session/order/payment claim | Not owned by Android | Backend/D1 | Backend-only |
+| Provider message ID/status/attempts | Not owned by Android | Backend/D1 outbound rows | Backend-only |
+| Customer delivery timestamp/archive | Not currently implemented as canonical row | Intended Backend/D1 owner | Schema/transition contract missing |
+
+No synchronization or field conflict policy is implemented. This matrix is a design boundary for later protocol work, not authorization to implement it.
