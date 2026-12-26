@@ -1047,11 +1047,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
   - PIN lock state is no longer saveable across process recreation and a lifecycle observer relocks the app at ON_STOP while PIN lock is enabled.
   - Text-file import is bounded to 10 MiB, streamed in 8 KiB chunks, decoded as strict UTF-8, and read failures are reported through the existing import summary rather than crashing the coroutine.
   - Backup export/restore calls are moved to Dispatchers.Default for JSON/crypto work; Room suspend calls retain Room's own execution handling.
-- Android commits in this checkpoint: c6027c32b30f7c35e33b2fbec9e47f3def0c494d, 01d89c869b6eb29118bbb777cd3ca65f5a53f8dc, 23c2c7a571777b4e11176cee7bd7bc32a45bd1ad, f078d23ee87a1f5a2ed4b96e9174b2ac16434aa8, f823646f6680f093c7935e86015f14e964f34fbb, 38c9d67a87981bfa2d1f489cfd408f8556a51bcc, 032313564cf2fdf55edba6f9ffcfda0931f3c767.
+- Android commits in this checkpoint: c6027c32b30f7c35e33b2fbec9e47f3def0c494d, 01d89c869b6eb29118bbb777cd3ca65f5a53f8dc, 23c2c7a571777b4e11176cee7bd7bc32a45bd1ad, f078d23ee87a1f5a2ed4b96e9174b2ac16434aa8, f823646f6680f093c7935e86015f14e964f34fbb, 38c9d67a87981bfa2d1f489cfd408f8556a51bcc, d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd.
 - Backend branch feat/backend-reconcile-gravity-2026-12-26 / PR #7 source corrections:
   - loadContext now selects conversation_sessions.last_event_id, which the existing non-mutating-session CAS and completion guard already consume; source inspection found the omitted projection could force legitimate unchanged-session events into retry_later.
   - APP_ENV now defaults to production; Worker fetch invokes loadRuntimeConfig and assertProductionSafeConfig before routing, connecting the existing unsigned-webhook prohibition to the actual entry point. Development must explicitly set APP_ENV=development; unsigned bypass remains development-only.
 - Backend commits: d695621db2b6ede5925377188ce37f5c0634a5e6, 59653144fa743d1ec9dea78ca07d30467a718947, 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
-- Latest PR heads at this checkpoint: Android 032313564cf2fdf55edba6f9ffcfda0931f3c767; Backend 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
+- Latest PR heads at this checkpoint: Android d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd; Backend 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
 - Source changes are CODED / VERIFICATION PENDING only. No tests/build/CI, no user data access/change, no D1 access, no real WhatsApp send, no deployment, no merge, and no paid service.
 - Remaining high-risk Backend work is intentionally blocked where policy or prerequisites are unresolved: customer CONFIRM→issue/payment semantics; encrypted card ingestion and key lifecycle; autonomous dispatcher and WhatsApp service-window templates; image media resolution; unmatched delivery-status reconciliation; safe webhook recovery; admin notification recipient/data minimization; Android↔D1 sync. See RISKS.md.
+
+- Follow-up after the initial APR-0012 log: moved TextFiles.readTextFromUri to Dispatchers.IO in CategoriesViewModel. Latest Android head is d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd. No tests/build were run.
