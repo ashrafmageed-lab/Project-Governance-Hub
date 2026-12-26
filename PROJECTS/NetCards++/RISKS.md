@@ -278,3 +278,13 @@
 - Impact: a crash or insert failure after deletion can leave partial stock; even without a crash, replace mode can delete all previous AVAILABLE cards and replace them with only the valid subset while invalid input lines are merely reported afterward.
 - Required action: define a safe preview/confirmation contract for replace mode; reject or require explicit confirmation when invalid rows exist; execute deletion and all inserts atomically in one Room transaction; preserve ISSUED/TRASH records according to the existing product behavior; add rollback and mixed-validity regression tests. Never silently broaden deletion to issued/trash cards.
 - This risk is separate from portable backup restore RISK-0034.
+
+
+## RISK-0036 — Room UUID migration and backup v3 compatibility not yet implemented
+- Component: NC-ANDROID / DB / Backup / Sync foundation.
+- Status: OPEN — design recorded; implementation and migration tests not started.
+- Risk: adding stable IDs incorrectly or without a tested Room 1→2 migration could break existing installs or lose category/card relationships.
+- Mitigation: retain all existing Long PK/FK fields; add stable UUID columns and unique indices via one forward migration; assign random UUID per existing row; verify counts, relationships, and rollback using a real v1 fixture; export Room schemas.
+- Risk: backup v3 restore semantics can overwrite changed local state or duplicate data if merge rules are ambiguous.
+- Mitigation: strict prevalidation, UUID-based merge-only restore, exact-content match for existing UUIDs, reject conflicts atomically, and never delete/replace stock.
+- Legacy limitation: v2 has no immutable identity. Persist a SHA-256 receipt to reject exact replay only; distinct v2 snapshots cannot be safely correlated. Do not dedupe by username/password/category name.
