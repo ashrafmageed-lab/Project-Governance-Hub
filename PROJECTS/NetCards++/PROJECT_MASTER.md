@@ -255,3 +255,13 @@
 - No Android/Backend source, tests, schemas, migrations, runtime settings, branches or PR metadata changed. No tests/build/CI/D1/Worker/Meta/WhatsApp send/deployment ran.
 - Android PR #3 remains at 7955e4f404614825311d8173f2d07cc827ab6bdf; Backend PR #7 remains at 4a92c0f4b066a68b6a16e009a2f3691b853363bf. Governance PR #3 remains Draft/open/unmerged.
 - Phase 3 is COMPLETE as a plan only. Phase 4 implementation is NOT STARTED and requires a separate explicit owner instruction.
+
+
+## Live checkpoint — Phase 4 first Android inventory-integrity wave — 2026-12-26
+- Owner authorization: APR-0009 ("٤"), first Android inventory-integrity wave only.
+- Android implementation branch: `android/room-v2-backup-v3`; latest implementation commit: `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`; PR #3 remains Draft/open/unmerged.
+- Trash restore preserves ISSUED versus AVAILABLE using the existing `issuedAt` marker; no Room schema migration.
+- Local undo is restricted to ISSUED rows and requires explicit confirmation that it affects local Room only.
+- Inventory export/share now requires a warning confirmation, but actual role-based admin-only authorization remains unresolved.
+- Test source added; all tests NOT RUN. No build, schema generation, CI, device validation, or data mutation.
+- No merge, deployment, real WhatsApp send, paid service, or change to Backend.
