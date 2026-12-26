@@ -288,3 +288,9 @@
 - Test source added/updated for migration success/rollback, at-rest BLOB, randomized/tamper/wrong-key behavior and stable-ID substitution. All tests NOT RUN; build/schema/device validation NOT RUN.
 - AUD-AND-001 / RISK-0001 remains CODED / VERIFICATION PENDING, not resolved. Before updating existing stock, require an encrypted portable backup with verified restore, exact-SHA tests, generated Room schema review and physical-device migration/restore.
 - Keystore key recovery depends on the encrypted portable backup/passphrase. Hardware backing varies by device; key rotation/escrow is not implemented. No app data was accessed or changed. No merge, CI, deployment, Backend/D1 change or WhatsApp send.
+
+## APR-0011 independent review status — 2026-12-26
+- Android implementation head reviewed: 2a92f2b3c308d004fb870ae22780681fe532324a.
+- Review findings remain open: REV-AND-001 (fresh database unnecessarily executes one-time VACUUM/checkpoint), REV-AND-002 (generated Room schema JSON absent; release gate), REV-AND-003 (no 257+ row batch-boundary migration test), REV-AND-004 (no build/test/device evidence).
+- All fixes remain CODED / VERIFICATION PENDING. No test or build executed. PR #3 remains Draft/open/unmerged.
+- Governance PR #3 branch latest after this review: 246fc18ad55ebdd9e72f874b83ae26b9e03bd7d2.
