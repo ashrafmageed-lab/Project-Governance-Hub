@@ -378,3 +378,56 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Requirement source: owner-approved feature specification `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`; DEC-0008 establishes WhatsApp-only customer fulfillment.
 - Planned acceptance coverage: unique delivery record per WhatsApp issuance; payment ledger with full/partial payments and audit; correct outstanding balance; weekly unpaid/overdue filters; 72-hour due calculation from confirmed delivery time; no reminder after paid/waived/disputed; reminder idempotency; DELIVERY_UNKNOWN quarantine; offline pending payment sync does not cause false reminder; stale payment state holds reminder for manual review.
 - Lifecycle: PLANNED — test cases not implemented and NOT RUN. No PASS claimed.
+
+
+## AUD-BACKUP-001 — Backup export snapshot consistency
+- Component: NC-ANDROID / DB.
+- Source: `CardsDao.getBackupSnapshot()` annotated with Room `@Transaction`.
+- Expected: category/card export is one consistent database snapshot under concurrent local changes.
+- Classification: SOURCE REVIEW ONLY; transactional annotation confirmed, concurrency behavior NOT RUN.
+
+## AUD-BACKUP-002 — Encrypted backup round-trip and envelope integrity
+- Component: NC-ANDROID / Security.
+- Existing source tests: `BackupCryptoRobolectricTest` covers round-trip, wrong passphrase, ciphertext tampering, short passphrase, and legacy plaintext detection.
+- Classification: TESTS WRITTEN; NOT RUN on current PR #2 SHA. No PASS.
+
+## AUD-BACKUP-003 — Backup replay idempotency
+- Component: NC-ANDROID / DB / Sync.
+- Expected: restoring the same encrypted backup twice does not create duplicate categories/cards or change issued/trash states.
+- Current source assessment: expected to fail because category IDs are regenerated and card uniqueness is scoped to the new category ID.
+- Classification: DEFECT CONFIRMED BY SOURCE LOGIC; executable regression test NOT YET ADDED/RUN.
+
+## AUD-BACKUP-004 — Re-export unchanged inventory and cross-device restore
+- Component: NC-ANDROID / DB / Sync.
+- Expected: exporting unchanged inventory more than once and restoring across a fresh install preserves immutable record identity and does not duplicate stock.
+- Required after UUID migration and versioned backup format.
+- Classification: NOT IMPLEMENTED; NOT RUN.
+
+## AUD-BACKUP-005 — Malformed backup atomic rejection
+- Component: NC-ANDROID / DB / QA.
+- Cases: missing/empty card name or password; unknown status; invalid issuedAt/status combination; duplicate source category ID; missing category reference; wrong JSON types; truncated payload.
+- Expected: reject the whole backup before commit with a clear error; database remains byte-for-byte/logically unchanged.
+- Current source finding: missing/empty name or password rows are silently skipped; unknown status strings are accepted.
+- Classification: DEFECT CONFIRMED BY SOURCE REVIEW; end-to-end tests NOT RUN.
+
+## AUD-BACKUP-006 — Legacy v2 plaintext import compatibility
+- Component: NC-ANDROID / Backup & Restore / Security.
+- Expected: v2 plaintext import remains possible only after explicit warning acceptance; no silent fallback from malformed encrypted envelope to plaintext; all valid records and states preserved.
+- Classification: CODE PATH REVIEWED; compatibility fixtures and runtime test NOT RUN.
+
+## AUD-BACKUP-007 — Room migration and data preservation
+- Component: NC-ANDROID / DB.
+- Expected: upgrade the existing Room v1 database to UUID-enabled schema using a forward migration; preserve every category/card, status, issuedAt, and foreign-key relationship.
+- Classification: REQUIRED; migration not implemented; NOT RUN.
+
+## AUD-BACKUP-008 — Restore failure leaves database unchanged
+- Component: NC-ANDROID / DB.
+- Existing source test covers rollback when a card references a missing imported category at DAO level.
+- Gap: no BackupManager end-to-end test proves malformed JSON, wrong passphrase, tampered ciphertext, and all validation errors leave the real database unchanged.
+- Classification: PARTIAL TEST COVERAGE; NOT RUN.
+
+## AUD-BACKUP-009 — Export/share and restore UI lifecycle
+- Component: NC-ANDROID / UX / Security.
+- Expected: export produces a portable encrypted document; restore input is cleared on cancel/success/failure; passphrase is not retained in UI state after cancellation.
+- Current source finding: export is shared as text/plain; restore cancel button does not clear restore text/passphrase state.
+- Classification: SOURCE REVIEW ONLY; no UI test executed.
