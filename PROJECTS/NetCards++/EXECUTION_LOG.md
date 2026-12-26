@@ -444,3 +444,11 @@
 - Instrumentation `NC-AND-SMOKE-003`, physical Drive roundtrip, Room schema review, and real D1/Worker integration remain separate gates. `NC-BE-WEBHOOK-002` remains excluded pending mapping review.
 - Runner source has NOT been executed or parsed by PowerShell; PowerShell is unavailable in the authoring environment. No Android/Backend command, test, build, or CI was run. No application repo changed; no merge/deployment/real WhatsApp send.
 - Commit sequence on Governance PR branch: manifest `f3b3e1772fb3a4ba021652380653828db2ffe499`; initial runner `ec9398f9a752520cda2f61ca662076b5f564991d`; manual-gate status correction `1445d0294e7bcc1112a9bea86c3ec7d3c99f2792`; README `23b0a769158254ed41480b527ea86b718a84ef93`; exit-code correction `a07cf49963cb4123b8e1f13b49b7b794775b15be`.
+
+
+### Test-runner audit correction — 2026-12-26
+- Verified Backend project root is the repository's `backend/` subdirectory; manifest and runner now execute package scripts and Python files from that working directory.
+- Verified package scripts from `backend/package.json`: `test`, `test:concurrency`, `test:queue`, `test:retry`, `test:operations`, and `check`. The pack explicitly calls the four Python files, so coverage does not rely on `npm test` alone.
+- `backend/package.json` has no declared dependencies and `backend/package-lock.json` is absent; removed `npm ci` rather than invoking a command that would fail or modify dependency state.
+- Confirmed Android helper exists at `scripts/verify-room-v2-backup-v3.ps1` on the pinned Android branch.
+- Runner now records available local toolchain versions in its evidence summary. Still NOT PowerShell-validated or executed.
