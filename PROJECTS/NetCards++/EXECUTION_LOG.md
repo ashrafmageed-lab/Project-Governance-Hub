@@ -1012,3 +1012,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - MIGRATION_2_3 now reads legacy cards in keyset batches of 256, closes each read cursor before inserting into the replacement table, and therefore avoids holding the full inventory or writing while a source cursor is active.
 - The rollback fixture injects a key-provider failure after the first encrypted row has been copied, so the intended test asserts transactional rollback after partial work. Test remains NOT RUN.
 - Latest Android source commit after this refinement: 2a92f2b3c308d004fb870ae22780681fe532324a.
+
+### Portable backup cross-installation coverage
+- Added a test source case that creates an encrypted portable backup under one test Keystore key, switches to a different destination key, restores the backup, and checks the destination Room record remains readable.
+- This tests the intended separation between passphrase-encrypted portable backups and per-installation Room encryption. It remains NOT RUN.
+- Latest Android source commit: 2a92f2b3c308d004fb870ae22780681fe532324a.
