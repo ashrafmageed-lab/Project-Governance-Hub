@@ -940,3 +940,26 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - No Gradle build, unit/Robolectric/UI test, schema generation, PowerShell validation, device test, backup/restore drill, CI, or test pack was run.
 - No user inventory or production database was read or modified.
 - No merge, PR readiness change, branch deletion, force push, deployment, D1/Worker/Meta operation, WhatsApp send, or paid service.
+
+## AUDIT-MASTER-001 — PIN gate for Android credential export — 2026-12-26
+**Authorization:** APR-0010. Owner explicitly approved requiring the administrator PIN before every card export.
+
+### Source changes
+- CategoriesViewModel.kt now exposes the existing local PIN presence and verification functions through the existing SettingsRepository.
+- CategoriesScreen.kt retains the warning confirmation, then requires successful PIN verification before opening the Android share chooser for category exports and pre-purge exports.
+- If no PIN exists, export is blocked and the UI directs the owner to Settings to enable PIN Lock/set the PIN.
+- SettingsScreen.kt now requires the current PIN before allowing an existing PIN to be changed. Initial PIN setup remains available through the existing settings flow.
+- Customer fulfillment remains exclusively Backend/WhatsApp under DEC-0008; this Android-only export gate does not participate in customer order processing or delivery.
+
+### Commits / source pin
+- f6635170d84cc5634e208bce37fe599614f3aea2 — expose existing PIN verification to CategoriesViewModel.
+- b5d85b5d9dbc0c29f6ed706d5dc495e08a8bb397 — require PIN before export/share.
+- eaec31b573f49a9cad1ed760e4912aa6e1080508 — require current PIN before changing an existing PIN.
+- Android branch: android/room-v2-backup-v3; head eaec31b573f49a9cad1ed760e4912aa6e1080508; PR #3 remains Draft/open/unmerged.
+
+### Verification and residual security notes
+- Source-level checks confirmed the PIN gate is wired before shareViaChooser, no-PIN state blocks export, and changing an existing PIN invokes current-PIN verification.
+- No Gradle build, unit/UI/Robolectric test, device test, CI, or test pack was run. These are NOT RUN, not PASS.
+- Existing PIN is four digits and uses the existing PBKDF2-HMAC-SHA256 preference hash. No attempt throttling or Android Keystore wrapping was added in this scope; this remains a security-hardening risk and must not be represented as strong device-bound authentication.
+- No Room schema/migration, inventory data, Backend, D1, Worker, Meta API, WhatsApp send, deployment, or paid service was changed.
+- No merge, branch deletion, force push, or production action occurred.
