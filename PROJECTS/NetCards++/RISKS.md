@@ -429,3 +429,9 @@
 - Impact: False positives and false negatives are possible; binary, encoded, split, or novel secret formats may evade detection.
 - Mitigation: Any match blocks the pack and writes only a redacted finding; no match is explicitly labeled as not a security certification. Human review remains mandatory before sharing logs.
 - Status: MITIGATED / RESIDUAL RISK OPEN.
+
+## RISK-TESTPACK-0002 — Android helper repository-local evidence path
+- Status: CLOSED — source-level correction implemented.
+- The helper now writes by default to `%LOCALAPPDATA%\NetCardsPP\TestEvidence` and rejects a path equal to or inside the Android repository.
+- The Governance runner passes the active pack evidence directory to the helper.
+- Residual verification: PowerShell parser/runtime and Windows execution remain NOT RUN. Closure is limited to source-level path behavior; runtime acceptance remains pending.
