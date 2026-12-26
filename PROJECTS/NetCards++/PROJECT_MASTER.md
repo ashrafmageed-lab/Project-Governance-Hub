@@ -43,3 +43,6 @@
 - Android PR #1/#2 remain open Draft and unmerged; Android build, Room migration, and backup/restore tests remain unverified.
 - No application PR was merged; no GitHub Actions run; no real WhatsApp send; no deployment.
 - Next gate: correct PR #6 and verify on exact SHA, then continue Android data safety, then design the Android↔Backend sync contract.
+
+
+- Additional live finding: Backend PR #6 is on a parallel/diverged branch, not the continuation of PR #1→#2→#3. It is 45 commits behind the PR #3 tip and 8 behind the integration branch, with overlapping source files. Direct merge is prohibited until branch reconciliation is reviewed.
