@@ -634,3 +634,81 @@ This section is the required status separation for all findings recorded in this
 - No tests were run as part of this action. All relevant test statuses remain NOT RUN / DEFERRED; no PASS/FAIL/VERIFIED status is inferred.
 - Tomorrow's execution must be initiated by the owner/operator through the approved Test Packs runner after exact-SHA, branch, clean-tree, and evidence-root preflight. Reconcile any changed repository pins before execution.
 - No automatic execution was scheduled. GitHub Actions remain prohibited; CircleCI remains unauthorized. No application source, test source, or runner logic changed in this deferral update.
+
+
+## AUDIT-MASTER-001 — Phase 0 fresh repository/evidence inventory — 2026-12-26
+
+**Status: COMPLETE — READ-ONLY. Phase 1 NOT STARTED / OWNER DIRECTION REQUIRED.**
+
+### Scope and method
+- Read the current Governance Hub constitution, architecture, decisions, approvals, roadmap, risk register, execution log, project master, test register, test-pack manifest/README, and master audit protocol.
+- Read GitHub repository metadata, all-state PR inventories, branch heads, exact commit SHAs, recursive Git trees, selected build/dependency/configuration files, and PR base/head comparisons for Android, Backend, and Governance Hub.
+- Static source review only. No authorized local app checkout was available; local dirty/uncommitted state is UNKNOWN.
+- No application source, test source, migrations, workflows, branches, PR metadata, or deployment state was modified. No tests/builds/CI/Actions/CircleCI, deployed D1/Worker inspection, deployment, or WhatsApp sends were run.
+
+### Exact repository snapshots
+**Android — `ashrafmageed-lab/NetCards`**
+- Default branch `main`: `1a73065e1c480bf416fd1041f95e023f4c814473`.
+- PR #1 `audit/phase-1-safety-and-data-integrity`: `9693945b02ab85388ac6feb5e5f5689145f71c2c`.
+- PR #2 `security/encrypted-portable-backups`: `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
+- PR #3 `android/room-v2-backup-v3`: `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Unlinked branch candidate `audit-and-safety-fixes`: `3052a55618b46377250110e875469a73c63ab78f`.
+- PR #1 is 6 commits ahead / 0 behind main. PR #2 compared with current PR #1 is diverged (16 ahead / 1 behind), because its recorded base is the older PR #1 SHA `14b20cfe5886673734fb709a867ea0d7b47d9a47`. PR #3 is 32 ahead / 0 behind current PR #2 and changes 19 files.
+- PR #3 tree: 122 entries / 83 blobs; one Android app module; 12 Kotlin test source files / 49 `@Test` declarations counted statically; Room v1→v2 migration source and KSP schema export source present.
+- The PR #3 manifest still has no INTERNET permission; Android→D1 sync is not implemented. Tree contains Gradle wrapper properties but no wrapper scripts/JAR. No build, test, or schema generation was run.
+- `audit-and-safety-fixes` is 7 commits ahead of main, has no PR in the all-state PR inventory, and contains a `.circleci/config.yml`. It is an unlinked/orphan candidate only; no deletion or CircleCI execution is authorized.
+
+**Backend — `ashrafmageed-lab/netcards-whatsapp-automation`**
+- Default branch `master`: `2d0faa8c7a82b5f86ad0af72635d300bb37b7b3a`.
+- PR #1: `0241f9f80dd8db3fe72140e7915f9346b8f5cf17`.
+- PR #2: `06a85e7af466cac66f5ba05563555416c1b1460b`.
+- PR #3: `d297f1017351e26f471a3eaf73c09cd463803d69`.
+- PR #4: `a82413d04b951d23a8cfd1b5e0dbe37196f30b44`.
+- PR #5: `185117efd212a9724ac0bb4c11bddfb15ba737fd`.
+- PR #6: `51e29a9521d11f2718cbe4610a00d6f99da2d739`.
+- Gravity integration branch: `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- PR #7: `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
+- PR #2 vs current PR #1 diverges (28 ahead / 4 behind); PR #3 vs current PR #2 diverges (16 ahead / 1 behind). PR #4 and #5 are parallel children of older PR #3 ancestor `a594b432879fb6fd29ed3e57eabfd5bb35e58473), not the current PR #3 head.
+- Gravity integration remains 8 ahead / 0 behind master and 6 ahead / 43 behind PR #3. It remains a protected high-value source under APR-0006/DEC-0006 and must not be deleted, rewritten, or casually replaced.
+- PR #6 is a separate branch from master (5 ahead / 0 behind), not part of the PR #1→#2→#3 chain.
+- PR #7 is directly based on the Gravity integration SHA, 27 commits ahead / 0 behind, with 23 changed files. It remains Draft/open/unmerged.
+- PR #7 tree: 58 entries / 52 blobs; migrations 0001–0006; 15 Node `*.test.js` files, four standalone Python regression scripts, and one SQLite harness helper. `backend/package.json` has check/test and four Python scripts, no declared dependencies; `package-lock.json` is absent. `wrangler.toml.example` exists.
+- Worker entrypoint `backend/src/index.js` exports `fetch` only; no `scheduled()` or Queue consumer export is present in that entrypoint. This corroborates existing open outbound-trigger risks; no runtime behavior was executed or claimed.
+
+**Governance Hub — `ashrafmageed-lab/Project-Governance-Hub`**
+- Default `main`: `f3a05ed5d2fd4a9ec9e75baed1cd80fc852fdcdd`.
+- Active governance branch `governance/central-engineering-management-2026-12-26`: `610cb1b9269cea424acfb8cf35ecfc5189a7829a` at inventory start.
+- PR #3 is Draft/open/unmerged. The test deferral to 2026-12-27 is present in the branch manifest, README, register, and execution log.
+- All-state PR inventories show the application and Governance PRs are open/unmerged; no application merge was performed.
+
+### Source-of-truth matrix
+- Governance decisions/policies: Governance Hub `CONSTITUTION.md`, `DECISIONS.md`, `APPROVALS.md`, and `ARCHITECTURE.md`.
+- Android shipped baseline: Android `main`; proposed changes under review: Android PR #1→#2→#3 branches. None are merged.
+- Backend shipped baseline: Backend `master`; candidate implementation under review: PR #7 based on the preserved Gravity integration branch. None are merged.
+- Test inventory: Governance `TEST_REGISTER.md`; pack selectors and exact source pins: `TEST_PACKS/netcards-test-packs.json`; runner semantics: `TEST_PACKS/README.md` and `Invoke-NetCardsTestPack.ps1`.
+- No live production D1, Worker, Meta configuration, or local app checkout was inspected; those states remain UNKNOWN / NOT VERIFIED.
+
+### Prior finding disposition
+- Still open and corroborated by current PR #7 source inventory: autonomous outbound trigger missing; WhatsApp customer CONFIRM→issuance path incomplete; production card ingestion/encryption wiring incomplete; webhook recovery/operator workflow absent; payment settlement policy unresolved; key lifecycle and image/admin delivery contracts incomplete; local SQLite harness is not proof of D1 concurrency.
+- Android Room v1 destructive fallback remains on `main`; proposed PR #1/#2/#3 chain contains non-destructive migration/backup changes but is unmerged and unverified. Password-at-rest protection remains unresolved.
+- Sync remains unimplemented; no Internet permission exists in PR #3 and no Backend ingestion path exists.
+- Existing Gravity branch divergence/preservation risk remains open; no disposition changed.
+- No prior risk was closed based only on code presence.
+
+### Governance corrections made after inventory
+- Refreshed the Backend pack pin to PR #7 live head `4a92c0f4b066a68b6a16e009a2f3691b853363bf` and confirmed Android pin `7955e4f404614825311d8173f2d07cc827ab6bdf`.
+- Corrected stale Android/Backend pins and the stale `npm ci` summary in `TEST_REGISTER.md`; actual Backend package has no dependencies or lockfile.
+- Corrected the stale PR #7 source-review SHA in `TEST_REGISTER.md`.
+- These are Governance Hub documentation/manifest corrections only; no application repository or test source changed.
+
+### Test and release status
+- All test packs and manual gates remain NOT RUN / DEFERRED until 2026-12-27 under the owner's instruction.
+- No PASS/FAIL result was produced by this audit. No build, PowerShell parse, Android schema generation, D1/Worker integration, CI, deployment, or real WhatsApp send was run.
+
+### Phase 0 exit decision
+- Repository/branch/commit map: COMPLETE.
+- PR/branch dependency and divergence map: COMPLETE.
+- App/test/migration/runtime-entrypoint inventory: COMPLETE at static inventory level.
+- Governance/source discrepancies: RECORDED; stale test pins/command summary corrected.
+- Local working-tree state and live production resources: UNKNOWN / NOT INSPECTED, explicitly retained as limitations.
+- Phase 1 architecture/data-flow tracing: NOT STARTED. Stop here pending explicit owner direction.
