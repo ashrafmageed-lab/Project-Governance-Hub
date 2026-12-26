@@ -219,3 +219,9 @@
 - UX gap: encrypted JSON is shared as text/plain and restore is manual paste; restore cancel does not clear passphrase/text state.
 - This checkpoint is SOURCE AUDIT ONLY. No source edits/build/tests were performed. Do not mark Phase 1 complete.
 - Next sequence: (1) settle safe restore merge semantics; (2) design category/card UUID Room v1→v2 migration and schema export; (3) version backup payload and retain v2 compatibility; (4) validate every record before one atomic import; (5) add end-to-end backup/migration/replay tests; (6) independent security/QA review; (7) run exact-SHA Android test/build batch locally. Only after this gate proceed to the Android↔D1 sync contract.
+
+
+### Follow-up — stock import/export review (2026-12-26)
+- Text/file stock import uses a separate path from portable backup restore. Replace mode is not transactionally atomic and may proceed with only valid parsed rows after deleting existing AVAILABLE cards; see RISK-0035 and AUD-IMPORT-001.
+- Individual card export shares credential text as plaintext text/plain; it is not protected by BackupCrypto. DEC-0008 also requires a separate safe enforcement review of Android dispense/share customer paths.
+- A limited isolated SQLite reproduction confirmed the SQL-level partial-write behavior only; real Room tests remain NOT RUN.
