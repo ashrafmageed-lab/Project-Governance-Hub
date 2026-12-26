@@ -845,3 +845,10 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Evidence: current migration fixtures contain one/two card rows; MIGRATION_2_3 uses 256-row keyset batches.
 - Impact: no test evidence covers continuation across the batch boundary or preservation of all rows over multiple batches.
 - Mitigation: add a 257+ row fixture and assert exact count, IDs, stable UUIDs, status/timestamps and decryptability for every row. Test remains NOT RUN.
+
+### Review remediation status after exact-SHA source update
+- REV-AND-001: CODED / VERIFICATION PENDING. Fresh DB onCreate now marks cleanup complete; legacy upgraded DB still performs cleanup once. Checkpoint-busy path remains fail-closed and is not runtime-tested.
+- REV-AND-003: TEST SOURCE ADDED / NOT RUN. 257-row fixture crosses the 256-row batch boundary and checks all persisted fields/identities.
+- REV-AND-002: OPEN / RELEASE GATE. Generated Room schema JSON is still absent pending authorized KSP build.
+- REV-AND-004: OPEN. No PowerShell validation, Gradle build, KSP, tests or device restore has been run.
+- Exact-SHA verification batch prepared for Android commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad; no execution authorized/performed.
