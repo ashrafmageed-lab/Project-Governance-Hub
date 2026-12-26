@@ -78,10 +78,37 @@ foreach ($repoKey in @($pack.repositories)) {
     }
 }
 
+$environment = [ordered]@{
+    powershell = $PSVersionTable.PSVersion.ToString()
+    os = [Environment]::OSVersion.VersionString
+    git = "NOT FOUND"
+    node = "NOT FOUND"
+    npm = "NOT FOUND"
+    python = "NOT FOUND"
+    java = "NOT FOUND"
+}
+try { $environment.git = ((& git --version 2>&1 | Out-String).Trim()) } catch { }
+foreach ($toolName in @("node", "npm", "py", "python3", "python", "java")) {
+    $tool = Get-Command $toolName -ErrorAction SilentlyContinue
+    if ($null -ne $tool) {
+        try {
+            if ($toolName -eq "py") {
+                $versionText = (& $tool.Source --version 2>&1 | Out-String).Trim()
+            } else {
+                $versionText = (& $tool.Source --version 2>&1 | Out-String).Trim()
+            }
+            if ($toolName -in @("python3", "python", "py")) { $environment.python = "$toolName $versionText" }
+            elseif ($toolName -eq "java") { $environment.java = $versionText }
+            else { $environment[$toolName] = $versionText }
+        } catch { }
+    }
+}
+
 $summary = [ordered]@{
     project = $manifest.project
     packId = $PackId
     startedAt = (Get-Date).ToString("o")
+    environment = $environment
     manifestPath = $manifestPath
     githubActions = "NOT USED / PROHIBITED"
     circleCi = "NOT USED / NOT AUTHORIZED"
