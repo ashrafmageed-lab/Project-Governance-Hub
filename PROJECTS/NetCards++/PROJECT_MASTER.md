@@ -281,7 +281,7 @@
 
 ## APR-0011 — Android Room password encryption checkpoint — 2026-12-26
 - Owner approval: APR-0011 authorizes Android Room at-rest credential encryption and a safe legacy-data migration.
-- Android branch: android/room-v2-backup-v3; latest source commit: 79c6025f86598eac3690528a7916617df30bdb55; PR #3 remains Draft/open/unmerged.
+- Android branch: android/room-v2-backup-v3; latest source commit: 2a92f2b3c308d004fb870ae22780681fe532324a; PR #3 remains Draft/open/unmerged.
 - Room version 3 stores the existing password column as encrypted BLOB using AES-256-GCM and an Android Keystore per-install key. Ciphertext AAD binds to each card stable UUID.
 - MIGRATION_2_3 rebuilds only the cards table and preserves row IDs, category references, stable IDs, card status/timestamps, plan/name and indexes. Room v1 upgrades through v1→v2→v3. The migration checks row counts, authenticates every converted record and runs foreign_key_check.
 - First-open cleanup enables SQLite secure_delete, truncates WAL and VACUUMs once. Portable encrypted backup v3 remains unchanged; legacy v2 imports are explicitly confirmed and encrypted on local insert.
