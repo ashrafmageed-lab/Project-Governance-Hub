@@ -210,3 +210,12 @@
 - إذا تعذر التأكد من حداثة حالة السداد بسبب انقطاع Android أو مزامنة معلقة، يوقف الإرسال التلقائي ويحول التذكير للمراجعة بدل إرسال تذكير قد يكون خاطئًا.
 - المرجع التفصيلي: `FEATURE_SPECS/CUSTOMER_DELIVERY_PAYMENT_ARCHIVE_AND_REMINDERS.md`.
 - لا تبدأ هذه المرحلة قبل تدقيق Android backup/export/restore، واعتماد عقد المزامنة، وإكمال/تأمين دورة WhatsApp issuance. لا اختبارات أو تنفيذ مثبت حتى الآن.
+
+
+## Android Phase 1 checkpoint — backup/export/restore audit (2026-12-26)
+- Active chain reviewed: Android PR #1 `9693945b02ab85388ac6feb5e5f5689145f71c2c` → PR #2 `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`; both Draft/open/unmerged.
+- Confirmed protections: encrypted portable backup; explicit warning for legacy plaintext; consistent Room snapshot; atomic DAO restore; PR #1 removes destructive migration fallback on the proposed chain.
+- Blocking findings: repeated restore can duplicate categories/cards because local IDs are regenerated; malformed rows may be silently skipped; arbitrary card status values are accepted; no immutable UUIDs or backup version carrying stable identity; Room password fields remain plaintext at rest.
+- UX gap: encrypted JSON is shared as text/plain and restore is manual paste; restore cancel does not clear passphrase/text state.
+- This checkpoint is SOURCE AUDIT ONLY. No source edits/build/tests were performed. Do not mark Phase 1 complete.
+- Next sequence: (1) settle safe restore merge semantics; (2) design category/card UUID Room v1→v2 migration and schema export; (3) version backup payload and retain v2 compatibility; (4) validate every record before one atomic import; (5) add end-to-end backup/migration/replay tests; (6) independent security/QA review; (7) run exact-SHA Android test/build batch locally. Only after this gate proceed to the Android↔D1 sync contract.
