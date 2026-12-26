@@ -217,3 +217,14 @@
 - Safety decision: do not connect WhatsApp conversation input to issuance yet. Without an approved payment rule and a verified encrypted-card ingestion/key contract, doing so could issue stock that cannot be safely delivered or may be issued without the intended payment control.
 - No tests were run in this audit; it is a source-code review only. No GitHub Actions/CircleCI, deployment, real WhatsApp sends, merge, or Gravity changes.
 - Next gate: owner confirms whether a self-declared payment method is sufficient for immediate automatic issue or whether admin payment approval is required. In parallel, design the encrypted card-ingestion contract and image/admin delivery configuration; then implement the complete atomic customer journey and tests.
+
+
+## TASK-0011 — اعتماد Android كمصدر مخزون WhatsApp ومراجعة جاهزية المزامنة (2026-12-26)
+- Component: NC-ANDROID / NC-BACKEND / Architecture / DB / Security.
+- Owner decision: الكروت التي سيصرفها WhatsApp تصل إلى D1 من تطبيق Android عبر المزامنة.
+- Android source reviewed on `main`: `README.md`, `app/build.gradle.kts`, `AndroidManifest.xml`, `Entities.kt`, `CardsDao.kt`, `CardsDatabase.kt`, `CardsRepository.kt`, and `BackupManager.kt`.
+- Confirmed: Room `CardEntity.id` and `CategoryEntity.id` are local auto-generated Long keys; there is no immutable cross-installation card UUID. Backup restore creates new IDs and does not preserve card IDs. Room schema is version 1, `exportSchema=false`, and builder uses `fallbackToDestructiveMigration(dropAllTables=true)`. Manifest has no INTERNET permission although Retrofit/OkHttp dependencies exist. Card passwords are stored as plain String in the inspected Room entity and serialized into BackupManager JSON; final backup encryption call chain remains outside this review.
+- Backend PR #7 schema v1 expects TEXT card/category IDs and `password_ciphertext`; the reviewed backend branch has AES-256-GCM card-bound cipher helpers but no production Android inventory ingestion/encryption endpoint. This confirms the two sides do not yet have a compatible sync contract.
+- Required before implementation: stable immutable UUIDs; non-destructive Room migration and backup compatibility; authenticated versioned sync endpoint; idempotent per-record revisions/outbox; explicit conflict and deletion/tombstone rules; server-side encryption-on-ingest using card UUID as AAD; central eligibility only after server validation.
+- Governance DEC-0007 and ARCHITECTURE.md updated. No Android or Backend application source changed in this task. No tests/build/runner executed; no PASS claimed. No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp send, and protected Gravity branch untouched.
+- Next: complete the Android backup/export/restore call-chain audit and inspect prior Android PR branches/migrations; then draft the exact sync contract and review impact before creating an Android implementation branch.
