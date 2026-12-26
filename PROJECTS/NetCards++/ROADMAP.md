@@ -225,3 +225,14 @@
 - Text/file stock import uses a separate path from portable backup restore. Replace mode is not transactionally atomic and may proceed with only valid parsed rows after deleting existing AVAILABLE cards; see RISK-0035 and AUD-IMPORT-001.
 - Individual card export shares credential text as plaintext text/plain; it is not protected by BackupCrypto. DEC-0008 also requires a separate safe enforcement review of Android dispense/share customer paths.
 - A limited isolated SQLite reproduction confirmed the SQL-level partial-write behavior only; real Room tests remain NOT RUN.
+
+
+## Next Android implementation gate — Room v2 / backup payload v3
+- Design recorded in `FEATURE_SPECS/ANDROID_BACKUP_V3_AND_ROOM_V2_DESIGN.md`.
+- Implement on a new child branch from PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`; do not branch from main or alter existing PR branches.
+- Add stable UUIDs to categories/cards while retaining local Long IDs and foreign keys; Room v1→v2 migration must preserve every existing row and export schema JSON.
+- Encrypted envelope format v3 remains unchanged; decrypted payload changes from schema v2 to backupVersion 3.
+- Restore v3 is merge-only and UUID-idempotent; exact-match rows skip, conflicting same-UUID or unique-name rows reject the whole transaction.
+- Legacy v2 stays behind explicit plaintext warning; receipt fingerprint blocks exact replay only. Separate v2 exports cannot be safely deduplicated.
+- Fix replace-mode text import to validate all rows first and perform delete+insert in one Room transaction; reject invalid-row partial replacement by default.
+- Do not implement Android→D1 sync yet. Do not merge. All tests/builds remain pending until exact-SHA local execution.
