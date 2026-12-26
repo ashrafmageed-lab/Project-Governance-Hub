@@ -448,3 +448,8 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 - Added test source only. Tests/build/schema/device/CI NOT RUN.
 - No application data changed; no schema migration; no merge or deployment.
 - Next gate: independent source review and owner decision on actual admin export authorization. Test packs remain deferred and require explicit test-run authorization.
+
+### APR-0010 — Android credential export PIN gate (2026-12-26)
+- Owner-approved and coded on the existing Android implementation branch: require current administrator PIN before every category export and pre-purge export; fail closed when no PIN is configured; require current PIN before changing an existing PIN.
+- This is an Android local export control only. Backend/WhatsApp autonomous customer delivery remains unchanged and requires no owner action.
+- Status: CODED / NOT VERIFIED. Build, tests and device validation remain deferred; do not merge until evidence and independent review.
