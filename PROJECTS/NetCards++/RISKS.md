@@ -386,3 +386,11 @@
 - Python overlap candidate preserved: direct-SQL retry/quarantine script versus production-function JS tests. Migration scopes differ across Python scripts (0001–0002, 0001–0005, 0001–0006). Real D1/Worker runtime remains unverified because tests use local SQLite harness or standalone SQLite.
 - Remaining system work: complete assertion-level overlap adjudication, define canonical namespace and lifecycle for historical AUD records, materialize pack manifests/selectors and runner wiring, and execute separate exact-SHA Android/Backend batches on approved local environment.
 - No test was run. All 96 Backend artifacts remain NOT RUN. No CI, merge, deployment or customer message.
+
+
+### RISK-0041 mitigation progress — cross-repository overlap and namespace review
+- Status: SOURCE INVENTORY + METHOD-TO-ID MAPPING + INITIAL OVERLAP CLASSIFICATION COMPLETE / TEST-SYSTEM EXECUTION AND PACK IMPLEMENTATION OPEN.
+- Canonical namespace is now documented: NC-AND/NC-BE are executable Test IDs; TEST-000x are suite umbrellas; AUD-* are audit/requirement/evidence records; PACK-* are selectors.
+- Initial overlap decisions are recorded in TEST_REGISTER. All candidates are preserved; no tests retired/deleted. Backend direct-SQL Python scenarios and local SQLite production-function tests are explicitly distinguished by layer and migration head.
+- \`NC-BE-WEBHOOK-002\` remains a source-history mapping mismatch. Android DAO issue/undo and legacy restore/MessageTemplate call-site reviews remain open.
+- Pack membership is proposed only. No manifest, runner, or executable pack has been implemented; no tests were run. Overall risk remains OPEN.
