@@ -81,3 +81,7 @@
 
 - Follow-up in Draft PR #7: multi-event Webhook normalization and sequential per-event processing added while retaining Gravity's atomic unique insert claim. Individual event hashes remain stable across batch composition. New batch tests were added but not run. Latest head `b0c07e56d26d3fef95b063098c9e72c92bfd51d9`; 9 commits ahead / 0 behind Gravity; PR remains Draft and unmerged.
 - Webhook liveness remains open: PROCESSING may stick after worker crash. No unsafe reclaim was added; fenced recovery and atomic side-effect checkpoints remain required.
+
+
+
+- Operations follow-up in PR #7 exposes retry schedule and dead-letter metrics/filter in API/dashboard; manual requeue remains intentionally absent. Python operations regression fixture updated but NOT RUN. Latest PR #7 head `84bfcd473ebf18152f7e1d29be8c14b2da90ae1a`, 13 commits ahead / 0 behind Gravity; Draft/open/mergeable, not merged.
