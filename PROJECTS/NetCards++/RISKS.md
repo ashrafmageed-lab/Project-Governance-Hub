@@ -403,3 +403,9 @@
 - Current selector implementation is command-granular, not individual-Test-ID granular. PACK-DATABASE/CONTRACT/CRITICAL run full-suite supersets; individual IDs remain NOT_INDIVIDUALLY_CLASSIFIED.
 - PowerShell validation and all pack executions remain NOT RUN. The script must be syntax/runtime checked on a Windows PowerShell host before owner use.
 - Android device instrumentation/Drive roundtrip/schema review, Backend real D1/Worker integration/scheduling, and NC-BE-WEBHOOK-002 history adjudication remain open. Risk remains OPEN; no PASS evidence exists.
+
+
+### RISK-0041 — test-runner audit correction (2026-12-26)
+- Corrected Backend working directory to `backend/` after inspecting the actual PR changed-file paths and package manifest.
+- Removed `npm ci`: no dependencies are declared and no package lockfile exists at the audited Backend head. This avoids a known failing or mutating install step.
+- Exact helper path confirmed for Android. Remaining issue is PowerShell syntax/runtime validation and execution on the owner's Windows machine; risk remains OPEN.
