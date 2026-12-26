@@ -1027,3 +1027,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Review finding REV-AND-004 (P2 verification): no independent Room/KSP compiler result, build result, Robolectric result, PowerShell validation or physical-device restore evidence exists. Source review cannot close the implementation.
 - PR #3 has no submitted reviews or inline review threads at this checkpoint; remains Draft/open/unmerged. No source code or user data was changed during this review. No tests/build/CI/merge/deployment/WhatsApp sends occurred.
 - Next action is to prepare an exact-SHA Windows verification batch and keep all tests NOT RUN until the owner separately authorizes execution.
+
+### APR-0011 review remediation and exact-SHA test pack preparation
+- Fixed REV-AND-001 in source: a newly created database now marks legacy cleanup complete in onCreate, so onOpen does not run unnecessary WAL checkpoint/VACUUM on a fresh installation. Existing databases upgraded from plaintext still run the one-time cleanup path. This is CODED / NOT RUN.
+- Added NC-AND-CRYPT-009 source test: migrates 257 cards across the 256-row keyset boundary and checks every card's stable UUID, name, password, plan, status, issuedAt and createdAt. NOT RUN.
+- Added fresh-database callback test and isolated per-test cleanup preference markers. NOT RUN.
+- Updated Windows verification script `scripts/verify-room-v2-backup-v3.ps1`: mandatory external exact-SHA argument; checks branch, exact SHA and clean worktree; checks project Gradle version; runs KSP schema generation, all unit/Robolectric tests and debug assembly; captures logs, summary and generated Room schema outside the repository; does not use GitHub Actions or CircleCI.
+- Exact Android test-batch SHA: `4d63aef786ef83c2ef2de03a64f867e3d2820cad`. Command from repository root: `.scripts/verify-room-v2-backup-v3.ps1 -ExpectedCommitSha 4d63aef786ef83c2ef2de03a64f867e3d2820cad`.
+- Script was not executed or PowerShell-parsed. No Gradle/KSP/build/tests/CI/device run occurred. All test statuses remain NOT RUN.
+- REV-AND-002 remains OPEN: no generated Room schema JSON exists until KSP runs. REV-AND-004 remains OPEN: no build/test/device evidence. Checkpoint-busy behavior remains fail-closed in code and needs a deliberate failure/recovery test.
+- Android PR #3 remains Draft/open/unmerged. Latest source commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad. No user data access/change, merge, deployment or WhatsApp send.
