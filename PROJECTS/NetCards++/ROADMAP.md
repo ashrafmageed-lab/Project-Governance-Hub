@@ -478,7 +478,7 @@ The remediation sequence, dependencies, acceptance gates and owner decisions are
 
 
 ## 2026-12-27 — source remediation checkpoint under APR-0012
-- Android Phase 4 follow-on source remediation written for AUD-AND-005/006/007/008: lifecycle PIN relock, bounded strict-UTF8 text import, background backup crypto/JSON, and atomic full reset. Latest Android PR #3 head: 032313564cf2fdf55edba6f9ffcfda0931f3c767. Status: CODED / VERIFICATION PENDING.
+- Android Phase 4 follow-on source remediation written for AUD-AND-005/006/007/008: lifecycle PIN relock, bounded strict-UTF8 text import, background backup crypto/JSON, and atomic full reset. Latest Android PR #3 head: d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd. Status: CODED / VERIFICATION PENDING.
 - Backend PR #7: fixed conversation session event-fence projection and connected runtime configuration validation to Worker request entry. Latest Backend head: 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c. Status: CODED / VERIFICATION PENDING.
 - Next source-only priority: independent source review of the newly modified files; inspect and remediate remaining safe, unambiguous Android/Backend defects without crossing owner policy boundaries.
 - Blocked pending prerequisites/decisions: customer order/payment authorization semantics; card ingestion encryption/key lifecycle; scheduled dispatcher and compliant template/media composition; delivery-status archive and unmatched callback recovery; Android↔D1 sync; production configuration/secret provisioning.
