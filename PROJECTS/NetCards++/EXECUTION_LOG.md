@@ -380,3 +380,14 @@
 - Clarified PLAN-001..PLAN-015 are feature acceptance requirement IDs, not Test IDs. They must map to canonical tests; no one-to-one test creation is allowed without demonstrating a gap.
 - No application files or test files changed; no test/build was run. No CI, merge, deployment, or WhatsApp send.
 - Tomorrow's computer session is reserved for the Android exact-SHA local verification batch only; backend remains a separate component and must not be mixed into Android results.
+
+
+## VER-TEST-GOV-0002 — Live test inventory and no-overlap audit (2026-12-26)
+- Audited Android PR #3 head `b25841766ae917a8840995db3d8c672df879ab6e`, Backend PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`, and Governance PR #3 head `83947c4e7040d7ee5bb1ec75ee78c6b437a9910b`.
+- Android inventory: 11 `app/src/test` files / 48 JUnit methods plus one instrumentation file / one method. Backend inventory: 15 Node test files / 92 `node:test` declarations plus four standalone Python SQLite/assertion scripts. Backend package scripts were inspected; `npm test` does not run the Python scripts.
+- Confirmed current test ID map is incomplete. `NC-BE-WEBHOOK-002` points to a concurrent FAILED-event retry case not present in the current webhook integration test file. The register also mixes broad TEST-000x suite entries, NC-AND/NC-BE IDs, and AUD-prefixed requirement/audit records without a complete canonical mapping.
+- Overlap review: `outbound_retry_failures.py` is an overlap candidate with production-path JS retry/quarantine tests, but it uses raw SQL and migrations 0001–0005 while the JS harness uses production functions/current migration chain. `outbound_queue.py` and `reservation_concurrency.py` provide separate multi-thread SQL race scenarios and are not equivalent to sequential production-function tests. No tests were removed.
+- Android DEC-0008 scope review required: DAO dispense/undo tests remain in source although customer fulfillment is WhatsApp-only. No deletion or behavior change was made.
+- Runner blocker: Android exact-SHA PowerShell script requires `gradlew.bat`, but the audited Android tree has no root `gradlew.bat` or `gradlew`. The script will stop before Gradle unless its invocation is corrected or wrapper launchers are added. No runner change made.
+- No tests/builds executed; no PASS/FAIL results produced. No source code changed. No GitHub Actions/CircleCI, merge, deployment or real WhatsApp send.
+- Inventory status: source tree and package commands inventoried; canonical Test ID mapping, duplicate adjudication, pack manifests and runner wiring remain IN PROGRESS / NOT IMPLEMENTED.
