@@ -182,3 +182,13 @@
   3. Define image media source and admin notification recipient/configuration. Existing queue/composer path is incomplete for those outputs.
 - Next implementation must place reservation, issuance, order/session state, audit, and idempotent outbound records in one atomic DB transaction; preserve cardId-bound decryption; never reissue because of send failure/unknown outcome.
 - No tests or runtime checks were run in this source audit. No merge, deployment, real sends, or GitHub Actions.
+
+
+## Phase gate — Android inventory synchronization to D1 (owner decision: 2026-12-26)
+- Approved direction: Android is the inventory source for WhatsApp stock; it synchronizes to Backend/D1.
+- Current state: DESIGN/AUDIT REQUIRED; no sync implementation exists and no application code changed in this checkpoint.
+- Gate A — Android data safety: trace backup/export/restore call chain; inspect active PR chain and historical Room schema; design immutable category/card UUIDs; replace destructive migration fallback only with complete forward migrations and fixture-backed restore tests.
+- Gate B — Sync contract: define authenticated device identity, protocol version, batch limits, per-record revisions/idempotency, server acknowledgements, retry/outbox state, conflict handling, and deletion/tombstone semantics. Preserve Offline operation.
+- Gate C — Backend ingestion: add an authenticated D1 inventory ingestion path; validate category/card identities and uniqueness; encrypt password at ingestion with AES-256-GCM and card UUID AAD; never log plaintext; keep incoming records unavailable until validation succeeds.
+- Gate D — End-to-end proof: test fresh install, old database upgrade, backup/restore, duplicate batch replay, interrupted network, stale revision conflict, category rename/delete, Android local issue, central WhatsApp reservation/issue race, and no double issue. Every run tied to exact SHA. No GitHub Actions.
+- Do not merge, deploy, enable real sending, or introduce paid services without owner approval.
