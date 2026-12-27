@@ -63,3 +63,5 @@
 
 - TASK-0034 follow-up: أضيف حاجز إضافي يمنع استعادة رسالة قديمة إذا وُجد حدث محادثة أحدث مكتمل لنفس العميل حتى لو لم يتغير last_event_id؛ أضيف NC-BE-WEBHOOK-RECOVERY-003، المصدر فقط وNOT RUN. Backend SHA: fc6b0078529ee13f07e7ab377212afa727d0d8f9.
 - TASK-0035 follow-up: تم تصحيح موضع اختبارات BackupDocumentIO داخل كلاس Robolectric الموجود؛ Android SHA الحالي 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c؛ لم يتم تشغيلها.
+
+- Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
