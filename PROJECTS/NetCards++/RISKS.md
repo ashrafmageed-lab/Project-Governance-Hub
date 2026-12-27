@@ -925,3 +925,14 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Expected effect: removes full inventory materialization and repeated per-category filtering from this statistics path. It does not by itself prove measured startup/render performance.
 - Required verification: Room/KSP query validation and tests for empty category, available/issued/trash counts, multiple categories, reactive invalidation after insert/status/soft-delete/restore, and parity with previous behavior. Test/build/performance measurement remain NOT RUN.
 - Status: SOURCE MITIGATED / VERIFICATION PENDING.
+
+
+## RISK-AND-HISTORY-LIST-SCALING-001 — القوائم الإدارية غير محدودة الحجم (2026-12-27)
+
+- Component: NC-ANDROID / Room queries / UI memory / sensitive inventory handling.
+- Severity: P2 scalability and responsiveness.
+- Evidence before mitigation at Android PR #3 SHA `7ed774641255392e538088b20db8de3b8725b483`: HistoryViewModel fetched issued-card results and filtered by category in Kotlin, so category-specific views materialized issued rows from unrelated categories. Category cards, Trash, and unfiltered issued history are also exposed as full-list Flow queries; Compose LazyColumn virtualizes row composition but does not prevent Room from materializing the full result list in memory.
+- Source mitigation at Android PR #3 HEAD `5ebc35c5d3680295511a6455f82dcc6f66c983b6`: history search and optional category predicate now execute in one Room SQL query; the ViewModel no longer filters the complete issued-card list in Kotlin. Deterministic secondary ordering by card ID was added.
+- Residual scope: selected-category card list, Trash list, and unfiltered issued history remain unbounded; export intentionally materializes the selected export set. No Paging 3 dependency or schema/index migration was introduced.
+- Required next review: determine practical supported inventory size, inspect all list actions (delete/restore/export/undo), then design bounded keyset paging or explicit incremental loading without changing ordering, selection, bulk actions, or export completeness. Measure memory/latency only under a separately authorized verification batch.
+- Status: PARTIALLY MITIGATED / VERIFICATION PENDING. No tests/build/performance measurement run.
