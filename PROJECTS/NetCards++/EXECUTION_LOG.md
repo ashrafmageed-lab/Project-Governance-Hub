@@ -193,3 +193,11 @@
 - Validation: source and final test content inspected read-only. No test/build/syntax check, npm install/ci, GitHub Actions, CircleCI, D1 operation, Worker runtime, Cron activation, WhatsApp send, merge, or deployment.
 - Classification: CODE CHANGED / REGRESSION ADDED / NOT RUN. TEST-0015 remains NOT RUN. Exact-SHA test execution requires separate owner approval; D1 concurrency must not be inferred from the local SQLite harness.
 - No changes were made to the protected base branch or Governance Hub project policy; only the four owning governance records are updated below.
+
+
+## TASK-0018 — Additional CAS context defect found during regression design
+- Date: 2026-12-27.
+- During read-only review of the newly added TEST-0015 fixture, a separate pre-existing source defect was identified in `backend/src/conversation_transaction.js`: `loadContext()` returns `{ session: row, revision }` while `commitConversationEvent()` reads `context.lastEventId`. The selected database field is nested as `context.session.last_event_id`, so the current read resolves to undefined and is bound as NULL in the session CAS.
+- For a session with a non-NULL prior `last_event_id`, the CAS update therefore matches no row, causing retries and ultimately `retry_later`. This is a source-level deduction from the exact branch code; no test was run to reproduce it.
+- TEST-0015 deliberately seeds `last_event_id = NULL` to isolate the approved random-selection behavior. This makes the test useful for the selector and whole-row linkage, but it does not validate a normal existing session's prior-event CAS.
+- No production code change was made for this additional defect because it is outside APR-0012's narrow approved scope. Recorded as RISK-0014; separate owner approval is required before fixing it and adding a non-NULL previous-event regression.
