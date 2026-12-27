@@ -253,3 +253,9 @@
 - Scope: no commands rerun; no source changes, npm installation, CI, GitHub Actions, CircleCI, D1/Worker production access, Cron, real WhatsApp sends, commits to Backend, PR merge, or deployment.
 - Governance: TEST-0018 added; TEST-0015's execution state advanced to PASS — EVIDENCE-CORROBORATED on this SHA; RISK-0015 closed only for the missing archive-inspection evidence. RISK-0007 and RISK-0014 retain live D1/runtime limitations.
 - PR #7 remains Draft/open/unmerged. No merge, staging activation, production, or deployment authorization is implied.
+
+
+### TASK-0022 source readback addendum
+- Read the exact-SHA source for `backend/test/webhook_idempotency_integration.test.js` from commit `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Confirmed the test checks `ORDER BY RANDOM()` is present and FIFO ordering absent; the selected card ID, username, ciphertext, and plan all match one stored fixture row; one card is issued, two remain available; order linkage, outbound rows, processed event, completed session, revision increment, and updated `last_event_id` are asserted.
+- Test limitation: no statistical distribution/uniformity test and no live D1/concurrent production request proof. This does not change the evidence classification or authorize production.
