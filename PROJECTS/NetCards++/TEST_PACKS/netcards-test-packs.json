@@ -12,7 +12,7 @@
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
       "branch": "feat/backend-reconcile-gravity-2026-12-26",
-      "commit": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca"
+      "commit": "6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7"
     }
   },
   "executionPolicy": {
@@ -341,7 +341,7 @@
   "lastSourceReview": {
     "date": "2026-12-27",
     "androidHead": "3c2f8750ac079676df18b53349787651ef9496ab",
-    "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
+    "backendHead": "6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
     "note": "Android category stats use a lightweight Room projection; history filtering is database-side; Compose lists use stable IDs and progressive LIMIT 100/+100. TASK-0025 moves import parsing/export formatting off Main and delays credential export materialization until after PIN. TASK-0026 changes text import to lazy line iteration with 100,000-line, 64 KiB/line and 10 MiB character guards, with failures surfaced before repository replace/append transactions. Backup and full-set export/restore still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false."
   }
