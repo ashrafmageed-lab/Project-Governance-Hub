@@ -269,8 +269,9 @@ The following duplicate historical headings were consolidated without deleting t
 - Severity: High / business-policy decision before real customer dispensing.
 - Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `validateReservationInput` validates allowed method names and `reserveCard` stores `payment_method_claim`; no settlement proof/verification is part of this function.
 - Impact: if customer confirmation is treated as paid status, a card may be issued without confirmed receipt of funds.
-- Required action: owner must decide whether the system is intentionally trust-based/manual-review or requires verified payment integration/admin approval before issuance. Do not infer payment success from the selected method. No paid provider or payment integration without explicit owner approval.
-- Status: OPEN / OWNER DECISION REQUIRED / NO IMPLEMENTATION.
+- Owner decision: option A approved under DEC-0009 / APR-0014; the system may automatically reserve and issue after the customer's method declaration. Preserve the claim as a claim; do not record settlement without separate evidence. No paid provider or payment integration is approved.
+- Required action: implement idempotent atomic customer order/issue and retain separate settlement semantics.
+- Status: POLICY DECIDED / IMPLEMENTATION AND VERIFICATION PENDING.
 
 ## RISK-0042 — Android inventory cannot yet be safely synchronized to D1
 - Components: NC-ANDROID / NC-BACKEND / DB / Security.
