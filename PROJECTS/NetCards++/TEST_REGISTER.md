@@ -1095,3 +1095,15 @@ No test source, selector, pack command, or test result was changed by registerin
 - DAO source cases: `CardsDaoRobolectricTest.searchIssuedCards_appliesSearchAndCategoryFilterInDatabase` and `categoryAndTrashQueriesRespectLimitsWithoutTruncatingTheirCounts`.
 - Android source SHA: `dfe34481a2568026264f25c3f63255db8dde326c`.
 - No test, build, KSP, Compose UI, performance or device run. All results remain NOT RUN.
+
+
+### TASK-0025 — Android import/export responsiveness and credential gate (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-IMPORT-UI-001 | UI/Responsiveness | Verify text parsing runs off Main for pasted and file imports; verify large valid/invalid inputs do not block Compose interaction or trigger ANR. | TASK-0025 / RISK-AND-IMPORT-EXPORT-RESOURCE-001 | REQUIRED / NOT RUN |
+| NC-AND-EXPORT-PIN-004 | Security/UI | Verify pending export state contains only category/export metadata before PIN; no credential query/decryption/formatting occurs before successful PIN; cancel/wrong/missing PIN never invokes share; correct PIN fetches the complete intended export once. | TASK-0025 / APR-0010 | REQUIRED / NOT RUN |
+| NC-AND-EXPORT-RESOURCE-001 | Performance/Memory | Measure full-set export peak heap and latency at supported inventory sizes; confirm generation occurs off Main and remains complete. | TASK-0025 / RISK-AND-IMPORT-EXPORT-RESOURCE-001 | PROPOSED / NOT RUN |
+| NC-AND-BACKUP-RESOURCE-001 | Performance/Recovery | Measure backup v3 export/restore peak heap, allocation and latency at maximum supported inventory; validate fail-closed behavior at byte/card limits and restore compatibility. | TASK-0025 / RISK-AND-IMPORT-EXPORT-RESOURCE-001 | PROPOSED / NOT RUN |
+
+- Android source SHA: `bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed`.
+- No tests/build/KSP/CI/PowerShell/runtime/performance/device checks were run. All rows remain NOT RUN; test authorization remains false.
