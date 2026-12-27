@@ -826,15 +826,28 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Status: CODED / VERIFICATION PENDING.
 - Category and pre-purge export now require the existing administrator PIN after the credential warning and before opening the Android share chooser. Missing PIN fails closed and points the owner to Settings.
 - Existing PIN changes require the current PIN first; this closes the direct settings reset path that would otherwise bypass the export gate.
-- Residual security risk: current PIN is four digits, PBKDF2-derived in SharedPreferences, without persistent failed-attempt throttling or Android Keystore-bound protection. The gate is a local access barrier, not a server-side identity or role system; a compromised/rooted device or extracted preference store is outside this control.
+- Residual security risk: PIN remains four digits and PBKDF2-derived in SharedPreferences without Android Keystore/HMAC integrity protection. Persistent progressive failed-attempt throttling is now source-coded under TASK-0048, but remains unverified. The gate is a local access barrier, not a server-side identity or role system; a compromised/rooted device or modified/extracted preference store can bypass the counter, and the throttle does not prevent offline brute-force of an extracted PIN hash.
 - Customer delivery is unaffected and remains Backend/WhatsApp-only. No PIN is requested for automated customer fulfillment.
 - Verification: build, UI tests, device test and manual export scenarios NOT RUN. Keep the finding unverified until evidence is collected.
 
 ## APR-0010 follow-up — export payload handoff defect corrected in source
 - Initial PIN-gate code cleared the pending export payload before PIN success, preventing successful sharing. Corrected in Android commit 780d1823645910fe7121414f51c24b3157c2bf24 by retaining a separate pending payload and clearing it on success/cancel/missing PIN.
 - Source-level control-flow inspection confirms the intended handoff; runtime verification remains NOT RUN.
-- PIN detail correction: SettingsRepository currently derives the four-digit PIN hash with PBKDF2-HMAC-SHA256 at 120,000 iterations and stores the result in SharedPreferences. No persistent throttling or Android Keystore binding is implemented.
+- PIN detail correction: SettingsRepository derives the four-digit PIN hash with PBKDF2-HMAC-SHA256 at 120,000 iterations and stores the result in SharedPreferences. TASK-0048 adds persistent throttling in the same preference store; Android Keystore/HMAC binding remains unimplemented.
 - Status remains CODED / VERIFICATION PENDING, not VERIFIED.
+
+
+## RISK-AND-PIN-THROTTLE-001 — Persistent failed-attempt throttling is source-coded but not yet verified
+- Component: Android / PIN authentication / local credential export and app-unlock gates.
+- Severity: MEDIUM. Status: CODE CHANGED / SOURCE RE-FETCH VERIFIED / VERIFICATION PENDING.
+- Android branch: `android/room-v2-backup-v3`; PR #3 head at this checkpoint: `f1879b8a9c546558656cc0192185dd039d42e8ae`.
+- The repository now persists failed-attempt count and monotonic cooldown deadline in SharedPreferences. The fifth consecutive wrong PIN starts 30 seconds; subsequent failures after each expired delay escalate to 60, 120, 240, 480, then a 600-second cap. Attempts during an active cooldown are rejected without incrementing the counter. A correct PIN or newly assigned PIN resets the counter. No permanent lock state is encoded.
+- Time handling: cooldown uses `SystemClock.elapsedRealtime()`; `Settings.Global.BOOT_COUNT` detects reboot and re-arms the current tier rather than allowing elapsedRealtime reset to erase an active cooldown. Stored deadlines are clamped to the 600-second maximum. The UI displays the remaining seconds and disables keypad input while locked. All three current PIN entry call sites (app unlock, category credential export, and Settings PIN change) provide the countdown callback. Category export PIN derivation is moved to `Dispatchers.Default`.
+- Persistence-failure behavior: if SharedPreferences commit fails, the current process receives a fail-closed 600-second in-memory fallback. This fallback cannot guarantee persistence across process death when storage itself is failing.
+- Residual limits: attempt state is not authenticated with a Keystore-backed HMAC or encryption. A rooted/compromised device or modified app preferences can clear/change it. The four-digit PBKDF2 hash remains susceptible to offline enumeration if extracted. If BOOT_COUNT is unavailable, stale elapsed deadlines are conservatively capped at 600 seconds; exact time elapsed while powered off cannot be reconstructed from a monotonic clock.
+- Source tests added and registered as `NC-AND-AUTH-007..012`: persistence/repository recreation, reboot re-arm, success reset, maximum delay/no permanent lockout, corrupted deadline cap, and new-PIN reset. All are WRITTEN / NOT RUN.
+- No Android build, KSP, Robolectric, UI, emulator/device, PowerShell, CI, backup/restore, or performance verification was run. APR-0012 remains in force.
+- Next verification must run the targeted PIN repository tests plus the existing PIN/export/UI regression cases on the exact SHA after separate owner authorization; no broad unrelated test rerun is implied.
 
 ## AUD-AND-001 / RISK-0001 — Android Room password-at-rest encryption checkpoint (APR-0011)
 - Status: CODED / VERIFICATION PENDING — NOT CLOSED.
