@@ -14,7 +14,7 @@
 | 2 | تدقيق Android العميق | COMPLETED / findings recorded |
 | 3 | تدقيق Backend وخطة المعالجة | COMPLETED / remediation plan recorded |
 | 4 | إصلاحات المصدر ضمن النطاق المعتمد | IN PROGRESS / verification pending |
-| 5 | استكمال Backend وWhatsApp customer journey | BLOCKED BY OPEN RISKS / policy and prerequisites |
+| 5 | استكمال Backend وWhatsApp customer journey | IN PROGRESS / auto-issuance source coded; delivery and verification gates remain |
 | 6 | تصميم وتنفيذ المزامنة الآمنة Android↔D1 | BLOCKED UNTIL OWNERSHIP/CONTRACT GATES |
 | 7 | الاختبارات والتكامل والفشل والاستعادة | NOT AUTHORIZED AT PRESENT |
 | 8 | التشغيل التجريبي ثم مراجعة واعتماد المالك | NOT STARTED / owner approval required |
@@ -35,12 +35,14 @@
 
 ### Backend — PR #7
 الفرع: `feat/backend-reconcile-gravity-2026-12-26`  
-آخر SHA: `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`
+آخر SHA: `7b2ce910c0200455c9694beb8b478efbddb3920b`
 
 - إصلاح إسقاط `last_event_id` في قراءة جلسة المحادثة.
 - ربط التحقق من إعدادات التشغيل الآمن بمدخل Worker، وجعل `APP_ENV` الافتراضي production.
-- ما زال مطلوبًا: trigger تلقائي للطابور، مسار CONFIRM→order/reservation/issue، تشفير ingestion وإدارة دورة المفاتيح، سياسة نافذة WhatsApp والقوالب والوسائط، تسوية حالات التسليم غير المطابقة، واستعادة Webhooks بأمان.
-- وفق DEC-0009 / APR-0014، اختيار العميل لوسيلة الدفع يكفي لبدء الحجز والصرف التلقائي دون انتظار الإدارة؛ لكنه يظل إقرارًا لا إثبات تحصيل. يجب ألا تسجل المنظومة التسوية المالية دون دليل مستقل. التنفيذ المصدرّي لا يزال مطلوبًا والتحقق مؤجلًا.
+- تم تنفيذ مسار مصدرّي أولي لـCONFIRM: اختيار وسيلة دفع جديدة في PAYMENT_METHOD يطلق D1 batch لحجز الكارت وإنشاء Order وصرفه وربط ذلك بملكية Webhook وCAS للجلسة وOutbox. مفتاح Idempotency مشتق من providerEventId. نفاد المخزون لا ينشئ طلبًا أو يصرف كارتًا.
+- DEC-0009 / APR-0014 مطبق على مستوى المصدر: وسيلة الدفع إقرار العميل وليست إثبات تحصيل، ولا يتم تسجيل settlement.
+- ما زال مطلوبًا: مراجعة مستقلة دقيقة للمعاملة، اختبارات تزامن D1 بعد تفويض منفصل، trigger تلقائي للطابور، توصيل dispatch الفعلي للنص والصورة، تشفير ingestion وإدارة دورة المفاتيح، سياسة نافذة WhatsApp والقوالب والوسائط، تسوية حالات التسليم غير المطابقة، واستعادة Webhooks بأمان.
+- الحالة: CODED / VERIFICATION PENDING؛ لا يعني ذلك أن العميل يستلم الرسالة أو بيانات الكارت فعليًا.
 
 ## بوابات المزامنة
 لا يبدأ صرف مركزي من مخزون Android قبل:
