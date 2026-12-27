@@ -41,10 +41,12 @@
 
 ## RISK-0007 — Random whole-card selection across every issuance path
 - Component: NC-BACKEND.
-- Status: OPEN / PARTIALLY ADDRESSED; CUSTOMER PATH HAS A CONFIRMED FIFO DEFECT.
-- `orders.js::reserveCard` uses `ORDER BY RANDOM()` and its regression verifies the selected card ID, username, ciphertext, and plan remain linked to the same stored row. TEST-0013 passed on the exact PR #7 SHA and the evidence archive was inspected.
-- However, the actual WhatsApp self-service issuance path in `conversation_transaction.js::commitConversationEvent` independently selects the card using `ORDER BY cards.created_at ASC, cards.id ASC` (FIFO). This is the path reached after a customer declares a payment method and triggers `plan.autoIssue`.
-- Therefore the random-selection requirement is not satisfied end-to-end. The existing random-selection test covers `reserveCard` only; it does not assert the WhatsApp auto-issue query. The customer issuance path needs a narrowly scoped source fix and a regression that exercises the actual auto-issue transaction while checking all fields stay tied to the chosen card ID. No fix is authorized or applied in this review.
+- Status: CODE CHANGED / REGRESSION ADDED / VERIFICATION PENDING.
+- `orders.js::reserveCard` already uses `ORDER BY RANDOM()` and has a regression checking card ID, username, ciphertext, and plan remain linked to one stored row.
+- Owner-approved PR #7 implementation commit `6aae5c8fb922811f5c350f8de8cd049fcf7c8b6b` changes the actual WhatsApp self-service path in `conversation_transaction.js::commitConversationEvent` from FIFO ordering to `ORDER BY RANDOM()` inside the existing atomic UPDATE-by-selected-card-ID flow.
+- Added regression `WhatsApp automatic issuance randomly selects one whole available card record atomically` in `backend/test/webhook_idempotency_integration.test.js`. It exercises `commitConversationEvent`, asserts the random selector is used and FIFO is absent, then checks the issued order's card ID, username, ciphertext, plan, status, and order linkage all belong to the same row; it also checks one issued card, two remaining available cards, one order, and the paired outbound rows.
+- Final implementation branch head: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`.
+- The new regression and all existing tests are NOT RUN on this SHA. Keep this risk open until an owner-authorized exact-SHA test batch passes and the D1 concurrency implications are separately reviewed. No merge, deployment, D1 operation, Cron activation, or real WhatsApp send is authorized.
 
 
 ## RISK-0008 — Webhook async error boundary and D1 test harness fidelity
