@@ -217,3 +217,10 @@ Status: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED. No sou
 - The helper still runs KSP schema generation, Android JVM/Robolectric tests, and assembleDebug when invoked. It was NOT invoked; tests/build/PowerShell remain unauthorized.
 - Source-level structural inspection only. No PowerShell parser/runtime check was performed.
 
+ 
+## TASK-0042 — Room schema evidence status reporting correction (2026-12-27; source-only)
+- Continued review of the Android exact-SHA helper after TASK-0041.
+- Found that it reported Room schema JSON as GENERATED whenever any JSON file existed under app/schemas, even if the preceding KSP schema task failed. This could misrepresent stale pre-existing schema files as freshly generated.
+- Updated the helper to report KSP SUCCEEDED only when the KSP task exits 0; if KSP fails, copied schema files are explicitly labelled UNVERIFIED. Missing files/directories are also reported without implying success.
+- No KSP, PowerShell, tests, build, or device checks were run. Source review only.
+
