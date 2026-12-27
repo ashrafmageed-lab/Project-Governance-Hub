@@ -76,3 +76,11 @@
 - الحالة: APPROVED (implementation and regression-test authoring only).
 - النطاق: في نفس فرع PR #7 الحالي، تغيير اختيار الكارت داخل `backend/src/conversation_transaction.js::commitConversationEvent` من FIFO إلى `ORDER BY RANDOM()` مع الحفاظ على الحجز الذري وتحديث/ربط سجل واحد بواسطة card ID؛ وإضافة regression داخل `backend/test/webhook_idempotency_integration.test.js` لمسار WhatsApp auto-issue الفعلي للتحقق من عشوائية الاستعلام وترابط ID وusername وciphertext وplan والحالة والطلب.
 - لا تشمل الموافقة تشغيل أي اختبار أو build أو تثبيت حزم أو CI أو عمليات D1 أو تفعيل Cron أو إرسال WhatsApp حقيقي أو merge أو deploy. أي اختبار لاحق يحتاج تفويضًا مستقلًا مربوطًا بـCommit SHA محدد.
+
+
+## APR-0013 — PR #7 conversation session last-event CAS repair and organized regression
+- Date: 2026-12-27.
+- الحالة: APPROVED (bounded implementation and regression-test authoring only).
+- النطاق: في نفس فرع PR #7 الحالي، إصلاح إرجاع `lastEventId` من `loadContext()` بحيث يطابق قيمة `conversation_sessions.last_event_id` الفعلية، وإضافة/توسيع regression لمسار WhatsApp auto-issue باستخدام جلسة قائمة لها previous non-NULL event ID، والتحقق من نجاح CAS وتحديث revision وlast_event_id مع اكتمال الصرف وربط سجل الكارت بالكامل.
+- تنظيم الاختبار: تسجيله بمعرّف ثابت ضمن Backend Integration / Webhook Conversation Transaction / Auto-Issue، وإدراجه لاحقًا في حزمة الاختبارات المجمعة. لا يعني ذلك تشغيله الآن.
+- لا تشمل الموافقة تشغيل الاختبارات أو syntax checks أو build أو تثبيت الحزم أو CI أو D1 أو Cron أو إرسال WhatsApp حقيقي أو merge أو deploy. أي تشغيل لاحق يحتاج موافقة منفصلة مرتبطة بـCommit SHA كامل.
