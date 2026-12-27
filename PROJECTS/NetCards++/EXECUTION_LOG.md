@@ -1413,3 +1413,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Added Room transactional getBackupSnapshotWithinLimits(maxCategories, maxCards): it checks category/card COUNT(*) values before materializing full category/card lists, then reads the snapshot within the same Room transaction.
 - BackupManager.createBackupJson now uses the guarded snapshot method and serializes compact JSON instead of pretty-printed JSON, reducing avoidable whitespace and intermediate allocation. Existing payload version 3 and encryption envelope remain unchanged.
 - Added NC-AND-BACKUP-IO-002 source regression for count-limit refusal. Android head: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb. No Room/Gradle/Robolectric/KSP/device verification.
+
+### TASK-0037 — Restore/export UTF-8 byte-limit preflight (source only; NOT RUN)
+- BackupManager now counts UTF-8 bytes without allocating a duplicate full-size ByteArray before enforcing the encrypted envelope and decrypted payload caps. Export payload size validation uses the same bounded counter.
+- The counter rejects malformed surrogate sequences and stops as soon as the configured byte cap is exceeded.
+- Added NC-AND-BACKUP-IO-003 for oversized restore envelope rejection before JSON parsing. Android SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d. No tests/build/KSP/device checks.
