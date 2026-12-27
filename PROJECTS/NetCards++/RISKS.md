@@ -1083,3 +1083,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - No test/build/KSP/PowerShell/CI/device/SAF/Drive verification. Do not mark VERIFIED FIX until the authorized exact-SHA pack and physical restore gate complete.
 - Other reviewed restore properties: Room v3 and legacy v2 import methods are transaction-scoped and merge-only; source review did not identify a confirmed partial-commit path. Runtime rollback remains unverified.
 - Residual memory risk remains: JSON parsing, encryption/decryption, and import materialization are not streaming.
+
+## TASK-0044 — Whole-card integrity and stock ledger acceptance
+- New owner-approved invariant: random selection chooses one complete existing card record; credentials/plan/category and other linked fields must remain tied to the same stable card identity. Field-level randomization or mixing records is prohibited.
+- Issuance, card-state transition, order link, and inventory movement must be atomic/idempotent. Audit must identify the card and operation without logging plaintext credentials.
+- Remaining stock must be reconcilable from authoritative card states and movement history. A standalone counter must not become a second source of truth.
+- Added acceptance criteria PLAN-016..019 to the Al-Bahri feature spec. Backend implementation remains blocked by Android backup/restore and secure inventory-sync prerequisites. No tests executed.
