@@ -34,7 +34,7 @@
 **قاعدة الفهرس:** هذا الملف للفهرسة والحالة العامة فقط. لا تُنسخ إليه تفاصيل القرارات أو المخاطر أو التنفيذ أو الاختبارات؛ تُحدّث الملفات المالكة أعلاه.
 
 ## الحالة الحالية — 2026-12-27
-- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `d8c27d9581060e8cfe7e530ef6d02e196ba4db81`.
+- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `45aae913d87af3a04b95955c5bea9ef4b6713e91`.
 - Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
 - Governance PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/Project-Governance-Hub/pull/3); هذه التحديثات نفسها ما زالت على فرع المراجعة.
 - آخر تفويض للمصدر: APR-0012 يسمح بمواصلة تعديلات المصدر والتوثيق، ويستثني الاختبارات والبناء وCI والتحقق التنفيذي. APR-0013 يجيز توحيد وتنظيف وثائق الحوكمة ودمج المهارات فقط.
