@@ -1060,3 +1060,10 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - التحقق: تمت مراجعة هيكل العناوين ومعرفات المخاطر بعد التوحيد؛ لم يتم تشغيل أي اختبار تطبيق أو بناء أو PowerShell أو CI.
 - الاختبارات: NOT RUN / DEFERRED بموجب APR-0012. لا PASS جديد.
 - لم يتم تغيير Android أو Backend، ولم يتم الوصول إلى بيانات مخزون أو D1، ولم تُرسل رسائل أو يُنشر إنتاج.
+
+
+### TASK-0015 follow-up — final governance receipts
+- Added APR-0013 documentation-only approval and reflected it in the Project Master index.
+- Final follow-up commits: APPROVALS `3a0393cd383a010d4aee087c4d8ac69aa3c50d97`; Governance README `9877bcc9f08e5560fe42685cd51ab2e772e9b499`; CHANGELOG `19d3bd8db3eb18cf00bae65d82539eeeffa574a7`; PROJECT_MASTER APR-0013 status `08fdb8ac1fa92d541e482c15e187046b6dfc5b4d`.
+- Governance PR #3 description replaced with a current-state summary and links to the canonical skills and execution records. PR remains Draft/open/unmerged; current head before this final log receipt was `08fdb8ac1fa92d541e482c15e187046b6dfc5b4d`.
+- No tests/build/CI/PowerShell/runtime/device checks were run. No application repository was changed in TASK-0015.
