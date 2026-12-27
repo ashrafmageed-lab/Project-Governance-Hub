@@ -1063,3 +1063,14 @@ No test source, selector, pack command, or test result was changed by registerin
 - Android source head: d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd.
 - Backend source head: 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
 - All affected test cases retain status NOT RUN / DEFERRED. Source-level review is not test evidence and must not be promoted to PASS or VERIFIED.
+
+
+### TASK-0022 — Android history database-side filtering (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-HIST-001 | Database/Query | Verify issued-card search and optional category filter are applied by Room SQL; category A results exclude category B, blank search still respects category, and AVAILABLE rows never appear. | TASK-0022 / RISK-AND-HISTORY-LIST-SCALING-001 | SOURCE ADDED / NOT RUN |
+
+- Test source: `app/src/test/java/com/example/cardsmanager/data/CardsDaoRobolectricTest.kt`, method `searchIssuedCards_appliesSearchAndCategoryFilterInDatabase`.
+- Android source SHA: `5ebc35c5d3680295511a6455f82dcc6f66c983b6`.
+- Required verification: Room/KSP query compilation; execute NC-AND-HIST-001; verify HistoryViewModel updates on search and category changes; verify ordering when issuedAt ties; compare blank-query behavior with the previous all-issued behavior. All NOT RUN.
+- Broader list scalability tests for category list, Trash, and unfiltered history remain proposed/required after paging design. No PASS is claimed.
