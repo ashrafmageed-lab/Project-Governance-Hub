@@ -159,3 +159,15 @@
 - لا توسع هذه الموافقة بوابة الميزة القائمة: FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md يحدد المرحلة A للمواصفات والمراجعة المصدرية فقط، ويمنع تعديل Android/Backend source قبل إغلاق بوابة Android backup/restore/schema/physical-device، كما يشترط جاهزية Android plan data وإغلاق متطلبات المزامنة الآمنة قبل تنفيذ Backend.
 - لا تسمح هذه الموافقة بتشغيل اختبارات أو Build أو CI أو PowerShell أو Runtime checks أو D1 حي أو WhatsApp sends أو Cron أو نشر أو دمج أو خدمات مدفوعة. APR-0012 وAPR-0016 وبقية الدستور تظل نافذة.
 - أي بدء لاحق لتعديل Backend source يتطلب أولًا إثبات إغلاق البوابة السابقة أو قرار مالك صريح مستقل يغير ترتيبها بعد عرض المخاطر والآثار؛ لا يُستنتج ذلك من اعتماد المسودة الحالية.
+
+
+## APR-0020 — مراجعة جاهزية Android والمزامنة قبل ميزة المبنى البحري
+- الحالة: APPROVED / SOURCE-ONLY READINESS REVIEW.
+- التاريخ: 2026-12-27.
+- موافقة المالك: «جهز مسودة للخطوة ونفذ»؛ التفويض يخص إعداد وتنفيذ مراجعة مصدرية لمدى جاهزية Android والمزامنة، ولا يجيز تنفيذ الميزة نفسها.
+- Android baseline: PR #3، branch `android/room-v2-backup-v3`، HEAD `f384d7310b3f9ad43eb4f8cba21e1262532899a0`، base `security/encrypted-portable-backups` @ `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
+- Backend baseline: PR #7، branch `feat/backend-reconcile-gravity-2026-12-26`، HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60`، base `integration/reconcile-pr1-pr2-pr3-2026-12-26` @ `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- المسموح: قراءة مصدر Android لمسارات plan وRoom migration والنسخ الاحتياطي والاستيراد والتصدير ووجود/غياب مكونات المزامنة؛ وقراءة Backend schema والتشفير والـrouter وواجهات المخزون؛ ومقارنة النتائج بالمواصفة المعتمدة وDEC-0007/0008/0010؛ وتوثيق النتائج في ملفات الحوكمة المالكة.
+- الممنوع: أي تعديل في مصدر Android أو Backend أو الاختبارات أو migrations أو الإعدادات؛ تشغيل اختبارات أو Build أو KSP أو PowerShell أو CI أو Runtime؛ الوصول إلى D1 أو قراءة سجلات/كروت فعلية؛ اختبار جهاز؛ تغيير branch أو SHA أو حالة PR؛ الدمج أو النشر أو تفعيل Cron أو إرسال WhatsApp حقيقي أو استخدام خدمة مدفوعة.
+- لا يغير هذا التفويض ترتيب مراحل المواصفة `BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md` ولا يغلق بوابة Android backup/restore/schema/physical-device أو بوابات مزامنة الملكية والأمان. تبقى APR-0012 وAPR-0016 وAPR-0018 وبقية الدستور نافذة.
+- نتيجة هذه المراجعة لا تُعد اختبارًا ناجحًا ولا إثباتًا تشغيليًا؛ أي تنفيذ لاحق يحتاج تفويضًا مستقلًا بعد إغلاق البوابات أو قرار مالك صريح يغير ترتيبها بعد عرض المخاطر.
