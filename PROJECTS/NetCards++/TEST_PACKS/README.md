@@ -67,3 +67,4 @@
 - Latest source heads: Backend dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7; Android 817489e463b48c9e5665857cbfc25408a9caebc0. Execution remains NOT AUTHORIZED.
 
 - NC-BE-WEBHOOK-RECOVERY-003: stale-event regression for a later committed conversation message when session last_event_id did not advance. NOT RUN.
+- Android audited head updated after source-only test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c.
