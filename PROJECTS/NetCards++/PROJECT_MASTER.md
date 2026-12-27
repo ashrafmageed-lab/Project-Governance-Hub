@@ -67,3 +67,5 @@
 - Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
 
 - TASK-0036: أضيف فحص COUNT داخل معاملة Room قبل تحميل كل بيانات النسخة، واستُخدم JSON مضغوط دون تغيير إصدار النسخة أو التشفير. أضيف NC-AND-BACKUP-IO-002؛ المصدر فقط وNOT RUN. Android SHA: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb. لا تزال عملية إنشاء/استعادة النسخة كاملة في الذاكرة وليست Streaming.
+
+- TASK-0037: أصبح فحص حدود UTF-8 في إنشاء واستعادة النسخة يحسب الحجم دون إنشاء نسخة ByteArray كاملة قبل التحقق، ويرفض surrogate غير صالح. أضيف NC-AND-BACKUP-IO-003؛ المصدر فقط وNOT RUN. Android SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d. يظل التشفير وتحليل JSON الكامل في الذاكرة.
