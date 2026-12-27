@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd"
+      "commit": "7ed774641255392e538088b20db8de3b8725b483"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
@@ -339,9 +339,9 @@
   },
   "lastSourceReview": {
     "date": "2026-12-27",
-    "androidHead": "d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd",
+    "androidHead": "7ed774641255392e538088b20db8de3b8725b483",
     "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "Backend customer auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher were reviewed at this exact source head. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
+    "note": "Android category statistics now use a lightweight Room aggregate projection; Backend auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher remain reviewed at their pinned heads. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
   }
 }
