@@ -62,3 +62,4 @@
 - TASK-0035: خُفّض استهلاك الذاكرة في قراءة ملف النسخة المشفرة بإزالة نسخة byte-array إضافية، وأضيف تحقق مسبق لحجم UTF-8 ورفض surrogate غير صالح قبل الكتابة. أضيف NC-AND-BACKUP-IO-001؛ المصدر فقط وNOT RUN. Android SHA: 817489e463b48c9e5665857cbfc25408a9caebc0. ما زال إنشاء/استعادة JSON الكامل في الذاكرة غير محلول.
 
 - TASK-0034 follow-up: أضيف حاجز إضافي يمنع استعادة رسالة قديمة إذا وُجد حدث محادثة أحدث مكتمل لنفس العميل حتى لو لم يتغير last_event_id؛ أضيف NC-BE-WEBHOOK-RECOVERY-003، المصدر فقط وNOT RUN. Backend SHA: fc6b0078529ee13f07e7ab377212afa727d0d8f9.
+- TASK-0035 follow-up: تم تصحيح موضع اختبارات BackupDocumentIO داخل كلاس Robolectric الموجود؛ Android SHA الحالي 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c؛ لم يتم تشغيلها.
