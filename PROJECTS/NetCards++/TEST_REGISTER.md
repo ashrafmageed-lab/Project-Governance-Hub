@@ -256,3 +256,22 @@
 - Test paths changed: `backend/test/delivery_status.test.js` and `backend/test/webhook_idempotency_integration.test.js`.
 - Status: CODE CHANGED / REGRESSION ADDED / **NOT RUN**. The previous approved batch applies only to SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3` and does not authorize tests on this new SHA.
 - Acceptance requires a separately authorized exact-SHA test batch. No GitHub Actions, CircleCI, D1/Worker runtime, Cron, WhatsApp send, merge, or deployment.
+## TEST-0020 — Monotonic delivery-status guards against stale SENT events
+- Stable test ID: `NC-BE-DELIVERY-STATUS-MONOTONIC-001`.
+- Component: NC-BACKEND / WhatsApp delivery status and admin reconciliation.
+- PR: Backend #7, OPEN / DRAFT / NOT MERGED.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Exact candidate/tested SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Source files: `backend/src/delivery_status.js`, `backend/src/index.js`.
+- Regression files: `backend/test/delivery_status.test.js`, `backend/test/webhook_idempotency_integration.test.js`.
+- Coverage:
+  1. Unit-level delivery status transition guard.
+  2. Normal Webhook path: stale SENT must not downgrade an outbound row already FAILED.
+  3. Admin reconciliation path: stale SENT must preserve FAILED and must not resend.
+- Exact reported invocation from `backend`:
+  `node --test --test-name-pattern="applies delivery status by provider message id and preserves monotonic guards|stale SENT webhook cannot downgrade a FAILED outbound message|admin reconciliation of a stale SENT event preserves FAILED outbound status" test/delivery_status.test.js test/webhook_idempotency_integration.test.js`
+- Reported execution: once; 3 executed / 3 PASS / 0 FAIL; TAP `1..3`, `# pass 3`; exit code 0; duration 7.370s; stderr empty. Reported worktree was detached at the exact SHA and clean before/after.
+- Evidence classification: **PASS — OPERATOR-REPORTED / RAW EVIDENCE NOT YET REVIEWED**. The raw logs/metadata/archive are not currently available for independent inspection. Do not label this EVIDENCE-CORROBORATED or independently audited.
+- Authorization: no exact-SHA execution authorization was located in APPROVALS.md during this pass. Record this gap; do not infer approval from implementation approval or a previous SHA's test approval.
+- Repeat policy: do not rerun these three cases on the same unchanged SHA solely to reproduce the reported result. If later source changes affect these paths, define a new exact-SHA test batch and obtain explicit authorization.
+- Limitations: this local test result does not prove live Cloudflare D1 concurrency, production Worker behavior, provider delivery, full customer issuance, or production readiness. No GitHub Actions/CircleCI, D1/Worker runtime, Cron, real WhatsApp send, merge, or deployment is implied.
