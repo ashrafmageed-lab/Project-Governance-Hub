@@ -1674,3 +1674,34 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Manual physical-device tests also remain BLOCKED / NOT RUN because no device session is available. Their canonical IDs are recorded in TEST_REGISTER.md before any future execution.
 - Global test policy remains disabled; this is only the scoped APR-0018 exception. No GitHub Actions, CircleCI, PowerShell, full Test Pack, Backend, D1, WhatsApp, production, source modification, merge, or PR-state operation occurred.
 - Next prerequisite: provide a clean checkout at the exact authorized SHA, compatible Gradle/Android SDK, and an isolated Android device with dummy inventory. Recheck branch/head/clean tree before any retry. Do not rerun PIN tests NC-AND-AUTH-013..017.
+
+
+## TASK-0052 — Al-Bahri Backend repair task accepted; source-readiness review (2026-12-27)
+### Approval and pinned baselines
+- Owner accepted the task draft with «تعتمد المسودة ابدا»; approval is recorded as APR-0019 and is limited to starting the existing feature-spec Phase A source review. It does not override the explicit Android/synchronization gates.
+- Backend PR #7 live metadata: OPEN / DRAFT / UNMERGED; branch `feat/backend-reconcile-gravity-2026-12-26`; HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60`; base `integration/reconcile-pr1-pr2-pr3-2026-12-26` @ `7651def287e6d3d41fdab966d69f441c54a66dec`.
+- Android PR #3 source reviewed at exact HEAD `f384d7310b3f9ad43eb4f8cba21e1262532899a0`; PR remains OPEN / DRAFT / UNMERGED.
+- Approved feature specification: `FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md`, blob `15720598c563d119a568ae5bc213eba85aaacd6c`.
+
+### Source findings — Android plan readiness
+- `Entities.kt` blob `56a7eeb977eed822a47a792be2dda2025c179dde`: `CardEntity.plan` exists as a plain String with default empty value; it is not an enum or constrained canonical value.
+- `CategoriesScreen.kt` blob `a7613a37acb696309c895bf4bd91ee0dbd68783c`: Add Card dialog labels plan optional and accepts free text (example 5GB), rather than restricting input to canonical `5 GB` / `10 GB` values.
+- `CardsRepository.kt` blob `c7d31f6add22a9471e77497ec2d80dec208ee77a`: add/import paths trim and persist the supplied plan without canonical allow-list validation.
+- `CardTextParser.kt` blob `d5c9c74962782d1725aec3270e7f34007a8556e8`: import parser accepts a free-text third field or caller-supplied default plan.
+- `BackupManager.kt` blob `c90a5cd53495cf21af7c926cd035ecb7063a2020`: backup v2/v3 paths serialize and restore the plan string. This is source evidence of field preservation logic, not proof of successful migration or physical backup/restore.
+- `CardsDatabase.kt` blob `029420ca22ffca681ff409d7fd9fbbb317dc1945`: Room schema version 3; migration 2→3 copies the plan value while rebuilding encrypted cards. Generated Room schema and runtime migration remain unverified.
+- No live inventory or card records were queried. Actual stored plan spellings, whitespace/case variants, empty values, and counts remain UNKNOWN; do not normalize or migrate data based on assumptions.
+
+### Source findings — Backend plan representation
+- At Backend HEAD, migration `0001_initial.sql` defines `cards.plan TEXT NOT NULL DEFAULT ''`, but `orders` has no plan column and `conversation_sessions` has no selected-plan field.
+- Current migrations `0005_outbound_retry_backoff.sql` and `0006_atomic_conversation_outbox.sql` do not add plan persistence to orders or sessions.
+- `orders.js` blob `7a04e24913808c66c0f2a849a4a056a3685465ea` does not validate plan, filter cards by plan, persist plan on order, or include plan in idempotency comparison.
+- `conversation_transaction.js` blob `feee668aef8d5966ab1656731a271caf8a6fd1cb` has no plan-selection session state and auto-issue filters only category + AVAILABLE.
+- The feature spec requires one category `المبنى البحري` with canonical plans `5 GB` and `10 GB`; do not reinterpret existing Android seeded floor categories as these plan values.
+
+### Gate and outcome
+- Feature specification Phase A is source/documentation only. Its Phase B Android backup/restore + Room schema + physical-device SAF/Drive gate remains OPEN; Phase C Android plan readiness and secure inventory-sync prerequisites remain unresolved. Phase D explicitly places Backend implementation after those gates.
+- Therefore this task has started as source-readiness review only. No Android or Backend source was modified; no migration was authored; no tests/build/CI/PowerShell/runtime/device/D1/WhatsApp/Cron operation was run.
+- No test IDs were created or executed in this review. Existing APR-0012 global execution restrictions remain; APR-0017/0018 are unrelated scoped Android exceptions only.
+- Classification: TASK DRAFT ACCEPTED / PHASE A SOURCE REVIEW COMPLETE / ANDROID PLAN CANONICALIZATION OPEN / BACKEND IMPLEMENTATION BLOCKED / TESTS NOT RUN.
+- Next allowed step: document the source-readiness findings and wait for the existing Android gate and sync prerequisites to close. Any proposal to bypass that sequence must be presented as a separate owner decision with its risks before source modification.
