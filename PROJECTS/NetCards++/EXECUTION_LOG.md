@@ -1136,3 +1136,26 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Final Backend commit: `7c042a3c33b773eb38f775083c84772236969dc9`; final PR #7 head checked from GitHub: `7c042a3c33b773eb38f775083c84772236969dc9`.
 - Updated Governance current source pins in RISKS, ROADMAP, TEST_REGISTER, TEST_PACKS README and manifest. Manifest still explicitly has `testsAuthorized=false` / `NOT_AUTHORIZED`.
 - No tests, build, static check, CI, PowerShell, runtime, D1, or device checks were run. These are source corrections only; all behavior remains VERIFICATION PENDING.
+
+
+## TASK-0019 — ربط Scheduled Outbound Dispatcher بمسار Worker مع تعطيل التشغيل (2026-12-27)
+
+- التفويض: إصلاحات مصدرية وتوثيق فقط بموجب APR-0012؛ لا تشغيل اختبارات أو بناء أو CI أو PowerShell أو Runtime/D1 أو إرسال حقيقي أو نشر.
+- المستودع: `ashrafmageed-lab/netcards-whatsapp-automation`، الفرع `feat/backend-reconcile-gravity-2026-12-26`، PR #7.
+- التغييرات:
+  - `backend/src/outbound.js`: إضافة `listDueOutboundTextMessageIds` لاختيار دفعة محدودة بحد أقصى 50 (القيمة الافتراضية 10)، مع احترام status/retryability/next_attempt_at/max_attempts/lease expiry/delivery_uncertain.
+  - يقتصر الاختيار على CUSTOMER_TEXT، ويشترط أن يكون العميل داخل نافذة 24 ساعة وفق `customers.last_seen_at`. لا تُرسل الرسائل خارج النافذة؛ لا يوجد template path بعد.
+  - رسائل الطلب المرتبطة بـ`wa-event:<providerEventId>` لا تُرسل قبل تسجيل رد المحادثة المرتبط بالحدث بحالة SENT/DELIVERED/READ.
+  - `backend/src/index.js`: إضافة scheduled() وrunScheduledOutbound؛ يستخدمان Cloud API الرسمي، claim/result leases، card AES-GCM decryptor وcustomer text composer. معالجة الدفعة تسلسلية ومحدودة.
+  - لا تُدرج رسائل CUSTOMER_IMAGE ضمن الاختيار؛ تبقى في الطابور إلى أن يتوفر media resolver ومسار إرسال صورة معتمد.
+  - `backend/wrangler.toml.example`: `WHATSAPP_SEND_ENABLED=false` و`OUTBOUND_DISPATCH_ENABLED=false`، وإعداد Cron مكتوب كتعليق فقط. لم يتم تفعيل Cron في أي بيئة.
+- Backend commits ضمن TASK-0019:
+  - `daa9245e9a296a833df9d4802560772d47717cd2` — due text candidate selection.
+  - `7e1a68a250fe86e6941688c52db316b0b8075440` — Worker scheduled dispatcher wiring.
+  - `a762b1275160a1eaba8a2d97154f81a8d65e478d` — exclude empty conversation replies.
+  - `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a` — fail-closed flags and commented Cron configuration.
+- Backend PR #7 current HEAD: `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`.
+- الحالة: CODED / VERIFICATION PENDING / NOT ACTIVATED. وجود scheduled() في المصدر لا يعني أن Cron يعمل؛ إعداد Cron ما زال معلقًا، والإرسال معطل بعلمين مستقلين.
+- القيود المتبقية: لا image media resolver؛ لا template dispatch خارج 24 ساعة؛ card ingestion/encrypt-before-persist/key lineage غير مكتمل؛ لا إثبات D1 concurrency أو Worker runtime.
+- Governance: تحديث RISKS وROADMAP وTEST_REGISTER وTEST_PACKS README والـmanifest. الاختبارات تظل NOT AUTHORIZED.
+- لا تغيير في Android. لا D1 حي، لا WhatsApp sends، لا نشر أو دمج أو خدمة مدفوعة.
