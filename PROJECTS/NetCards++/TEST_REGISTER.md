@@ -1121,9 +1121,9 @@ No test source, selector, pack command, or test result was changed by registerin
 ### TASK-0027 — pasted backup classification guard (NOT RUN)
 | Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
 |---|---|---|---|---|
-| NC-AND-BACKUP-UI-001 | UI/Responsiveness/Security | Verify pasted backup text above 14 MiB is rejected before JSON classification; accepted text is trimmed/classified off Main; encrypted and explicitly confirmed legacy restore paths preserve existing restore behavior. | TASK-0027 / RISK-AND-IMPORT-EXPORT-RESOURCE-002 | REQUIRED / NOT RUN |
+| NC-AND-BACKUP-UI-001 | Unit/Security/Input Guard | `BackupManagerRobolectricTest::pastedBackupClassification_rejectsOversizedEnvelopeBeforeJsonParsing` rejects text above 14 MiB before JSON parsing and still recognizes malformed encrypted-envelope markers so they cannot silently fall back to legacy plaintext. Main-dispatcher behavior remains source-reviewed, not proven by this unit test. | TASK-0027 / RISK-AND-IMPORT-EXPORT-RESOURCE-002 | ACTIVE / NOT RUN |
 
-- Android source SHA: `3c2f8750ac079676df18b53349787651ef9496ab`.
+- Android source SHA: `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`.
 - No tests, build, KSP, CI, PowerShell, runtime, performance or device checks were run. Test authorization remains false.
 
 ### TASK-0028 — Webhook quarantine recovery (NOT RUN / NOT IMPLEMENTED)
@@ -1138,7 +1138,16 @@ No test source, selector, pack command, or test result was changed by registerin
 ### TASK-0029 — redacted Webhook event inspection (NOT RUN)
 | Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
 |---|---|---|---|---|
-| NC-BE-WEBHOOK-INSPECT-001 | API/Security/Operations | Verify admin authentication, allow-listed status filters, default/max result limits, stable metadata fields, and absence of raw payload/customer text/secrets from the response. | TASK-0029 / RISK-BE-WEBHOOK-RECOVERY-0001 | SOURCE ADDED / NOT RUN |
+| NC-BE-WEBHOOK-INSPECT-001 | Integration/API/Security | `webhook_idempotency_integration.test.js::admin webhook event inspection is authenticated, bounded, and redacts raw payload` verifies Bearer admin auth, status allow-list, 500→100 cap, event metadata/hash, and omission of raw payload/customer text. | TASK-0029 / RISK-BE-WEBHOOK-RECOVERY-0001 | ACTIVE / NOT RUN |
 
 - Backend source SHA: `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
 - No tests, build, CI, D1 runtime or Worker checks were run. Test authorization remains false.
+
+
+### TASK-0030 — Exact test-source placement and pack attribution (NOT RUN)
+- Android test source: `app/src/test/java/com/example/cardsmanager/data/BackupManagerRobolectricTest.kt`.
+- Backend test source: `backend/test/webhook_idempotency_integration.test.js`.
+- Canonical IDs remain in this register only; PACK-ANDROID/PACK-BACKEND/PACK-DATABASE/PACK-CONTRACT/PACK-CRITICAL are selectors, not duplicate test definitions.
+- New/updated cases are included by existing platform globs. `NC-BE-WEBHOOK-INSPECT-001` is explicitly added to PACK-CRITICAL.
+- Android exact SHA: `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`; Backend exact SHA: `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
+- All execution results remain NOT RUN; testsAuthorized=false.
