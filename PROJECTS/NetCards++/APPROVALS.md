@@ -84,3 +84,11 @@
 - النطاق: في نفس فرع PR #7 الحالي، إصلاح إرجاع `lastEventId` من `loadContext()` بحيث يطابق قيمة `conversation_sessions.last_event_id` الفعلية، وإضافة/توسيع regression لمسار WhatsApp auto-issue باستخدام جلسة قائمة لها previous non-NULL event ID، والتحقق من نجاح CAS وتحديث revision وlast_event_id مع اكتمال الصرف وربط سجل الكارت بالكامل.
 - تنظيم الاختبار: تسجيله بمعرّف ثابت ضمن Backend Integration / Webhook Conversation Transaction / Auto-Issue، وإدراجه لاحقًا في حزمة الاختبارات المجمعة. لا يعني ذلك تشغيله الآن.
 - لا تشمل الموافقة تشغيل الاختبارات أو syntax checks أو build أو تثبيت الحزم أو CI أو D1 أو Cron أو إرسال WhatsApp حقيقي أو merge أو deploy. أي تشغيل لاحق يحتاج موافقة منفصلة مرتبطة بـCommit SHA كامل.
+
+
+## APR-0014 — إعداد حزمة Backend Integration على PR #7
+- Date: 2026-12-27.
+- الحالة: APPROVED (test-package organization and governance documentation only).
+- النطاق: تنظيم حزمة Backend من ستة أوامر موجودة بالفعل في backend/package.json، وإدراج TEST-0015 ضمن تشغيل npm test عبر نمط test/*.test.js، وتثبيت خطة الحزمة على المرشح 21112a5a42c141529b4cf44024f6c2f79195bdf3 بانتظار إعادة التحقق من HEAD قبل أي تشغيل.
+- لا تشمل الموافقة تشغيل أي اختبار أو syntax check أو build، ولا تثبيت الحزم أو CI أو D1 أو Worker أو Cron أو إرسال WhatsApp حقيقي أو commit/merge/deploy.
+- أي تشغيل لاحق يتطلب موافقة مستقلة صريحة على SHA نهائي محدد ونطاق الأوامر والبيئة.
