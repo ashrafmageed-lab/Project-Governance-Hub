@@ -207,3 +207,13 @@ Status: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED. No sou
 - The four Android default floor categories are existing seed data and must not be deleted or silently reinterpreted as the approved new parent category. The approved new flow uses one category المبنى البحري and a plan field, not separate 5GB/10GB categories.
 - DEC-0009 / APR-0014 now resolves the payment-method declaration: one of the allowed methods triggers automatic reservation/issuance without admin approval; it remains only a customer declaration and is not settlement evidence.
 - Implementation remains blocked by the feature specification's Android backup/restore gate and the separate secure inventory-sync prerequisites. PLAN-001..PLAN-015 remain acceptance requirements, not canonical Test IDs.
+
+ 
+## TASK-0041 — Android exact-SHA verification helper integrity repair (2026-12-27; source-only)
+- Audited scripts/verify-room-v2-backup-v3.ps1 on Android branch android/room-v2-backup-v3.
+- Confirmed the file contained a second appended copy of the script after the first exit 0. The duplicate body hard-coded stale SHA fefbd9ed6913ec48a5f3bffc7a660ffe1f173d13, bypassing the mandatory ExpectedCommitSha parameter on that duplicate copy and making the file structurally invalid.
+- Removed the duplicate appended body. The helper now has one CmdletBinding/param block and accepts only the caller-supplied exact 40-character SHA.
+- Found the EvidenceRoot containment guard built its prefix with a doubled literal backslash, which could fail to recognize a repository-local subdirectory. Replaced it with Path.DirectorySeparatorChar/AltDirectorySeparatorChar normalization and a single-separator canonical root prefix; also normalized the default LOCALAPPDATA subpath.
+- The helper still runs KSP schema generation, Android JVM/Robolectric tests, and assembleDebug when invoked. It was NOT invoked; tests/build/PowerShell remain unauthorized.
+- Source-level structural inspection only. No PowerShell parser/runtime check was performed.
+
