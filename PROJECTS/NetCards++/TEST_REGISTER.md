@@ -1084,3 +1084,14 @@ No test source, selector, pack command, or test result was changed by registerin
 - Source files: `CategoriesScreen.kt`, `HistoryScreen.kt`, `TrashScreen.kt`.
 - Android source SHA: `4d6854fee2386cfb40279cee5f625a81a891e3cd`.
 - No UI test/build/performance run. Stable keys are a source-level optimization only; no measured benefit is claimed.
+
+
+### TASK-0024 — progressive bounded Android lists (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-LIST-PAGE-001 | Database/Query | Verify category, Trash and issued-history queries honor LIMIT while independent count queries report the complete matching set; verify ordering remains stable and increasing LIMIT exposes the next ordered rows. | TASK-0024 / RISK-AND-HISTORY-LIST-SCALING-001 | SOURCE ADDED / NOT RUN |
+| NC-AND-LIST-PAGE-002 | UI/Compose | Verify initial 100 rows, load-more increments, count labels, search/category reset, and Room updates after insert/delete/restore; ensure bulk restore/empty Trash/export still affect the full intended set. | TASK-0024 / DEC-0008 | REQUIRED / NOT RUN |
+
+- DAO source cases: `CardsDaoRobolectricTest.searchIssuedCards_appliesSearchAndCategoryFilterInDatabase` and `categoryAndTrashQueriesRespectLimitsWithoutTruncatingTheirCounts`.
+- Android source SHA: `dfe34481a2568026264f25c3f63255db8dde326c`.
+- No test, build, KSP, Compose UI, performance or device run. All results remain NOT RUN.
