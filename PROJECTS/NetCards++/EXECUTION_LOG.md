@@ -1228,3 +1228,27 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - الحالة: CODED / VERIFICATION PENDING. الاختبار أضيف ولم يُشغّل. لا Build أو KSP أو CI أو PowerShell أو جهاز.
 - النطاق المتبقي: القوائم الكاملة في شاشة الفئة وسلة المهملات وسجل الصرف عند عدم وجود فلتر ما زالت غير محدودة؛ التصدير الكامل يظل عملية مقصودة لكنه يحتاج تقييمًا لأحجام المخزون الكبيرة. لا يتم إدخال Paging 3 قبل تصميم سلوك تحميل تدريجي يحافظ على كل وظائف الإدارة.
 - لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
+
+
+## TASK-0023 — تثبيت هوية عناصر القوائم في Compose (2026-12-27)
+
+- المستودع: `ashrafmageed-lab/NetCards`، PR #3، الفرع `android/room-v2-backup-v3`.
+- مصدر البداية: `5ebc35c5d3680295511a6455f82dcc6f66c983b6`.
+- التغيير: إضافة مفاتيح ثابتة مبنية على Primary Key المحلي إلى عناصر LazyColumn/LazyRow في:
+  - قائمة الفئات: `CategoryEntity.id`.
+  - قائمة كروت الفئة: `CardEntity.id`.
+  - فلاتر الفئات في سجل الصرف: `CategoryEntity.id`.
+  - صفوف سجل الصرف: `CardEntity.id`.
+  - صفوف سلة المهملات: `CardEntity.id`.
+- الهدف: تثبيت هوية الصف عند الإضافة/الحذف/تغير القائمة، ومساعدة Compose على مطابقة العناصر وتقليل إعادة إنشاء/ربط الصفوف غير المتغيرة. لا يقلل هذا وحده عدد الصفوف التي يجلبها Room ولا استهلاك الذاكرة الخاص بالقائمة الكاملة.
+- لا تغيير في DAO أو Room schema أو migrations أو ترتيب النتائج أو وظائف الحذف/الاستعادة/التصدير.
+- Commits:
+  - `bfe342f2093f3600fdeb628dd3d660b8886cf29d` — stable category keys.
+  - `4043a6bf2093f64a8f6c9ade33b791ccd77a3095` — stable category-card keys.
+  - `5a1d7023f5cc5064338413bfa7d26e751d897f38` — stable history category-filter keys.
+  - `aa51d7162141757769b5059af41d0fa35146002f` — stable issued-history keys.
+  - `4d6854fee2386cfb40279cee5f625a81a891e3cd` — stable Trash keys.
+- Android PR #3 current HEAD: `4d6854fee2386cfb40279cee5f625a81a891e3cd`.
+- الحالة: CODED / VERIFICATION PENDING. لا Compose UI tests أو build أو KSP أو قياس أداء أو جهاز.
+- تبقى القوائم غير محدودة في الذاكرة؛ تصميم Paging/keyset incremental loading ما زال منفصلًا ويتطلب الحفاظ على إجراءات bulk restore/delete/export/undo.
+- لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
