@@ -1373,3 +1373,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Pack mapping: PACK-ANDROID and PACK-DATABASE already select Android backup IDs; PACK-BACKEND and PACK-CONTRACT already select Webhook IDs; explicitly added `NC-BE-WEBHOOK-INSPECT-001` to PACK-CRITICAL. Manifest audited SHAs updated to exact source heads.
 - `TEST_PACKS/README.md` updated with file locations and status. No duplicated test definitions were added to the manifest; TEST_REGISTER remains the canonical source.
 - No test, build, KSP, CI, PowerShell, runtime, device or performance command was executed. Both tests are ACTIVE / NOT RUN; `testsAuthorized=false` remains unchanged.
+
+### TASK-0031 — Unmatched delivery-status callback safety (source only; NOT RUN)
+- Revalidated the Backend PR #7 delivery-status path. `applyDeliveryStatus` returns `not_found` if the provider message ID has no outbound row; previously `processSingleWebhookEvent` continued and marked the event PROCESSED, permanently losing the callback.
+- Changed `backend/src/index.js`: a `not_found` result now raises a bounded internal error and uses the existing FAILED transition with the current processing token. No raw provider payload is added to logs. No automatic replay or outbound resend.
+- Added regression test `unmatched delivery status is quarantined instead of marked processed` in `backend/test/webhook_idempotency_integration.test.js`; it asserts FAILED state, retained audit row, and no repeated audit side effect on provider redelivery.
+- Registered `NC-BE-STATUS-006`; added it to PACK-CRITICAL. PACK-BACKEND/PACK-CONTRACT already include status tests.
+- Backend exact SHA: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
+- Residual: this is quarantine, not reconciliation. An unmatched callback still requires a safe operator workflow to reconcile after the outbound provider ID becomes known. Current behavior returns HTTP 500 on first unmatched callback; provider retry will be quarantined with HTTP 200. This behavior must be reviewed against Meta retry policy before production.
+- Test/build/CI/D1/Worker runtime checks: NOT RUN / NOT AUTHORIZED.
