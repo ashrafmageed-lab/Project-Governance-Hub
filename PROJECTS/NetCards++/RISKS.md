@@ -591,9 +591,9 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Component: Android / Backend / Repository Governance.
 - Severity: HIGH.
 - Status: DISCOVERED / OPEN.
-- Evidence: Android current PR #1→#2 comparison diverges 16 ahead / 1 behind; Backend PR #1→#2 diverges 28 ahead / 4 behind; Backend PR #2→#3 diverges 16 ahead / 1 behind. Backend PR #4/#5 branch from an older PR #3 ancestor. PR #6 is parallel from master. Gravity integration is 8 ahead of master and 6 ahead / 43 behind PR #3; PR #7 is based on Gravity and is 27 ahead / 0 behind that base.
+- Evidence: Android PR #1→#2 live comparison is diverged 16 ahead / 1 behind at merge base `14b20cfe5886673734fb709a867ea0d7b47d9a47`. The sole PR #1-only commit (`9693945b02ab85388ac6feb5e5f5689145f71c2c`) removes only `.github/workflows/android-ci.yml`; PR #2 independently removes the same path. No application-code change exists on the PR #1-only side. Android PR #2→#3 is linear: PR #3 is 145 ahead / 0 behind PR #2, with PR #2 head as exact merge base. Backend PR #1→#2 and PR #2→#3 divergence, older PR #4/#5 ancestry, parallel PR #6, and Gravity/PR #7 relationships remain as previously recorded and still require separate reconciliation.
 - Impact: choosing the wrong base or merging parallel work can omit fixes, duplicate conflicting behavior, or lose lease/UNKNOWN/idempotency protections.
-- Required action: preserve Gravity unchanged; map commits and overlapping files for every branch; choose one canonical linear chain only after independent reconciliation. No rebase, merge, force push, or branch deletion without owner approval.
+- Required action: Android PR #1/#2/#3 history has been reconciled at source-control level; preserve the existing targets and branches without rewriting history. Continue mapping Backend and parallel branch commits/files before selecting any canonical chain. Preserve Gravity unchanged. No rebase, merge, force push, or branch deletion without owner approval.
 - Tests: none run; no behavior is inferred from commit ancestry.
 
 ## AUD-GOV-003 — Unlinked Android branch candidate
