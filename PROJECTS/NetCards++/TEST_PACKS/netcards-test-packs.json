@@ -7,12 +7,12 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "7955e4f404614825311d8173f2d07cc827ab6bdf"
+      "commit": "d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
       "branch": "feat/backend-reconcile-gravity-2026-12-26",
-      "commit": "4a92c0f4b066a68b6a16e009a2f3691b853363bf"
+      "commit": "4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c"
     }
   },
   "executionPolicy": {
@@ -20,12 +20,14 @@
     "circleCi": "NOT_AUTHORIZED",
     "realWhatsAppSends": "PROHIBITED",
     "productionDeployment": "PROHIBITED",
+    "testsAuthorized": false,
+    "authorizationStatus": "NOT_AUTHORIZED",
+    "authorizationReference": "APR-0012",
+    "authorizationRequired": true,
+    "authorizationReason": "Owner explicitly authorized source/documentation work while excluding tests, builds, CI, PowerShell execution, device checks and runtime verification. A separate explicit owner authorization is required before any execution.",
     "exactCommitRequired": true,
     "cleanWorkingTreeRequired": true,
     "perTestPassRequiresIndividualEvidence": true,
-    "deferredByOwner": true,
-    "deferAllTestsUntil": "2026-12-27",
-    "deferReason": "Owner instruction on 2026-12-26: postpone all test execution until tomorrow and run only through the approved test packs.",
     "noAutomaticExecution": true
   },
   "packs": [
@@ -334,5 +336,12 @@
     "androidHead": "7955e4f404614825311d8173f2d07cc827ab6bdf",
     "backendHead": "4a92c0f4b066a68b6a16e009a2f3691b853363bf",
     "note": "Phase 0 read-only inventory; no tests/build/CI executed. Recheck exact heads and clean trees before tomorrow's owner-initiated test packs."
+  },
+  "lastSourceReview": {
+    "date": "2026-12-27",
+    "androidHead": "d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd",
+    "backendHead": "4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c",
+    "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
+    "note": "These are source pins for future planning only. The manifest authorization flag is false; the runner must stop before executing any command."
   }
 }
