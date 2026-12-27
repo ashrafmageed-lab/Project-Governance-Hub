@@ -1429,3 +1429,10 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Result: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED pending owner/security decisions on device enrollment, field ownership, credential transport, tombstones, and conflict policy.
 
 - TASK-0038 verification refinement: Backend index.js contains authenticated GET /api/admin/inventory (aggregate counts only) and GET /api/admin/categories. These are read-only; no inventory/card ingest route was found in the inspected router. The earlier finding is specifically “no ingest/sync route,” not “no inventory route.”
+
+### TASK-0039 — WhatsApp image and admin-notification delivery audit (2026-12-27; source-only review)
+- Inspected Backend outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, runtime_config.js and scheduled path in index.js.
+- Confirmed CUSTOMER_IMAGE is enqueued on issuance and low-level sendImage/buildImagePayload primitives exist, but due-message selection filters strictly to CUSTOMER_TEXT. Scheduled composeContent only resolves card text; no image media ID/link resolver is supplied.
+- Confirmed admin notification formatter exists, but order enqueue creates only CUSTOMER_TEXT and CUSTOMER_IMAGE; no ADMIN_NOTIFICATION queue row or recipient configuration was established.
+- Blockers: owner-approved image asset and media lifecycle, safe text/image ordering and retry/UNKNOWN handling, plus approved admin recipient/configuration. No real send, media upload, Cron activation, D1, or tests.
+- No source files changed. Status: AUDIT COMPLETE / DELIVERY INCOMPLETE.
