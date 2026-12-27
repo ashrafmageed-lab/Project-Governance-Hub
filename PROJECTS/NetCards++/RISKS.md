@@ -977,3 +977,12 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Source mitigation: enforce a 14 MiB character ceiling before classification; short-circuit oversized strings in `BackupManager.isEncryptedBackup`; move trim/classification to `Dispatchers.Default`; remove the repeated Main-thread trim from legacy confirmation.
 - Residual: this does not make backup/restore streaming and does not reduce peak memory for accepted large files. Keep RISK-AND-IMPORT-EXPORT-RESOURCE-001 open until bounded-memory format/implementation and exact-SHA restore evidence exist.
 - Required verification: `NC-AND-BACKUP-UI-001` plus responsiveness/oversize behavior on the exact Android SHA. No tests/build/device checks were run.
+
+### RISK-BE-WEBHOOK-RECOVERY-0001 — Current PR #7 revalidation (2026-12-27)
+- Revalidated at Backend PR #7 source head `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- `claimWebhookEvent` quarantines FAILED and legacy RECEIVED events; expired PROCESSING events with a token can be reclaimed using token/expiry compare-and-set.
+- Conversation side effects are fenced by the PROCESSING token in the D1 batch. Non-text delivery-status path still performs audit, status update and event completion as separate operations; exceptions mark the event FAILED. Quarantined events are acknowledged without replay.
+- Current Worker routes expose no operator Webhook-event inspection/recovery endpoint.
+- Impact remains: transient processing failures can leave a valid inbound or delivery-status event unapplied with no supported operator recovery. This is a HIGH operational blocker, distinct from the duplicate-processing defect found on the older PR #6 path; current PR #7 has stronger claim fencing and should not be described as having the old P0 defect.
+- Next safe action: implement read-only, redacted inspection first; then design event-type-specific recovery only after side-effect state is provable. Never replay ambiguous outbound send events or blindly replay a partially committed event.
+- Status: OPEN / CURRENT-HEAD REVALIDATED / NO RECOVERY CODED / TESTS NOT RUN.
