@@ -1356,3 +1356,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Result: duplicate replay is deliberately blocked, but a transient failure can strand a valid event without an operator recovery workflow. This is a HIGH operational reliability blocker; the audit does not establish duplicate card issuance on the current PR #7 path.
 - No code changed in Backend. No automatic replay, no raw payload exposure, no D1 operations, no tests/build/CI/runtime checks. Tests remain NOT AUTHORIZED.
 - Required design sequence: read-only event inspection with payload hashes and redacted metadata; side-effect/commit-state inventory; explicit replay eligibility by event type; token-fenced atomic recovery and immutable audit; never replay ambiguous outbound sends or an event whose side effects may already have committed.
+
+### TASK-0029 — Redacted Webhook event inspection endpoint (source only; NOT RUN)
+- Backend branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Backend source SHA after endpoint and test-source commits: `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
+- Added authenticated read-only route: `GET /api/admin/webhooks/events`.
+- Requires existing Bearer `ADMIN_API_SECRET`; supports allow-listed status filters (`RECEIVED`, `PROCESSING`, `PROCESSED`, `FAILED`) and a bounded limit (default 50, maximum 100).
+- Returns event ID, payload hash, event type, status, timestamps, processing attempts/lease expiry and conversation commit flags. It deliberately never returns `payload_json`, raw customer text, card credentials or tokens.
+- Added a Node test source case for authentication, status filtering, bounded limit and payload redaction. Test source was added but NOT RUN.
+- This is inspection only: no replay/retry/recovery action, no D1 writes, no production activation, no real sends.
