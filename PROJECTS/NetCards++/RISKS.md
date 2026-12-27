@@ -1066,3 +1066,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - The helper invokes KSP schema generation, Android unit/Robolectric tests, and debug build. Do not run it until separate owner authorization; test execution remains false/NOT_AUTHORIZED.
 - Residual gate: run only after explicit authorization on a clean checkout of the exact latest Android SHA, then perform the separate physical-device Google Drive SAF save/restore roundtrip.
 
+ 
+## TASK-0042 — Room schema evidence label corrected; generation not verified
+- The helper previously risked reporting pre-existing schema JSON as newly generated even when KSP failed. This could lead to an invalid Room schema review.
+- The source now distinguishes KSP success from failure and labels copied files UNVERIFIED whenever KSP did not succeed.
+- No execution was performed; actual KSP output and generated schema remain unverified until the authorized Android batch runs.
+
