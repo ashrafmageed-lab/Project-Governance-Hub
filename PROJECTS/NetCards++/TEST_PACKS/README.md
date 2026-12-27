@@ -61,3 +61,7 @@
 
 - NC-BE-STATUS-008: delivery_status.test.js covers a finite provider timestamp outside JavaScript Date range; normalization returns null instead of throwing. Selected by Backend and Critical status patterns. NOT RUN.
 - Backend source head: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40.
+
+- NC-BE-WEBHOOK-RECOVERY-001/002: guarded FAILED conversation-event recovery and refusal of stale events with later session state. Source regressions in webhook_idempotency_integration.test.js; NOT RUN.
+- NC-AND-BACKUP-IO-001: strict UTF-8 and bounded document I/O regressions in BackupManagerRobolectricTest.kt; NOT RUN.
+- Latest source heads: Backend dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7; Android 817489e463b48c9e5665857cbfc25408a9caebc0. Execution remains NOT AUTHORIZED.
