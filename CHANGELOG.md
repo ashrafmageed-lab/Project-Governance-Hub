@@ -57,3 +57,10 @@
 ## 2026-12-27 — Android portable-backup plaintext buffer cleanup
 - Android PR #3 `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`: `BackupCrypto.encrypt()` now clears its temporary UTF-8 plaintext byte array in `finally` after AES-GCM encryption.
 - Recorded TASK-0047 and RISK-AND-BACKUP-ENCRYPT-PLAINTEXT-001; source re-fetch verified. Tests/build/CI/device checks remain NOT RUN.
+
+ 
+## 2026-12-27 — Android persistent PIN cooldown (TASK-0048)
+- Added persistent progressive failed-attempt throttling: 30s after five failures, escalating to a 600s cap; correct/new PIN resets the counter.
+- Uses elapsedRealtime plus BOOT_COUNT reboot handling; app unlock, category export and PIN-change UI now show the cooldown. Category export PIN derivation moved off Main.
+- Added NC-AND-AUTH-007..012 source tests; NOT RUN under APR-0012. Android PR #3 head: `f1879b8a9c546558656cc0192185dd039d42e8ae`.
+- Residual: SharedPreferences state is not Keystore/HMAC protected; extracted four-digit PIN hashes remain exposed to offline enumeration. No build, test, CI, device check or merge.
