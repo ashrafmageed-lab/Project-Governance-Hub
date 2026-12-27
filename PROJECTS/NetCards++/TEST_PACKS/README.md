@@ -55,3 +55,6 @@
 - لا تُشغّل الحزم؛ `testsAuthorized=false` ما زالت سارية.
 
 - `NC-BE-STATUS-006`: `backend/test/webhook_idempotency_integration.test.js` covers an unmatched delivery-status callback entering FAILED quarantine instead of being acknowledged as PROCESSED. It is selected by PACK-BACKEND/PACK-CONTRACT status globs and explicitly by PACK-CRITICAL.
+
+- NC-BE-STATUS-007: source regression for authenticated reconciliation of a FAILED delivery-status event after its exact outbound target appears. Verifies no resend and repeat-call fencing. Added to PACK-CRITICAL; selected by existing Backend status-test patterns. NOT RUN.
+- Backend audited source SHA after TASK-0032: 6c30b6de11100348c1d46c83edbfad15c89c7c57. Execution remains NOT AUTHORIZED.
