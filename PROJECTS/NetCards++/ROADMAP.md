@@ -83,3 +83,5 @@
 - Next source priority: read-only redacted event inspection, then event-type-specific audited recovery only after proving side-effect state. No automatic replay and no replay of ambiguous outbound sends.
 
 - TASK-0029: أضيف endpoint إداري للقراءة فقط `GET /api/admin/webhooks/events`، محمي بـBearer ADMIN_API_SECRET، بحد أقصى 100 حدث وحقول حالة/توقيت/hash فقط دون payload أو نص العميل. أضيف اختبار مصدر للتحقق من الصلاحية والحدود وحجب البيانات، لكنه لم يُشغّل. لا توجد حتى الآن آلية Replay/Recovery.
+
+- TASK-0030: أضيف اختبار Robolectric لحارس حجم نص النسخة الملصوقة، واختبار Node لمسار فحص Webhook الإداري المحمي والمحدود والحاجب للـpayload. رُبط الاختباران بمعرفين ثابتين في TEST_REGISTER، وأُدرجا في selectors الحزم المناسبة. كلاهما source-only / NOT RUN.
