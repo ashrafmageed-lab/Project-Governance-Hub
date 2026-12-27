@@ -915,3 +915,13 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - No-stock outcome leaves the card/order untouched, creates no order/outbound order rows, and returns the session to PAYMENT_METHOD for a later attempt.
 - Payment method remains payment_method_claim only; no settlement is recorded.
 - This is source-level mitigation only. No tests/build/CI/PowerShell/runtime/D1/device checks were run. Dispatcher, media resolution, card ingestion/encryption wiring and delivery compliance remain separate blockers.
+
+
+## RISK-AND-CATEGORY-STATS-001 — Home category statistics previously materialized the full card inventory
+- Component: NC-ANDROID / Data access / UI responsiveness / Sensitive-data minimization.
+- Severity: P2 scalability and memory efficiency.
+- Confirmed prior evidence at Android PR #3 base head `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`: `CardsRepository.getCategoriesWithStats()` combined `allCategories` with `allCards`, materialized every `CardEntity` (including encrypted password BLOBs and their converter values) in memory, then filtered/counts per category on the application side. Both HomeViewModel and CategoriesViewModel subscribe to this aggregate.
+- Source mitigation at Android PR #3 current head `7ed774641255392e538088b20db8de3b8725b483`: Room now performs LEFT JOIN + GROUP BY + conditional aggregate counts and returns only category metadata/counts via `CategoryStatsProjection`; Repository maps the projection to the existing UI model. No schema or migration change.
+- Expected effect: removes full inventory materialization and repeated per-category filtering from this statistics path. It does not by itself prove measured startup/render performance.
+- Required verification: Room/KSP query validation and tests for empty category, available/issued/trash counts, multiple categories, reactive invalidation after insert/status/soft-delete/restore, and parity with previous behavior. Test/build/performance measurement remain NOT RUN.
+- Status: SOURCE MITIGATED / VERIFICATION PENDING.
