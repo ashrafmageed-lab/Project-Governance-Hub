@@ -56,8 +56,9 @@
 
 ## RISK-0009 — Webhook integration test fixture integrity
 - Component: NC-BACKEND.
-- Status: OPEN / FIXED IN TEST SOURCE / VERIFICATION PENDING.
-- TEST-0011 at SHA a6903897ff1c7fc6806af4c818b565e2796e2701 produced 5 PASS / 1 FAIL; the two failing assertions were within T02. Read-only source review confirmed the authenticated admin inspection request omitted its Bearer header and the recovery test payload sender did not match the seeded customer's provider ID.
-- Commit f81573eff820e256d79063d2da4820838cf29a7e corrects both fixtures in backend/test/webhook_idempotency_integration.test.js only. Production authorization and recovery guard logic were not changed.
-- Exact-SHA six-test verification remains pending. Do not close this risk until the approved test batch reaches the affected assertions and passes.
+- Status: OPEN / PARTIALLY FIXED IN TEST SOURCE / VERIFICATION INCOMPLETE.
+- TEST-0011 at SHA a6903897ff1c7fc6806af4c818b565e2796e2701 identified a missing Bearer header on the authenticated inspection request and mismatched sender/customer IDs in the recovery fixture.
+- Commit f81573eff820e256d79063d2da4820838cf29a7e corrected those two fixtures in backend/test/webhook_idempotency_integration.test.js only. In TEST-0012 the prior test #83 failure no longer reproduces.
+- TEST-0012 at SHA f81573eff820e256d79063d2da4820838cf29a7e produced 5 PASS / 1 FAIL. The remaining test #78 failure is another missing Authorization header: the invalid-status request (status=UNKNOWN) is unauthenticated but expects 400; production route authenticates first and returns 401.
+- Current evidence indicates a further test-only fixture correction. Do not weaken production authentication. Keep open until a separately authorized test-only correction and a new exact-SHA batch pass.
 
