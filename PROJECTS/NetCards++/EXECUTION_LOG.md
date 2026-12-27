@@ -1653,3 +1653,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - The Al-Bahri feature gate remains OPEN: no exact-SHA Android backup/restore execution evidence, Room schema verification artifact, or physical Android SAF/Google Drive save→restore evidence was available. APR-0017 only authorizes NC-AND-AUTH-013..017; APR-0012 continues to prohibit general tests/build/CI/runtime verification. No authority was inferred to run backup/restore checks.
 - Consequently, no Backend source change was made. No tests/build/CI/PowerShell/device/D1/WhatsApp operation was run. No PR state, base, branch, commit history, or production configuration was changed.
 - Classification: baseline reconciliation DOCUMENTATION COMPLETE; Android gate BLOCKED / NOT VERIFIED; Backend Al-Bahri implementation NOT STARTED pending the existing gate and secure inventory-sync prerequisites.
+
+
+## TASK-0051 — Current-head re-review: card selection and plan isolation (2026-12-27)
+- Reviewed live Backend PR #7 HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60` (branch `feat/backend-reconcile-gravity-2026-12-26`); PR remains OPEN / DRAFT / UNMERGED.
+- `backend/src/orders.js` blob `7a04e24913808c66c0f2a849a4a056a3685465ea`: `reserveCard` filters only category and AVAILABLE status, selects via `ORDER BY RANDOM()`, and neither validates nor stores plan in the idempotency comparison/order insert.
+- `backend/src/conversation_transaction.js` blob `feee668aef8d5966ab1656731a271caf8a6fd1cb`: WhatsApp conversation flow moves from category selection to payment method without a plan-selection state; auto-issue independently chooses an AVAILABLE card by category only using `ORDER BY RANDOM()`.
+- Confirmed current-head defect: neither path can guarantee requested category+plan isolation; both violate the approved CSPRNG selection specification. The SQL conditional AVAILABLE claim and D1 batch remain useful existing guards but do not repair missing plan eligibility or secure random sampling.
+- No source files changed. No tests/build/CI/PowerShell/device/D1/WhatsApp operations were run. No runtime concurrency or transaction guarantee is claimed from source inspection alone.
+- Implementation remains blocked by the explicit Android backup/restore/schema/physical-device gate in the approved feature specification and by secure inventory-sync prerequisites. APR-0012 still excludes general tests/build/CI/runtime verification; APR-0017 is limited to PIN tests only.
+- Status: SOURCE DEFECT CONFIRMED AT CURRENT SHA / IMPLEMENTATION BLOCKED / VERIFICATION NOT RUN.
