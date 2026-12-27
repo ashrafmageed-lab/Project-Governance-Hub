@@ -1252,3 +1252,41 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - الحالة: CODED / VERIFICATION PENDING. لا Compose UI tests أو build أو KSP أو قياس أداء أو جهاز.
 - تبقى القوائم غير محدودة في الذاكرة؛ تصميم Paging/keyset incremental loading ما زال منفصلًا ويتطلب الحفاظ على إجراءات bulk restore/delete/export/undo.
 - لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
+
+
+## TASK-0024 — تحميل تدريجي لقوائم الكروت مع الحفاظ على التحديث الحي والعمليات الكاملة (2026-12-27)
+
+- المستودع: `ashrafmageed-lab/NetCards`، PR #3، الفرع `android/room-v2-backup-v3`.
+- مصدر البداية: `4d6854fee2386cfb40279cee5f625a81a891e3cd`.
+- المشكلة: Room كان يعيد كل عناصر قائمة الفئة وسلة المهملات وسجل الصرف إلى الذاكرة، رغم أن Compose LazyColumn لا يرسم إلا العناصر الظاهرة.
+- التغيير:
+  1. `CardsDao.getCardsByCategory` يضيف LIMIT.
+  2. `CardsDao.getTrashCards` يضيف LIMIT، مع بقاء count query مستقلًا لإظهار العدد الحقيقي.
+  3. `searchIssuedCards` يضيف LIMIT، وأضيف `countSearchIssuedCards` لعدد نتائج البحث/الفئة الكامل.
+  4. Repository يمرر حد القائمة ويعرض تدفق العدد الكامل.
+  5. CategoriesViewModel وHistoryViewModel يبدأان بـ100 عنصر، ويزيدان الحد بمقدار 100 عند طلب المستخدم. تغيّر الفئة أو البحث يعيد سجل الصرف إلى أول 100.
+  6. CategoryDetailView وTrashScreen وHistoryScreen تعرض عدد المعروض من الإجمالي وزر تحميل المزيد.
+  7. أزرار استعادة الكل وتفريغ Trash والتصدير تظل عمليات DAO كاملة مستقلة عن حد العرض؛ التصدير يستمر باستخدام استعلاماته الكاملة المقصودة.
+  8. التدفقات ما زالت Room Flow؛ الإضافة والحذف والاستعادة وتغيّر الحالة تعيد تحديث القائمة المحدودة تلقائيًا.
+- الحفاظ على السلوك:
+  - ترتيب الفئة كما كان: `status ASC, id ASC`.
+  - ترتيب Trash كما كان: `id DESC`.
+  - ترتيب السجل كما كان: `issuedAt DESC, id DESC`.
+  - لا offset؛ الحد يتوسع على بادئة مرتبة ثابتة لتجنب فجوات/تكرار الصفحات عند تغير البيانات بين الطلبات.
+  - لا تغيير في Room schema أو migrations أو dependencies.
+- Commits:
+  - `f7377f44f46973332ab31bc036282606ce129c64` — bounded DAO queries and full result count query.
+  - `764c09edcc4cb22b76ff9a3069264e92c6c7574b` — repository contracts.
+  - `20acc515c422c908f2cafd1913d48bb4444f11b5` — category and Trash ViewModel limits.
+  - `f7534b2e326087a9cb6e80f7828ec7229552eb7f` — history ViewModel limit and count.
+  - `96a237e7f50e9ff723cc2b31c3310e7fb216e42d` — category and Trash screen integration.
+  - `322dae94ff15d445ec871951ed45c19c21611c7c` — Trash load-more UI and full-count dialogs.
+  - `2ca6db6f74f6907a2bff8aae56e59ab6c57a38c0` — history load-more UI.
+  - `ed289acec9da28c52f5b054961cc5af64709ec43` — DAO query limit/count/order test source.
+  - `65af80c6a53b70820b913189678d51015e95c35d` — use total Trash count for bulk controls.
+  - `8384c4d9ecc6772301b58360117d20a03ff24ae4`, `6b2996863916ed72ae0e0928467d0c795247d488`, `eb556f231f1881143e04ad2d6cdb867f56b2f244` — hide load-more until initial rows arrive.
+  - `dfe34481a2568026264f25c3f63255db8dde326c` — assert deterministic category/Trash order.
+- Android PR #3 current HEAD: `dfe34481a2568026264f25c3f63255db8dde326c`.
+- الحالة: CODED / VERIFICATION PENDING. اختبارات DAO أضيفت ولم تُشغّل. لا Build أو KSP أو Compose test أو قياس RAM/زمن أو جهاز.
+- Trade-off: هذه آلية progressive LIMIT-prefix وليست keyset cursor pages؛ كل ضغط يوسع LIMIT ويعيد جلب البادئة من البداية. الحد الأولي 100 يقلل التحميل الافتراضي، لكن إذا طلب المستخدم كل الصفوف فستكبر القائمة في الذاكرة تدريجيًا. يمكن الانتقال لاحقًا إلى keyset paging بعد اختبار المحافظة على ترتيب/تحديثات Room والعمليات الإدارية.
+- لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
