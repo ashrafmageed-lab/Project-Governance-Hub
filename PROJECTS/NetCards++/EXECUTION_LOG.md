@@ -1333,3 +1333,17 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Tests/build/KSP/CI/PowerShell/runtime/performance/device checks NOT RUN. Parser boundary and replace-mode preservation cases are registered as NOT RUN.
 - No merge, deployment, D1 access, real WhatsApp send, paid service, or user-data mutation.
 - Status: CODED / VERIFICATION PENDING.
+
+### TASK-0027 — Android pasted-backup classification guard (source only; NOT RUN)
+- Source branch: `android/room-v2-backup-v3`.
+- Source SHA after this task: `3c2f8750ac079676df18b53349787651ef9496ab`.
+- Review finding: the restore confirmation callback called `BackupManager.isEncryptedBackup(restoreJsonText.trim())` synchronously from the Compose UI callback. Pasted text had no size gate before this classification; the classifier parses JSON. File-picker reads were already bounded to 14 MiB and performed on IO, but pasted content reached the classifier directly.
+- Source changes:
+  - Added `BackupManager.MAX_ENVELOPE_CHARS` (14 MiB) and an early size return in `isEncryptedBackup`.
+  - Added a pasted-text size rejection before classification.
+  - Moved trimming and encrypted-envelope classification to `Dispatchers.Default`.
+  - Changed the button's empty check to a constant-time empty check; no large `isNotBlank()` scan is performed during recomposition.
+  - Removed the second UI-thread trim from the explicit legacy-restore confirmation path.
+- Scope: no backup format, cryptographic parameters, Room schema, migration, import semantics, or data deletion behavior changed.
+- Residual: accepted inputs can still approach the existing 14 MiB envelope / 10 MiB plaintext limits and are still fully materialized by the current JSON/crypto implementation. This is a responsiveness guard, not streaming backup/restore.
+- Tests/build/KSP/CI/PowerShell/runtime/device/performance checks: NOT RUN / NOT AUTHORIZED. No PASS claimed.
