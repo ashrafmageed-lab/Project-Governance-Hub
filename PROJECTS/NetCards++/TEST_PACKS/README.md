@@ -44,7 +44,7 @@
 
 ## SHAs المرجعية الحالية — source only
 - Android: `android/room-v2-backup-v3` @ `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`.
-- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
+- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
 - هذه SHAs للتخطيط والمراجعة فقط؛ لا يوجد تفويض اختبار حالي.
 
 
@@ -53,3 +53,5 @@
 - `NC-BE-WEBHOOK-INSPECT-001`: source test في `webhook_idempotency_integration.test.js` للتحقق من مصادقة الإدارة، وحد النتائج، وقائمة الحالات، وحجب payload الخام.
 - المعرفان محددان في `../TEST_REGISTER.md` فقط. الحزم selectors؛ لا تنسخ تعريف الاختبار إلى manifest.
 - لا تُشغّل الحزم؛ `testsAuthorized=false` ما زالت سارية.
+
+- `NC-BE-STATUS-006`: `backend/test/webhook_idempotency_integration.test.js` covers an unmatched delivery-status callback entering FAILED quarantine instead of being acknowledged as PROCESSED. It is selected by PACK-BACKEND/PACK-CONTRACT status globs and explicitly by PACK-CRITICAL.
