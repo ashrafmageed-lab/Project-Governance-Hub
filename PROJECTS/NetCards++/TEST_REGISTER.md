@@ -1117,3 +1117,11 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - Android source SHA: `7ce38914b863890b465471e28e0c982c0ad8c01c`.
 - No tests/build/KSP/CI/PowerShell/runtime/performance/device checks were run. All rows remain NOT RUN; test authorization remains false.
+
+### TASK-0027 — pasted backup classification guard (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-BACKUP-UI-001 | UI/Responsiveness/Security | Verify pasted backup text above 14 MiB is rejected before JSON classification; accepted text is trimmed/classified off Main; encrypted and explicitly confirmed legacy restore paths preserve existing restore behavior. | TASK-0027 / RISK-AND-IMPORT-EXPORT-RESOURCE-002 | REQUIRED / NOT RUN |
+
+- Android source SHA: `3c2f8750ac079676df18b53349787651ef9496ab`.
+- No tests, build, KSP, CI, PowerShell, runtime, performance or device checks were run. Test authorization remains false.
