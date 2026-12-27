@@ -162,3 +162,20 @@
 - Governance records updated: TEST_REGISTER.md and this EXECUTION_LOG.md. No application repository files or PR state changed.
 - No tests were rerun, no install/CI used, and no D1/Cron/production/WhatsApp operation, merge, or deployment performed.
 - No merge or production approval is implied; PR #7 remains subject to the separate engineering/security review and owner approval gates.
+
+
+## TASK-0016 — PR #7 Backend source-risk review after TEST-0013
+- Date: 2026-12-27.
+- Component: NC-BACKEND; read-only review of PR #7 at exact head `2d66d329516f20a7df0492217629472955b7e865`.
+- PR state rechecked from GitHub: #7 OPEN, Draft, not merged; branch `feat/backend-reconcile-gravity-2026-12-26`; current head equals the tested SHA. Changed-file inventory: 31 files. No submitted PR reviews or inline review threads were present at the time of inspection.
+- Read-only source files inspected include `conversation_transaction.js`, `orders.js`, `outbound.js`, `outbound_dispatcher.js`, `index.js`, `runtime_config.js`, `delivery_status.js`, `card_cipher.js`, `card_delivery.js`, `whatsapp_delivery_policy.js`, migrations 0005/0006, Worker config example, and related regression tests.
+- Confirmed finding 1 — whole-card randomness gap: `orders.js::reserveCard` uses `ORDER BY RANDOM()`, but the real WhatsApp auto-issue path in `conversation_transaction.js::commitConversationEvent` uses FIFO `ORDER BY cards.created_at ASC, cards.id ASC`. Existing random-row test covers only `reserveCard`, not the customer auto-issue path. This conflicts with DEC-0006 and the owner's random whole-record requirement.
+- Confirmed finding 2 — image delivery incomplete: issuance queues CUSTOMER_IMAGE, but the due selector filters `kind = 'CUSTOMER_TEXT'` and scheduled processing only composes/sends text. No media resolver or image dispatch is connected.
+- Confirmed finding 3 — template delivery incomplete: the selector enforces the 24-hour service window; outside-window messages are not selected. A template payload builder exists, but no scheduled template selection/composition/send branch is wired.
+- Confirmed finding 4 — automatic queue trigger not active: a bounded `scheduled()` handler exists, but the Wrangler example keeps Cron commented and both outbound/send flags false. This is fail-closed and must remain so until owner-authorized staging checks.
+- Confirmed finding 5 — Android inventory ingestion/encryption lifecycle missing: no sync/ingestion route appears in the Worker router. `encryptCardPassword` exists as a primitive but is not wired into a production card-ingestion path; the Worker imports the decryptor only. Stable cross-install UUID sync, authenticated idempotent sync, conflict/tombstone handling, and encrypt-on-ingest remain open.
+- Confirmed finding 6 — delivery status regression: both `applyDeliveryStatus` and admin reconciliation allow SENT to overwrite FAILED because the SENT branch excludes DELIVERED/READ but not FAILED. Out-of-order provider events can regress the recorded state. This is a source-review finding; no test was run for it.
+- Confirmed finding 7 — admin notification not connected: an ADMIN_NOTIFICATION composer/dispatcher branch exists, but `OUTBOUND_KINDS` accepts only CUSTOMER_TEXT/CUSTOMER_IMAGE and issuance only enqueues customer rows; no admin recipient/enqueue contract was found.
+- Verification limits: the six TEST-0013 checks passed as operator-reported and their archive integrity was independently checked. No new tests, builds, D1 operations, Worker runtime checks, Cron activation, WhatsApp sends, package installs, CI, code changes, commits, pushes, merges, or deployments were performed in this review.
+- Governance: RISKS.md updated with RISK-0010 through RISK-0013 and refreshed RISK-0004/0005/0007. No Backend application code or PR metadata changed.
+- Next engineering gate: owner approval for a bounded implementation batch on the existing PR #7 branch, beginning with the confirmed FIFO defect in the WhatsApp auto-issue path and its targeted regression. Keep PR #7 Draft/open/unmerged; no send, Cron, staging deployment, D1 operation, or merge is authorized.
