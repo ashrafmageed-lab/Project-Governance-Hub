@@ -1427,3 +1427,5 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - No device enrollment or inventory-ingest route was established in the reviewed Backend source. Embedding ADMIN_API_SECRET in the APK is explicitly rejected.
 - Recorded candidate contract and implementation blockers in ARCHITECTURE.md. No Android/Backend source was changed; no test, build, CI, PowerShell, device, D1 or live operation was run.
 - Result: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED pending owner/security decisions on device enrollment, field ownership, credential transport, tombstones, and conflict policy.
+
+- TASK-0038 verification refinement: Backend index.js contains authenticated GET /api/admin/inventory (aggregate counts only) and GET /api/admin/categories. These are read-only; no inventory/card ingest route was found in the inspected router. The earlier finding is specifically “no ingest/sync route,” not “no inventory route.”
