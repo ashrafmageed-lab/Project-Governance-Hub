@@ -1134,3 +1134,15 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Actual D1 inventory values were not queried. Existing values (including blanks, aliases such as 5GB/5 GB, case/whitespace variants, and per-plan counts) are UNKNOWN. Any normalization requires a measured inventory report and an approved mapping; do not guess or bulk rewrite.
 - This finding strengthens the existing Android plan-readiness and sync gate. Backend source changes remain BLOCKED until the feature specification's Android backup/restore/schema/physical-device gate, Android canonical-plan readiness, and secure inventory-sync prerequisites are closed or explicitly changed by a separate owner decision.
 - No source, schema, data, tests, build, CI, D1, device, or WhatsApp operation was changed or run.
+
+
+### TASK-0053 — Current-head Android plan and sync readiness revalidation
+- Exact Android HEAD: `f384d7310b3f9ad43eb4f8cba21e1262532899a0`; exact Backend HEAD: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Android plan readiness remains OPEN: Add UI accepts optional free text; parser accepts arbitrary third-field/default plan; repository trims but does not enforce canonical `5 GB` / `10 GB`. Backup source preserves plan values, but generated Room schema and physical restore remain unverified. Do not normalize unknown local values without an inventory report and owner-approved mapping.
+- Android sync client is not implemented in the reviewed source tree. The manifest explicitly omits INTERNET permission; Retrofit/OkHttp dependency declarations alone do not establish an active sync path.
+- Credential boundary remains CRITICAL: Room AES-GCM BLOB uses a per-install Android Keystore key and AAD prefix `NetCards++:cards.password:v1:`; Backend expects its separate versioned text envelope and server key ring with different AAD. No direct BLOB upload is safe or compatible. A controlled authenticated re-encryption protocol is required.
+- Backend inventory API gap remains CRITICAL: `GET /api/admin/inventory` returns category aggregates only; no card ingest/sync write route or device enrollment/revocation contract was found. Never place the admin API secret in Android.
+- Ownership and lifecycle gaps remain CRITICAL: Android local status values cannot overwrite Backend reservation/order/delivery states. Tombstones, server-side deletion guards, same-UUID changed-content conflict rules, idempotent batch semantics and durable acknowledgements are not implemented.
+- No live D1 inventory was queried. Existing card plan spellings, blanks, aliases and counts remain UNKNOWN. No data mapping or bulk normalization is authorized.
+- Required mitigation: keep Offline Android independent; close APR-0018 backup/restore and Room-schema evidence; approve canonical plan handling; then approve device enrollment, field ownership, encryption transfer, tombstones, conflict policy, idempotent batches and acknowledgements before any sync code.
+- Status: OPEN / BLOCKED / SOURCE-RECONFIRMED. No tests, build, KSP, device, D1 or runtime verification was performed.
