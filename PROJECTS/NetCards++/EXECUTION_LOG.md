@@ -84,3 +84,18 @@
 - Files changed: `backend/src/index.js`, `backend/test/helpers/d1_sqlite_harness.js`, `backend/test/operations_dashboard.py`.
 - No tests or syntax checks were executed after these commits. No package install, CI, D1/Worker operation, deployment, Cron activation, WhatsApp send, PR merge, or branch deletion was performed.
 - Classification: CODE CHANGED / VERIFICATION PENDING. The previous test results remain attached only to SHA `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`.
+
+## TASK-0010 — PR #7 webhook integration test fixture corrections
+- Date: 2026-12-27.
+- Owner authorization: APR-0008; test-file implementation only.
+- Component: NC-BACKEND. Existing PR #7 branch retained; no new branch created.
+- Starting SHA: a6903897ff1c7fc6806af4c818b565e2796e2701.
+- Updated only backend/test/webhook_idempotency_integration.test.js:
+  - Added Authorization: Bearer test-admin-secret to the authenticated event-inspection request; the unauthenticated request remains and continues asserting HTTP 401.
+  - Set the recovery test payload message sender to the same providerUserId used to seed the customer, so the later committed event guard evaluates the intended customer.
+- Commit: f81573eff820e256d79063d2da4820838cf29a7e.
+- Commit diff verified to contain exactly one file and two test-fixture hunks; no production source files changed.
+- Branch file blob re-fetched and matched the committed blob. PR #7 remains Draft/open/unmerged.
+- No tests, syntax checks, package installs, CI, D1/Worker operations, deployment, Cron activation, or WhatsApp sends were performed after the change.
+- Classification: TEST FIXTURES CODED / VERIFICATION PENDING.
+
