@@ -1125,3 +1125,12 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - Android source SHA: `3c2f8750ac079676df18b53349787651ef9496ab`.
 - No tests, build, KSP, CI, PowerShell, runtime, performance or device checks were run. Test authorization remains false.
+
+### TASK-0028 — Webhook quarantine recovery (NOT RUN / NOT IMPLEMENTED)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-BE-WEBHOOK-RECOVERY-001 | Integration/Idempotency | Verify expired PROCESSING event takeover uses CAS fencing and an old worker token cannot commit event, conversation, audit or delivery-status side effects after lease takeover. | TASK-0028 / RISK-BE-WEBHOOK-RECOVERY-0001 | REQUIRED / NOT RUN |
+| NC-BE-WEBHOOK-RECOVERY-002 | Operations/Recovery/Security | Verify FAILED and RECEIVED events are inspectable only through redacted admin output; recovery requires event-type-specific proof of no committed side effects, a fresh token, immutable audit, and explicit non-replay of ambiguous outbound events. | TASK-0028 / RISK-BE-WEBHOOK-RECOVERY-0001 | PROPOSED / NOT RUN |
+
+- Backend source SHA reviewed: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- No recovery implementation or test execution is claimed. Tests remain NOT AUTHORIZED.
