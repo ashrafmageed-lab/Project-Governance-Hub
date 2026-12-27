@@ -220,3 +220,19 @@
 - TEST-0015 / NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001 is included in T02 and is reported as part of the 100/100 passing tests. This updates its execution status to PASS — OPERATOR-REPORTED on this SHA.
 - Scope limitation: local test success does not establish production D1 concurrency behavior, Android sync, full WhatsApp image/template delivery, real provider delivery, or production readiness. No PR merge/deploy/production authorization is implied.
 
+
+
+## TEST-0018 — NC-BE-BATCH-PR7-001 uploaded archive evidence inspection
+- Component: NC-BACKEND / QA / Governance.
+- Related execution: TEST-0017 / TASK-0021 / APR-0015.
+- Tested SHA: `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Uploaded archive: `NC-BE-BATCH-PR7-001.zip`; size 23,804 bytes; independently calculated archive SHA-256: `afdfaa1e386d36399fab3e3a4d7dcde59b08980efa72a57c2f398565a125d02f`.
+- Archive inspection: ZIP CRC test passed; exactly 27 entries; expected summary, pre/post snapshots, six combined logs, and six raw stdout/stderr/meta triplets are present; no archive corruption detected.
+- Metadata consistency: all six JSON metadata files parse; every command, test ID, SHA/SHA-after, exit code, and result matches the stated batch; all six report exit code 0 and PASS; stdout/stderr character counts match actual extracted files; all stderr files are empty.
+- Git-state evidence: pre/post snapshots both record detached HEAD at the exact tested SHA and clean working tree; no diff or stash is recorded. This is archive-content corroboration, not direct observation of the operator's machine.
+- Combined logs: each T01-T06 combined log contains its corresponding raw stdout and stderr and records exit code 0.
+- T02: TAP output independently read from the uploaded raw stdout reports 100 tests, 100 pass, 0 fail, 0 skipped, 0 cancelled. Regression `WhatsApp automatic issuance randomly selects one whole available card record atomically` is test #84 and passed. It is included in `npm test`.
+- T03-T06: raw outputs contain the expected completion markers for reservation/confirmation concurrency, one-claim/one-attempt outbound queue concurrency, retry/unknown-outcome quarantine cases, and operations dashboard metrics.
+- Result: **ARCHIVE INTEGRITY AND INTERNAL EVIDENCE CONSISTENCY — INDEPENDENTLY VERIFIED**. Execution classification: **PASS — OPERATOR-EXECUTED, EVIDENCE-CORROBORATED**. This review did not rerun the commands or independently observe the Windows host/worktree; the evidence remains self-reported execution output.
+- TEST-0015 execution status is superseded from NOT RUN to PASS — EVIDENCE-CORROBORATED for this exact SHA, because the whole-card/auto-issue regression appears as test #84 and passes in T02.
+- Scope limitation: no proof of live Cloudflare D1 behavior, production concurrency, Android sync, real WhatsApp provider delivery, Cron operation, deployment, or production readiness. No merge/deploy/production authorization is granted.
