@@ -52,3 +52,12 @@
 - النطاق: تشغيل T01 npm run check وT02 npm test وT03 test:concurrency وT04 test:queue وT05 test:retry وT06 test:operations على SHA f81573eff820e256d79063d2da4820838cf29a7e فقط، في نسخة عمل مستقلة، دون تعديل ملفات أثناء الجولة.
 - القيود: لا npm install/ci، لا GitHub Actions أو CircleCI، لا إصلاحات أثناء الاختبارات، لا Commit/Push/Merge/Deploy، لا عمليات إنتاج أو D1 أو Cron أو رسائل WhatsApp حقيقية.
 - النتيجة: TEST-0012، PASS 5 / FAIL 1 / BLOCKED 0 / NOT RUN 0.
+
+
+## APR-0010 — PR #7 admin invalid-status test fixture correction
+- Date: 2026-12-27.
+- الحالة: APPROVED (test-file implementation only).
+- النطاق: إضافة Authorization: Bearer test-admin-secret إلى طلب status=UNKNOWN في backend/test/webhook_idempotency_integration.test.js، لأن مسار الإدارة يتحقق من المصادقة قبل التحقق من قيمة status.
+- يجب الحفاظ على اختبار الطلب غير الموثق الذي يتوقع HTTP 401.
+- مكان التنفيذ: فرع PR #7 الحالي فقط؛ دون إنشاء فرع جديد.
+- لا تشمل الموافقة تعديل كود الإنتاج أو تشغيل الاختبارات أو تثبيت الحزم أو CI أو الدمج أو النشر أو D1 أو Cron أو إرسال WhatsApp حقيقي.
