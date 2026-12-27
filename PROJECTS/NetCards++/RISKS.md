@@ -1072,3 +1072,14 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - The source now distinguishes KSP success from failure and labels copied files UNVERIFIED whenever KSP did not succeed.
 - No execution was performed; actual KSP output and generated schema remain unverified until the authorized Android batch runs.
 
+## TASK-0043 — Reject lossy UTF-8 decoding during encrypted backup restore
+- ID: RISK-AND-BACKUP-UTF8-001
+- Severity: MEDIUM. Status: CODE CHANGED / VERIFICATION PENDING.
+- Affected: Android PR #3, `BackupCrypto.decrypt`, `app/src/main/java/com/example/cardsmanager/data/BackupCrypto.kt`.
+- Root cause: Java/Kotlin `String(byteArray, UTF_8)` uses replacement behavior for malformed byte sequences instead of rejecting them. This could silently alter authenticated plaintext before JSON validation.
+- Correction: strict UTF-8 decoder configured with REPORT for malformed/unmappable input; malformed plaintext is rejected and the decrypted byte buffer is cleared in finally.
+- Regression: `NC-AND-BACKUP-CRYPTO-001` constructs an authenticated AES-GCM envelope with malformed UTF-8 plaintext and expects SecurityException. Test source added; NOT RUN.
+- Exact Android head: `4542c4db8fa3a7681c1ae0ba3b48c0eade294036`.
+- No test/build/KSP/PowerShell/CI/device/SAF/Drive verification. Do not mark VERIFIED FIX until the authorized exact-SHA pack and physical restore gate complete.
+- Other reviewed restore properties: Room v3 and legacy v2 import methods are transaction-scoped and merge-only; source review did not identify a confirmed partial-commit path. Runtime rollback remains unverified.
+- Residual memory risk remains: JSON parsing, encryption/decryption, and import materialization are not streaming.
