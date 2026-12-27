@@ -968,3 +968,12 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Because validation completes before `repository.importCardsBatch`, line/size rejection occurs before the replace-mode transaction can delete AVAILABLE stock. This is source-level control-flow evidence only; a failure-injection test remains NOT RUN.
 - Residuals remain: up to 100,000 parsed/invalid row objects are still accumulated; export remains full-set; backup export/restore remain full-memory JSON workflows.
 - Status: SOURCE MITIGATED / VERIFICATION PENDING; no runtime or memory measurement.
+
+## RISK-AND-IMPORT-EXPORT-RESOURCE-002 — Pasted backup classifier on Android Main thread
+- Component: NC-ANDROID / Backup & Restore.
+- Status: MITIGATED IN SOURCE / VERIFICATION PENDING.
+- Evidence at Android PR #3 branch after TASK-0027: `SettingsScreen.kt` previously invoked `BackupManager.isEncryptedBackup(restoreJsonText.trim())` directly from the UI click callback. The classifier parses JSON. Pasted text was not size-checked before this call, unlike the bounded 14 MiB file-picker reader.
+- Impact: a large pasted backup could block Compose's Main thread during trimming and JSON classification, causing visible UI stalls or an ANR. The subsequent restore itself already runs on `Dispatchers.Default`.
+- Source mitigation: enforce a 14 MiB character ceiling before classification; short-circuit oversized strings in `BackupManager.isEncryptedBackup`; move trim/classification to `Dispatchers.Default`; remove the repeated Main-thread trim from legacy confirmation.
+- Residual: this does not make backup/restore streaming and does not reduce peak memory for accepted large files. Keep RISK-AND-IMPORT-EXPORT-RESOURCE-001 open until bounded-memory format/implementation and exact-SHA restore evidence exist.
+- Required verification: `NC-AND-BACKUP-UI-001` plus responsiveness/oversize behavior on the exact Android SHA. No tests/build/device checks were run.
