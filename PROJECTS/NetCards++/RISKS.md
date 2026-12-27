@@ -4,7 +4,7 @@
 
 ## Evidence freshness and current source pins — 2026-12-27
 - Current Android PR #3 source head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
-- Current Backend PR #7 source head: `7b2ce910c0200455c9694beb8b478efbddb3920b`.
+- Current Backend PR #7 source head: `7c042a3c33b773eb38f775083c84772236969dc9`.
 - Several older findings below cite earlier source SHAs. Those references are historical evidence, not proof that the finding was rechecked against the current head. The APR-0012 execution record identifies the two latest source corrections; every other finding remains open until re-reviewed or supported by a current exact-SHA observation.
 - All code mitigations remain CODED / VERIFICATION PENDING unless an explicit test/device artifact is recorded. No tests/build/CI/device/runtime checks were run under APR-0012.
 
@@ -249,7 +249,7 @@ The following duplicate historical headings were consolidated without deleting t
 - Evidence: `paymentMenu()` states that the submitted method is a customer declaration, not proof of payment. Current conversation state stops at CONFIRM and does not issue.
 - Impact: automatically issuing on a declaration may dispense stock before payment has been verified, depending on the owner's intended policy.
 - Owner decision received 2026-12-27: option A approved under DEC-0009 / APR-0014. Selecting a payment method is sufficient instruction to reserve and issue automatically; it remains a customer declaration, not settlement evidence.
-- Implementation evidence at Backend PR #7 HEAD `7b2ce910c0200455c9694beb8b478efbddb3920b`: fresh PAYMENT_METHOD selection now enters an atomic D1 batch that fences the webhook event and session revision, reserves one AVAILABLE card, creates an idempotent order keyed to the provider event, transitions card/order to ISSUED, and enqueues order text/image rows only after issuance. No-stock leaves no order and returns the session to PAYMENT_METHOD.
+- Implementation evidence at Backend PR #7 HEAD `7c042a3c33b773eb38f775083c84772236969dc9`: fresh PAYMENT_METHOD selection now enters an atomic D1 batch that fences the webhook event and session revision, reserves one AVAILABLE card, creates an idempotent order keyed to the provider event, transitions card/order to ISSUED, and enqueues order text/image rows only after issuance. No-stock leaves no order and returns the session to PAYMENT_METHOD.
 - The payment_method_claim remains a declaration only; no settlement field is set and no payment provider is integrated.
 - Status: POLICY DECIDED / SOURCE IMPLEMENTED / VERIFICATION PENDING.
 
@@ -486,7 +486,7 @@ Source-level correction: the helper now accepts an external EvidenceRoot, defaul
 
 - Severity: Critical / release-blocking until verified and outbound delivery is wired.
 - Historical evidence: at Backend PR #7 HEAD `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`, the customer flow stopped at CONFIRM and had no order/reservation/issuance handoff.
-- Current source evidence at Backend PR #7 HEAD `7b2ce910c0200455c9694beb8b478efbddb3920b`: a fresh allowed payment-method selection sets `autoIssue`; `commitConversationEvent` batches customer/session CAS, webhook lease ownership, card reservation, order creation with `wa-event:<providerEventId>` idempotency, card/order issuance, audit, order outbox rows, customer reply outbox, and webhook completion. A no-stock path creates no order and returns the session to PAYMENT_METHOD. The batch does not record payment settlement.
+- Current source evidence at Backend PR #7 HEAD `7c042a3c33b773eb38f775083c84772236969dc9`: a fresh allowed payment-method selection sets `autoIssue`; `commitConversationEvent` batches customer/session CAS, webhook lease ownership, card reservation, order creation with `wa-event:<providerEventId>` idempotency, card/order issuance, audit, order outbox rows, customer reply outbox, and webhook completion. A no-stock path creates no order and returns the session to PAYMENT_METHOD. The batch does not record payment settlement.
 - Residual constraints: D1 transactional/concurrency behavior has not been executed or verified; CUSTOMER_TEXT/CUSTOMER_IMAGE rows still lack an autonomous Worker dispatcher/media path, so this is not end-to-end message delivery.
 - Required action: review the exact diff; add/maintain regression cases and run only after separate test authorization; prove concurrent duplicate webhook and competing-customer one-card scenarios on an approved D1-compatible environment; wire safe outbound composition/dispatch separately.
 - Status: PARTIALLY MITIGATED IN SOURCE / VERIFICATION PENDING / RELEASE BLOCKER.
@@ -905,7 +905,7 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 
 ### TASK-0018 source implementation update — Backend PR #7 (2026-12-27)
 
-- Exact current source head: `7b2ce910c0200455c9694beb8b478efbddb3920b`.
+- Exact current source head: `7c042a3c33b773eb38f775083c84772236969dc9`.
 - DEC-0009 / APR-0014 is implemented in the customer conversation source: only a fresh valid payment-method message while the session is PAYMENT_METHOD triggers automatic issuance.
 - Reservation, order creation, card/order issuance, session finalization, audit, order outbound rows, customer reply outbox, and webhook completion are included in one D1 batch and guarded by the event processing token plus session revision/last_event_id.
 - Stable idempotency key is derived from the provider event ID. The same event is fenced by webhook processing and cannot start a second order after PROCESSED.
