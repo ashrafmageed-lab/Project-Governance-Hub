@@ -85,3 +85,5 @@
 - TASK-0029: أضيف endpoint إداري للقراءة فقط `GET /api/admin/webhooks/events`، محمي بـBearer ADMIN_API_SECRET، بحد أقصى 100 حدث وحقول حالة/توقيت/hash فقط دون payload أو نص العميل. أضيف اختبار مصدر للتحقق من الصلاحية والحدود وحجب البيانات، لكنه لم يُشغّل. لا توجد حتى الآن آلية Replay/Recovery.
 
 - TASK-0030: أضيف اختبار Robolectric لحارس حجم نص النسخة الملصوقة، واختبار Node لمسار فحص Webhook الإداري المحمي والمحدود والحاجب للـpayload. رُبط الاختباران بمعرفين ثابتين في TEST_REGISTER، وأُدرجا في selectors الحزم المناسبة. كلاهما source-only / NOT RUN.
+
+- TASK-0031: عولج فقد حالة Webhook عند وصول status callback دون outbound row مطابق: لا يُعلّم الحدث PROCESSED؛ ينتقل إلى FAILED quarantine ويُسجل اختبار `NC-BE-STATUS-006` في PACK-CRITICAL. لا تزال المصالحة اللاحقة مع outbound provider ID غير منفذة، والاختبار لم يُشغّل.
