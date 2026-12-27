@@ -175,4 +175,5 @@
 - Intended assertions: the real conversation auto-issue transaction uses `ORDER BY RANDOM()` rather than FIFO; the resulting order.card_id points to one complete stored row whose username, password_ciphertext, and plan match that same ID; exactly one card is ISSUED; remaining stock is unchanged; one order and its two outbound queue rows are committed; event/session reach PROCESSED/COMPLETED.
 - Implementation head: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`.
 - Status: NOT RUN. No syntax check, test execution, build, D1/Worker runtime, or concurrency execution was performed after the change.
+- Fixture limitation: the seeded conversation session uses NULL last_event_id to isolate the card-selection path. It does not cover the normal non-NULL previous-event CAS case; see RISK-0014. This test must not be treated as proof that the full conversational session CAS is correct.
 - Exact-SHA execution requires a separate owner approval. Passing this SQLite harness regression alone will not establish production D1 concurrency safety.
