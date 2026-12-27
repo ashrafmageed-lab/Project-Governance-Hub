@@ -1011,3 +1011,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Source fix: finite numeric timestamps that exceed the JavaScript Date range now normalize to null; malformed metadata no longer throws during status normalization.
 - Added NC-BE-STATUS-008 regression. Backend SHA: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. NOT RUN.
 - The provider status itself remains processable because the delivery-status state transition does not depend on the optional provider timestamp.
+
+## TASK-0034 — bounded FAILED conversation-event recovery
+- Added a protected admin recovery operation limited to FAILED message.text events that were marked conversation-required but not committed. It verifies the exact normalized payload hash and provider event identity.
+- Conditional claim requires no existing order idempotency record, outbound source-event row, or received audit row; it also refuses if a customer's session points to an event that is not provably older. Recovery attempts are capped at five and the existing fenced conversation transaction is reused.
+- Tests NC-BE-WEBHOOK-RECOVERY-001/002 added; NOT RUN. Backend SHA: dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7.
+- Residual: only this narrow conversation-event class is recoverable. FAILED non-conversation events, legacy RECEIVED events, expired legacy PROCESSING rows without tokens, and ambiguous outbound sends remain quarantined. The chronology guard relies on local message_events insertion order. D1 batch and concurrent admin-recovery behavior are not verified against live D1.
