@@ -46,11 +46,26 @@
 - Scope limitation: these results validate only the six listed Backend checks on the stated SHA/environment. They do not establish Android validation, production readiness, full WhatsApp end-to-end behavior, or closure of all Backend risks.
 
 
-## TEST-0007 — PR #7 current Backend candidate
+## TEST-0007 — PR #7 pre-repair candidate regression batch
 - Component: NC-BACKEND.
 - PR: [#7](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), Draft/open/unmerged.
 - Branch: `feat/backend-reconcile-gravity-2026-12-26`.
-- Current head observed during read-only repository review: `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
+- Tested commit SHA: `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
+- Environment: Windows 10, Node.js test runtime and Python 3.14.6/SQLite as reported by operator.
+- Evidence directory: `C:\\Users\\ashra\\OneDrive\\المستندات\\opencode\\NetCards-Test-Evidence\\batch-fc6b007\\`.
+- Results: T01 `npm run check` PASS (16 syntax checks); T02 `npm test` FAIL (71/98 passed, 27 failed); T03 `npm run test:concurrency` FAIL before assertions at SQLite temporary database open; T04 `npm run test:queue` FAIL before assertions at SQLite temporary database open; T05 `npm run test:retry` FAIL before assertions at SQLite temporary database open; T06 `npm run test:operations` FAIL before assertions at SQLite temporary database open.
+- Summary: PASS 1 / FAIL 5 / BLOCKED 0 / NOT RUN 0.
+- T02 failure groups: four Card Delivery lease-token fixture mismatches; one Node SQLite null-prototype deep comparison; one stale schema version expectation (5 vs 6); one runtime test assuming development default despite APP_ENV defaulting to production; three Worker tests lacking explicit development config/secrets; seventeen Webhook integration tests failing before assertions due the harness lacking APP_ENV=development.
+- T03–T06: all stopped at `sqlite3.connect` because the Windows harness used an open `NamedTemporaryFile`; no concurrency/queue/retry/operations assertions ran. These are environment/harness failures, not evidence those behaviors passed or failed.
+- Repository remained at exact SHA and clean after the batch; no source changes or external actions during execution.
+- Classification: NOT PASS. This result applies only to this exact pre-repair SHA and environment.
+
+## TEST-0008 — PR #7 post-repair candidate
+- Component: NC-BACKEND.
+- PR: [#7](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), Draft/open/unmerged.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Candidate SHA: `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`.
 - Status: NOT RUN / VERIFICATION PENDING.
-- Important scope distinction: TEST-0006 PASS 6/6 at `924b3b1ae11187cb7792dc3c81b417edaa47995e` does not validate the later PR #7 changes.
-- Next gate: owner authorization to fetch/checkout this exact SHA in the dedicated test directory, then run an explicitly approved test batch and preserve separate evidence.
+- Source changes include random whole-card selection, updated Node test contracts, schema v6 assertions, and Windows SQLite temporary-directory repairs.
+- No tests or static checks were executed after these changes. TEST-0006 and TEST-0007 do not validate this SHA.
+- Next gate: separate owner authorization for an exact-SHA test batch, with independent evidence directory and no CI.

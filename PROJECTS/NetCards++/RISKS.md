@@ -25,13 +25,23 @@
 
 ## RISK-0005 — Test evidence gap
 - Components: NC-ANDROID and NC-BACKEND.
-- Status: OPEN (partially mitigated; updated 2026-12-27).
-- Update: a bounded Backend regression batch is reported PASS 6/6 on SHA `924b3b1ae11187cb7792dc3c81b417edaa47995e`; evidence location is `NetCards-Test-Evidence/batch-924b3b1`.
-- Remaining gap: Android build/Robolectric/backup-restore, broader integration and end-to-end tests, and production-like WhatsApp scenarios remain unverified. The reported local Backend evidence has not yet been independently inspected in the Governance Hub.
-- Do not close this risk based solely on the six Backend checks.
+- Status: OPEN (updated 2026-12-27).
+- TEST-0006 remains PASS 6/6 only on SHA `924b3b1ae11187cb7792dc3c81b417edaa47995e`.
+- PR #7 pre-repair SHA `fc6b0078529ee13f07e7ab377212afa727d0d8f9` produced PASS 1 / FAIL 5; four Python checks stopped before assertions due Windows SQLite temporary-file handling.
+- Harness and source-test corrections were committed through `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`, but TEST-0008 is NOT RUN. No new validation evidence exists yet.
+- Android build/Robolectric/backup-restore, broader integration and end-to-end tests, and production-like WhatsApp scenarios remain unverified. The earlier local evidence has not been independently inspected in the Governance Hub.
+- Do not close this risk based solely on TEST-0006 or source changes.
 
 ## RISK-0006 — Historical claims not revalidated
 - Component: Governance
 - Status: OPEN
 - الوصف: بيانات التنفيذ السابقة منقولة من ملخص محادثة وتحتاج مراجعة GitHub.
 
+
+
+## RISK-0007 — Random whole-card selection verification
+- Component: NC-BACKEND.
+- Status: OPEN / CODE CHANGED / VERIFICATION PENDING.
+- The pre-repair `reserveCard` query selected the oldest AVAILABLE card using FIFO ordering, conflicting with the owner's approved random whole-record selection requirement.
+- PR #7 now uses `ORDER BY RANDOM()` while updating and linking one card row by its stable ID. A regression asserts the random SQL clause and verifies the selected card's username, ciphertext, plan, and ID remain from the same row.
+- No tests have run on the changed SHA. Keep open until exact-SHA regression and relevant D1 concurrency behavior are validated.

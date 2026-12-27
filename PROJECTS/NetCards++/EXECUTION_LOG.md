@@ -55,3 +55,18 @@
 - Read-only source review of the webhook claim path confirms duplicate `PROCESSING` events are safely not replayed, but an interrupted worker can leave an event stuck in `PROCESSING`; no lease/recovery path for that state was established by the reviewed code. Treat as OPEN pending review of the newer PR #7 recovery path and exact-SHA tests.
 - No code changes, tests, CI, D1 operations, deployment, or WhatsApp sends were performed in this task.
 - Next authorized gate required: owner approval to move the dedicated test directory to PR #7 exact head `fc6b0078529ee13f07e7ab377212afa727d0d8f9` and execute a separate test batch. Keep PR #7 Draft and do not merge.
+
+
+## TASK-0008 — PR #7 reservation randomness and regression harness repair
+- Date: 2026-12-27.
+- Owner authorization: APR-0006; implementation and test-source repair only. No authorization to execute the new test batch, merge, deploy, operate D1, activate Cron, or send WhatsApp messages.
+- Component: NC-BACKEND. Existing PR #7 branch retained; no new branch created.
+- Starting SHA: `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
+- Commits added in sequence:
+  - `6ac42e51abbe39746105140f3cb603d733d6dead` — change production card selection from FIFO ordering to SQLite `ORDER BY RANDOM()`; align Node regression fixtures with lease-token, explicit development environment, SQLite row prototype, and schema v6; add a regression asserting random ordering and same-card field linkage.
+  - `3e70de1ff26293bf066a90b2f7ed0a470432b7e2` — replace Windows-incompatible `NamedTemporaryFile` SQLite setup with `TemporaryDirectory` in four Python harnesses; use random ordering in the reservation concurrency SQL; explicitly close the query connection; apply migration 0006 in retry and operations harnesses.
+  - `32269285d1c1b7351e33bec4f1a0ed1ef11c4831` — expand schema v6 regression assertions for event fencing, session revision, reply outbox columns, unique source-event index, and completion trigger.
+- Current branch head verified: `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`; PR #7 remains Draft/open/unmerged.
+- Files changed: `backend/src/orders.js`; Node tests `card_delivery.test.js`, `orders_production_paths.test.js`, `outbound_production_paths.test.js`, `runtime_config.test.js`, `webhook.test.js`, `webhook_idempotency_integration.test.js`; Python tests `reservation_concurrency.py`, `outbound_queue.py`, `outbound_retry_failures.py`, `operations_dashboard.py`.
+- Manual source review only. No tests, syntax checks, builds, package installs, CI, PowerShell, D1/Worker operations, deployment, Cron activation, or real WhatsApp sends were run after these commits.
+- Classification: CODE CHANGED / VERIFICATION PENDING. Do not infer test success from the added assertions or the prior TEST-0006 batch.
