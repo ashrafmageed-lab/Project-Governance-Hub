@@ -70,3 +70,6 @@
 - Android audited head updated after source-only test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c.
 
 - Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
+
+- NC-AND-BACKUP-IO-002: Room transactional count-preflight regression for bounded backup snapshot loading. Source only / NOT RUN.
+- Android audited head: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb.
