@@ -168,12 +168,15 @@
 - Scope remains limited to the six Backend checks on the exact SHA above. No Android, production, real WhatsApp, live D1/Cron, deployment, or full end-to-end readiness conclusion is implied. No PR merge or production approval is granted.
 
 
-## TEST-0015 — WhatsApp auto-issue random whole-card regression
+## TEST-0015 — WhatsApp auto-issue random whole-card and prior-event CAS regression
 - Component: NC-BACKEND.
-- Test ID: `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001`.
+- Stable Test ID: `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001`.
+- Suite placement: Backend Integration → Webhook Conversation Transaction → WhatsApp Auto-Issue.
 - Source: `backend/test/webhook_idempotency_integration.test.js`; production path: `backend/src/conversation_transaction.js::commitConversationEvent`.
-- Intended assertions: the real conversation auto-issue transaction uses `ORDER BY RANDOM()` rather than FIFO; the resulting order.card_id points to one complete stored row whose username, password_ciphertext, and plan match that same ID; exactly one card is ISSUED; remaining stock is unchanged; one order and its two outbound queue rows are committed; event/session reach PROCESSED/COMPLETED.
-- Implementation head: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`.
-- Status: NOT RUN. No syntax check, test execution, build, D1/Worker runtime, or concurrency execution was performed after the change.
-- Fixture limitation: the seeded conversation session uses NULL last_event_id to isolate the card-selection path. It does not cover the normal non-NULL previous-event CAS case; see RISK-0014. This test must not be treated as proof that the full conversational session CAS is correct.
-- Exact-SHA execution requires a separate owner approval. Passing this SQLite harness regression alone will not establish production D1 concurrency safety.
+- Test intent: one end-to-end transaction-level integration case covering random selection of one complete available card row, atomic order/card linkage, and successful session CAS when a previous non-NULL `last_event_id` exists.
+- Assertions authored: `ORDER BY RANDOM()` is used and FIFO is absent; order.card_id maps to one stored row with matching username, password_ciphertext, and plan; exactly one card is ISSUED; remaining stock is preserved; one order and its two outbound queue rows are committed; the event is PROCESSED; session is COMPLETED, revision advances from 4 to 5, and last_event_id advances from the prior processed event to the current event.
+- Fixture integrity: seeds the customer row, a prior PROCESSED conversation event, and a pre-existing PAYMENT_METHOD session with non-NULL last_event_id.
+- Implementation branch: `feat/backend-reconcile-gravity-2026-12-26`; final candidate SHA: `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Status: NOT RUN / VERIFICATION PENDING. No syntax check, test execution, build, package installation, CI, D1/Worker runtime, or concurrency execution was performed after the change.
+- Batch organization: include this stable test ID in the future Backend Integration batch; run only as part of an owner-authorized exact-SHA test package with environment, command, raw output, exit code, and pre/post SHA/clean-state evidence.
+- Scope limitation: passing this SQLite harness case alone will not establish production D1 concurrency safety, full WhatsApp delivery, or production readiness.
