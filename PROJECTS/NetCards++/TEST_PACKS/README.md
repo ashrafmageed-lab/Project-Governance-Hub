@@ -73,3 +73,5 @@
 
 - NC-AND-BACKUP-IO-002: Room transactional count-preflight regression for bounded backup snapshot loading. Source only / NOT RUN.
 - Android audited head: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb.
+
+- NC-AND-BACKUP-IO-003: oversized encrypted-envelope restore guard regression; NOT RUN. Android head: 1c56ba6145a77685df674b598fc6f16d19f6175d.
