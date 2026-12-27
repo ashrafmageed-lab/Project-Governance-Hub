@@ -58,3 +58,6 @@
 
 - NC-BE-STATUS-007: source regression for authenticated reconciliation of a FAILED delivery-status event after its exact outbound target appears. Verifies no resend and repeat-call fencing. Added to PACK-CRITICAL; selected by existing Backend status-test patterns. NOT RUN.
 - Backend audited source SHA after TASK-0032: 6c30b6de11100348c1d46c83edbfad15c89c7c57. Execution remains NOT AUTHORIZED.
+
+- NC-BE-STATUS-008: delivery_status.test.js covers a finite provider timestamp outside JavaScript Date range; normalization returns null instead of throwing. Selected by Backend and Critical status patterns. NOT RUN.
+- Backend source head: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40.
