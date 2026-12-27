@@ -95,7 +95,10 @@
 
 ## RISK-0014 — Conversation session last-event CAS context mismatch
 - Component: NC-BACKEND / WhatsApp conversation transaction.
-- Status: OPEN / SOURCE DEFECT IDENTIFIED; NOT MODIFIED IN APR-0012 SCOPE.
-- `loadContext()` selects `s.last_event_id AS last_event_id` but returns only `{ session: row, revision: ... }`. Later, `commitConversationEvent()` reads `context.lastEventId` rather than `context.session.last_event_id` (or mapping it onto the returned context). Thus the CAS binds NULL even when an existing session has a non-NULL last_event_id, causing the session write to affect zero rows and the event to exhaust commit retries / return retry_later.
-- The TEST-0015 fixture currently seeds `conversation_sessions.last_event_id = NULL` to isolate the random card selector; it does not cover a normal existing conversation whose prior event ID is non-NULL.
-- This issue is outside APR-0012's approved random-selection-only production change. Do not modify it without separate owner approval. Next required work: expose the selected last_event_id correctly in the context object and add a regression with a non-NULL previous event ID, then run an exact-SHA test batch only after separate approval.
+- Status: CODE CHANGED / REGRESSION UPDATED / NOT RUN.
+- Root cause: `loadContext()` selected `s.last_event_id` inside the session row but did not expose it as `context.lastEventId`, although the session CAS reads that top-level property. For existing sessions with a non-NULL previous event ID, the CAS therefore bound NULL and could fail/retry.
+- Owner approval: APR-0013, bounded implementation and regression authoring only.
+- Production correction: `backend/src/conversation_transaction.js::loadContext` now returns `lastEventId: row.last_event_id ?? null`, preserving the actual previous event pointer for both session-write and non-persisting CAS paths.
+- Regression: the existing stable test ID `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001` now seeds an existing customer, a prior PROCESSED event, and a session with non-NULL `last_event_id`; it asserts successful auto-issuance, whole-row card linkage, session revision increment, and replacement of `last_event_id` with the current event ID.
+- Final implementation branch head: `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Test remains NOT RUN. Do not infer runtime correctness from source inspection. A separate exact-SHA test authorization is required; local SQLite regression does not prove live D1 concurrency safety.
