@@ -43,6 +43,6 @@
 - لا تُسجل أي نتيجة قديمة أو غير مرتبطة بـSHA الحالي كنجاح للشفرة الحالية.
 
 ## SHAs المرجعية الحالية — source only
-- Android: `android/room-v2-backup-v3` @ `dfe34481a2568026264f25c3f63255db8dde326c`.
+- Android: `android/room-v2-backup-v3` @ `bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed`.
 - Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - هذه SHAs للتخطيط والمراجعة فقط؛ لا يوجد تفويض اختبار حالي.
