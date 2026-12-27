@@ -148,3 +148,40 @@ No synchronization or field conflict policy is implemented. This matrix is a des
 - Portable backup remains separately encrypted with the user-supplied passphrase (BackupCrypto v3). A backup imported on another installation is decrypted in memory and re-encrypted with that installation's Keystore key. Android system backup is disabled; the Keystore key is not part of the portable backup.
 - Key-loss recovery depends on an owner-held encrypted portable backup and its passphrase. Key rotation/escrow and automated recovery are not implemented. Do not sync these credentials to D1 until the Android migration/backup gate and the Backend ciphertext/key-lineage gate are verified.
 - Implementation source: Android commit 2a92f2b3c308d004fb870ae22780681fe532324a. Status CODED / VERIFICATION PENDING; tests/build/schema/device checks NOT RUN.
+
+## TASK-0038 — Android ↔ Backend inventory sync compatibility audit (2026-12-27; source review only)
+
+### Confirmed Android source shape
+- Room database is version 3. CategoryEntity and CardEntity each have a unique, lowercase UUID stableId; local Room primary/foreign keys remain Long (categories.id, cards.id, cards.categoryId).
+- Category fields: name, colorArgb, sortOrder, createdAt, stableId.
+- Card fields: categoryId, name, password accessor, plan, status, issuedAt, createdAt, stableId. Local statuses are AVAILABLE, ISSUED, TRASH.
+- Room stores password as encrypted BLOB using an Android Keystore per-install key and stable card UUID AAD. The app-facing accessor returns plaintext only in process memory after successful decrypt.
+
+### Confirmed Backend source shape
+- D1 schema uses TEXT IDs for categories.id and cards.id; card fields include category_id, username, password_ciphertext, plan, status, order_id, timestamps. Backend status domain additionally includes reservation and delivery lifecycle states.
+- Backend password ciphertext is a separate AES-256-GCM envelope (v1:keyId:iv:ciphertext) using a server-managed key ring and AAD netcards:card-password:<cardId>. It is not compatible with Android's Room Keystore BLOB envelope.
+- The reviewed Backend schema and route source do not establish a device enrollment/credential model or an Android inventory-ingest endpoint. Existing admin Bearer secret is not a safe device credential to embed in an Android APK.
+
+### Safety conclusion — no sync endpoint or Android uploader implemented
+A direct copy of Room password BLOB into D1 would be undecryptable by Backend. Copying local status into Backend would also be unsafe: Android ISSUED/TRASH are local administrative states, while Backend owns RESERVED, ISSUED, and delivery states for WhatsApp. No blind status overwrite is permitted.
+
+### Candidate contract for design review (NOT YET APPROVED / NOT IMPLEMENTED)
+1. Stable identity: send Android category/card stableId as Backend TEXT id; never send Room Long IDs as cross-system identity.
+2. Category metadata: Android may propose category name/color/sort order; Backend must retain its own lifecycle/active ownership and must not overwrite an established category on an ambiguous collision.
+3. Card metadata: Android may propose username (name), plan, and stable identity. Only locally AVAILABLE cards with no local issue timestamp may be eligible for initial ingest; local ISSUED and TRASH rows must not be silently reactivated or interpreted as Backend delivery state.
+4. Credentials: Android must decrypt its local Room envelope only in memory. Over authenticated TLS, the ingest service may receive the credential transiently, encrypt it immediately with existing Backend encryptCardPassword bound to the stable card ID, and persist only Backend ciphertext. Request bodies, logs, traces, error reports and audit details must never contain plaintext credentials. A client-side public-key envelope is an alternative if later selected and reviewed.
+5. Backend ownership: after ingest, Backend alone owns reservation/order/issue/delivery fields and transitions. Android sync acknowledgements must not set or reverse those fields.
+6. Idempotency/conflicts: upsert by stable UUID only; exact replay is a no-op; same UUID with changed category/username/plan is a conflict requiring explicit reconciliation; duplicate username within a category remains rejected by the existing NOCASE uniqueness rule. Never generate a replacement UUID during retry.
+7. Tombstones: Android deletion must become an explicit sync tombstone request, not physical deletion or a status overwrite; Backend must refuse deletion for any card linked to an order/reservation/audit trail. No tombstone API exists yet.
+8. Authorization: before implementation, define one-time device enrollment, revocable per-device credentials, rotation/revocation, least privilege, replay protection, and rate limits. Do not reuse ADMIN_API_SECRET in the mobile client.
+9. Batch atomicity: define bounded batch size, per-record results, idempotency key, and all-or-nothing vs partial-accept semantics before coding. Acknowledgement must identify exact stable IDs accepted by Backend.
+10. Offline: Android remains authoritative for local work while offline; pending changes require a durable local outbox and retry-safe server acknowledgement. Backend never becomes a replacement for the local database.
+
+### Explicit blockers before implementation
+- Owner/security decision on device enrollment and revocable device authentication.
+- Approved sync field-ownership matrix, especially category edits, deletion/tombstones, and cards already present in Backend.
+- Approved credential transport/encryption boundary and key-rotation behavior.
+- Testable non-production Backend environment and authorization for integration tests (currently not authorized).
+- Release gate for Android migration/backup verification remains open.
+
+Status: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED. No source changes in Android or Backend and no tests/build/CI/D1/device actions were performed.
