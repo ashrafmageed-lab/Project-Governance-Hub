@@ -92,3 +92,29 @@
 - Follow-up source changes: D1 harness supports bound and unbound prepared-statement methods; Worker awaits the asynchronous webhook route within its error boundary; T06 uses a distinct order for its second CUSTOMER_TEXT fixture.
 - No tests or syntax checks have been executed on this candidate. TEST-0009 does not validate this SHA.
 - Next gate: separate owner authorization for an exact-SHA test batch, with independent evidence directory and no CI.
+
+## TEST-0011 — PR #7 regression batch at SHA a690389
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Tested SHA: a6903897ff1c7fc6806af4c818b565e2796e2701.
+- Environment: Windows; Node.js v22.24.0, npm 10.9.9, Python 3.14.6, Python SQLite 3.50.4, Node SQLite 3.54.1 (operator-reported).
+- Evidence directory: C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-a690389\.
+- Results: T01 npm run check PASS (16 syntax checks); T02 npm test FAIL (97/99 passed, 2 failed); T03 npm run test:concurrency PASS; T04 npm run test:queue PASS; T05 npm run test:retry PASS; T06 npm run test:operations PASS.
+- Summary: PASS 5 / FAIL 1 / BLOCKED 0 / NOT RUN 0.
+- T02 test 78 expected 200 but received 401 because the authenticated admin event-inspection request omitted its Bearer authorization header; the separate unauthenticated request correctly expected 401.
+- T02 test 83 expected 409 but received 200 because the recovery payload sender ID differed from the seeded customer's provider_user_id, so the later-event guard did not match that customer.
+- T03-T06 passed their reported checks. Evidence files and logs were reported by the operator; not independently downloaded/inspected in Governance Hub.
+- No source edits during the test batch; isolated clone remained at exact SHA and clean. No installs, CI, merge, deploy, D1, Cron, or real WhatsApp sends.
+- Classification: FAIL; the two failing assertions are test-fixture defects confirmed by subsequent read-only source review. This batch does not validate later SHA.
+
+## TEST-0012 — PR #7 webhook fixture repair candidate
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Branch: feat/backend-reconcile-gravity-2026-12-26.
+- Candidate SHA: f81573eff820e256d79063d2da4820838cf29a7e.
+- Status: NOT RUN / VERIFICATION PENDING.
+- Only backend/test/webhook_idempotency_integration.test.js changed: authenticated admin request now includes its Bearer header; recovery test payload sender now matches seeded customer provider ID.
+- Commit diff was inspected and contains only the intended two test-fixture corrections. No production code changed.
+- No tests or syntax checks have been run on this candidate. TEST-0011 does not validate this SHA.
+- Next gate: explicit owner authorization for an exact-SHA six-test batch; no CI or package installation.
+
