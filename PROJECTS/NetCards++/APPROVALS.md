@@ -102,3 +102,12 @@
 - Evidence boundary: operator supplied a detailed execution report and listed a local evidence directory with raw logs/metadata. The raw files have not yet been uploaded or independently inspected. Test status is therefore PASS — OPERATOR-REPORTED, not independently audited.
 - No merge, production, staging activation, or deployment approval is granted.
 
+
+
+## APR-0016 — Review uploaded evidence for NC-BE-BATCH-PR7-001
+- Date: 2026-12-27.
+- Status: COMPLETED — EVIDENCE REVIEW ONLY; not a new execution or merge approval.
+- Scope performed: inspect the uploaded ZIP archive, validate its integrity and entry set, parse six test metadata files, compare raw stdout/stderr lengths and combined logs, verify the T02 TAP result and whole-card regression result, and compare pre/post snapshot claims.
+- Outcome: archive integrity and internal consistency independently verified; six tests remain classified PASS — OPERATOR-EXECUTED / EVIDENCE-CORROBORATED for exact SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Limitation: no rerun or direct observation of the Windows host; no live D1, production Worker, Cron, WhatsApp send, deployment, or end-to-end production test.
+- This record does not authorize PR merge, deployment, production activation, or any new test execution.
