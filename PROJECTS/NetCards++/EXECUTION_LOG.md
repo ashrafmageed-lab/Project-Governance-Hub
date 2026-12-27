@@ -1382,3 +1382,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Backend exact SHA: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
 - Residual: this is quarantine, not reconciliation. An unmatched callback still requires a safe operator workflow to reconcile after the outbound provider ID becomes known. Current behavior returns HTTP 500 on first unmatched callback; provider retry will be quarantined with HTTP 200. This behavior must be reviewed against Meta retry policy before production.
 - Test/build/CI/D1/Worker runtime checks: NOT RUN / NOT AUTHORIZED.
+
+### TASK-0032 — Audited reconciliation of quarantined delivery-status events (source only; NOT RUN)
+- Backend PR #7 now exposes authenticated POST /api/admin/webhooks/delivery-status/reconcile, requiring an exact providerEventId.
+- The handler accepts only a FAILED event whose stored event type and normalized payload agree on the exact provider status event. It checks that the matching outbound row now exists before changing anything.
+- Outbound status update, event transition to PROCESSED, and a deduplicated audit record are committed in one D1 batch with FAILED-state fencing. Status monotonicity is preserved (READ cannot regress); the endpoint does not claim payment settlement, alter card issuance, replay the webhook, or resend a WhatsApp message.
+- Added source regression admin reconciles a quarantined delivery status only after its outbound target exists in backend/test/webhook_idempotency_integration.test.js; covers missing target, later target appearance, successful reconciliation, no resend, and repeated-call rejection.
+- Backend branch head after code and test commits: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
+- Test ID: NC-BE-STATUS-007, ACTIVE / NOT RUN; PACK-CRITICAL explicitly includes it and PACK-BACKEND/PACK-CONTRACT select it through existing patterns.
+- No tests, build, CI, D1 runtime, Worker runtime, deployment, or WhatsApp send executed. testsAuthorized=false remains unchanged.
