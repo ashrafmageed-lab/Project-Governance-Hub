@@ -38,3 +38,11 @@
 - Merged the four uploaded reference files into their owning governance documents; did not create parallel copies.
 - No application source repositories changed in this documentation-only stage. No tests, builds, CI, PowerShell execution, device checks, D1 operations, deployments or WhatsApp sends were performed.
 - All governance changes remain on the existing Draft PR #3 branch and are not merged.
+
+
+## 2026-12-27 — NetCards++ execution governance v2.0
+- Recorded owner approval APR-0016 for the v2.0 execution operating rule.
+- Strengthened ENGINEERING_TEAM.md with mandatory governance consultation before each execution step and evidence-backed documentation/re-fetch verification after each step.
+- Clarified the next staged execution slice and acceptance gates in the existing ROADMAP.md without creating parallel roadmap or team files.
+- Preserved APR-0012 test/build/CI prohibition, existing PR states, and owner-only merge/production authority.
+- No Android or Backend source changes; no tests, builds, CI, D1, deployment, or WhatsApp sends.
