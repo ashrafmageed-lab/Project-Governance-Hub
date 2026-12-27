@@ -1166,3 +1166,10 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - Backend source SHA: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
 - Metadata reconciliation only; no Webhook replay or WhatsApp call. Tests/build/CI/D1/Worker runtime checks remain NOT RUN; testsAuthorized=false.
+
+### TASK-0033 — provider timestamp range guard (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-BE-STATUS-008 | Unit/Normalization/Failure | delivery_status.test.js verifies malformed and finite-but-out-of-range timestamps normalize to null without throwing, while the provider status remains available for processing. | TASK-0033 / Webhook status normalization | ACTIVE / NOT RUN |
+
+- Backend source SHA: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. No test execution; testsAuthorized=false.
