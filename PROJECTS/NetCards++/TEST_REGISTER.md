@@ -201,3 +201,22 @@
 - Constraints: no npm install/ci; no GitHub Actions or CircleCI; no commit/push/merge/deploy; no D1/Worker runtime, Cron activation, or real WhatsApp sends.
 - Status: PLAN DEFINED / NOT RUN / NOT AUTHORIZED. APR-0014 authorizes package organization only. Separate owner authorization is required for execution on the final exact SHA.
 - Evidence boundary: prior TEST-0013 PASS evidence belongs only to SHA 2d66d329516f20a7df0492217629472955b7e865; it does not validate this newer candidate.
+
+## TEST-0017 — NC-BE-BATCH-PR7-001 exact-SHA execution results
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Branch: feat/backend-reconcile-gravity-2026-12-26; local execution used detached HEAD.
+- Tested SHA: 21112a5a42c141529b4cf44024f6c2f79195bdf3.
+- Commit: test(backend): seed customer for session CAS fixture.
+- Owner authorization: APR-0015 (exact-SHA six-command test execution only).
+- Execution location reported: isolated clone at C:\Users\ashra\OneDrive\المستندات\opencode\netcards-whatsapp-automation-batch-21112a5; original working folder reported untouched.
+- Environment (operator-reported): Windows 10 Pro 10.0.19045; Git 2.56.1.windows.2; Node.js v22.24.0; npm 10.9.9; Python 3.14.6; Python SQLite 3.50.4; Node SQLite 3.54.1.
+- Evidence directory reported: C:\Users\ashra\OneDrive\المستندات\opencode\NC-BE-BATCH-PR7-001. Listed contents include pre/post snapshots, summary, six combined logs, raw stdout/stderr, and six metadata JSON files. Evidence bytes have not yet been uploaded to this conversation or independently inspected.
+- Results (operator-reported): T01 npm run check PASS (exit 0; 16 node --check checks); T02 npm test PASS (100/100, exit 0; 0 failed/skipped/cancelled); T03 npm run test:concurrency PASS (exit 0; reservation_and_confirmation_concurrency_ok); T04 npm run test:queue PASS (exit 0; outbound_queue_concurrency_ok one_claim_one_attempt_one_sent_result); T05 npm run test:retry PASS (exit 0; outbound_retry_failures_ok definite_rejection_retry_unknown_quarantine_expired_lease_quarantine); T06 npm run test:operations PASS (exit 0; operations_dashboard_metrics_ok queue_leases_attempts_failures).
+- Summary: PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0 (operator-reported).
+- State checks (operator-reported): exact SHA unchanged before/after; clean status before/after; detached HEAD; no diff/stash.
+- Execution controls (operator-reported): no npm install/ci, GitHub Actions, CircleCI, source edits, commit, push, merge, deploy, D1/Worker production operation, Cron activation, or real WhatsApp sends.
+- Classification: PASS — OPERATOR-REPORTED, exact-SHA bounded. Raw evidence is listed but not yet independently inspected; do not label independently audited or evidence-corroborated until archive/logs are supplied and checked.
+- TEST-0015 / NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001 is included in T02 and is reported as part of the 100/100 passing tests. This updates its execution status to PASS — OPERATOR-REPORTED on this SHA.
+- Scope limitation: local test success does not establish production D1 concurrency behavior, Android sync, full WhatsApp image/template delivery, real provider delivery, or production readiness. No PR merge/deploy/production authorization is implied.
+
