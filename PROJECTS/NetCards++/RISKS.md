@@ -1048,3 +1048,12 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - No approved image asset, upload/refresh lifecycle, ordering rule, or image-specific operational reconciliation is documented. A partially enabled image queue could accumulate pending rows without operator visibility.
 - ADMIN_NOTIFICATION content composition exists, but enqueueOutboundMessages creates no admin notification row and no recipient is configured. Do not infer a recipient from customer data or embed an unapproved number.
 - No real send, media upload, Cron activation, D1, or tests were performed. Keep outbound flags and Cron disabled pending owner approval and a tested staging path.
+
+## TASK-0040 — Al-Bahri plan isolation and random selection not implemented
+- Current Backend conversation omits the plan-selection state. Auto-issue SQL and reserveCard choose FIFO within category only and do not constrain cards.plan. A request could not currently guarantee the approved plan isolation.
+- The feature requires uniform CSPRNG selection from AVAILABLE cards matching both category and canonical plan; Math.random, FIFO, ORDER BY RANDOM(), and modulo-biased offsets are explicitly disallowed. No bounded rejection sampling/atomic retry implementation exists.
+- Orders do not preserve plan in the reviewed schema, so plan-aware idempotency and audit lineage are incomplete.
+- Android CardEntity already has plan, but end-to-end Add/Edit/import/export/backup readiness has not been verified. Feature spec blocks plan implementation until Android exact-SHA backup/restore, generated Room schema, and physical-device SAF/Drive roundtrip gates close.
+- Existing Android seeded floor categories must remain intact; do not replace them with a guessed interpretation of المبنى البحري. The approved model is one category plus 5 GB/10 GB plan values.
+- Automatic issue on allowed payment-method declaration is approved by DEC-0009 / APR-0014; this declaration must never be treated as payment settlement evidence.
+- Status: SPECIFICATION APPROVED / SOURCE GAP CONFIRMED / IMPLEMENTATION BLOCKED BY DOCUMENTED GATES. PLAN-001..015 are acceptance requirements, not individual Test IDs.
