@@ -1408,3 +1408,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - TASK-0035 follow-up: moved the five BackupDocumentIO regression methods inside the existing BackupManagerRobolectricTest class after source review caught an insertion-boundary issue. Latest Android SHA: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c. Test sources remain NOT RUN.
 
 - Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
+
+### TASK-0036 — Backup snapshot preflight and compact serialization (source only; NOT RUN)
+- Added Room transactional getBackupSnapshotWithinLimits(maxCategories, maxCards): it checks category/card COUNT(*) values before materializing full category/card lists, then reads the snapshot within the same Room transaction.
+- BackupManager.createBackupJson now uses the guarded snapshot method and serializes compact JSON instead of pretty-printed JSON, reducing avoidable whitespace and intermediate allocation. Existing payload version 3 and encryption envelope remain unchanged.
+- Added NC-AND-BACKUP-IO-002 source regression for count-limit refusal. Android head: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb. No Room/Gradle/Robolectric/KSP/device verification.
