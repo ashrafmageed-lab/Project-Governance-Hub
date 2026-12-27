@@ -154,3 +154,19 @@
 - Owner reconfirmed that randomization selects a complete existing card record only; card fields must never be mixed or replaced. Stable card ID, order, customer, and provider event must be linked through an atomic/idempotent issue record.
 - Stock accounting must expose what was issued and what remains, with remaining stock reconcilable from card records and movement history. Do not maintain a drifting independent counter or log plaintext credentials.
 - Added DEC-0010 / APR-0015 and PLAN-016..019 in the existing Al-Bahri feature spec. No code/test execution; feature remains blocked by Android backup/restore and secure sync gates.
+
+## ضوابط تنفيذ خارطة الطريق — الإصدار 2.0 / APR-0016
+
+تظل المراحل والحالات أعلاه هي المرجع المرحلي. ويُطبق على كل مرحلة تسلسل إلزامي: (1) قراءة الحوكمة والملف المالك قبل البدء، (2) تثبيت الفرع والـPR والـSHA، (3) تحديد النطاق والتفويض، (4) تنفيذ خطوة محدودة، (5) مراجعة Diff والنتيجة، (6) تحديث سجل التنفيذ والمخاطر/الاختبارات/القرارات حسب الحاجة، (7) إعادة جلب الوثائق للتحقق من حفظها، ثم فقط الانتقال للخطوة التالية.
+
+### ترتيب شريحة العمل التالية
+1. **إعادة تثبيت خط الأساس الحالي:** التحقق الحي من Android PR #1/#2/#3 وBackend PRs، وتحديث خريطة Base/Head SHAs وسلاسل الاعتماد. لا تغيير أهداف PR أو إعادة كتابة تاريخ أو حذف فروع.
+2. **تسوية فهم سلسلة Android:** مقارنة commit graph وملفات التغيير بين PRs، والتمييز بين divergence التاريخي والتعارض الفعلي في محتوى التطبيق. توثيق النتيجة قبل اقتراح أي إعادة ترتيب.
+3. **استكمال تدقيق Android المصدرّي:** معالجة المخاطر المؤكدة ذات الأولوية ضمن التفويض القائم، مع الحفاظ على Offline والبيانات والنسخ الاحتياطية. الاختبارات والبناء تظل NOT RUN ما لم يصدر تفويض منفصل.
+4. **استكمال تدقيق Backend المصدرّي:** Webhook ownership/idempotency، الحجز والصرف الذري، Outbound queue، حالات UNKNOWN، وسلامة عدم إعادة تسليم بيانات الكارت. إبقاء الإرسال الحقيقي معطلًا.
+5. **إغلاق مواصفات دورة WhatsApp:** فصل النص والصورة والقوالب ونافذة الخدمة والإشعارات الإدارية، وتوثيق الفجوات والتكاليف دون تفعيل الإرسال.
+6. **إغلاق بوابات تصميم المزامنة:** ملكية الحقول، enrollment/revocation، تشفير بيانات الاعتماد، tombstones، conflict policy، idempotent batches وacknowledgement. لا تنفيذ قبل اعتماد العقد وإغلاق المخاطر الحرجة.
+7. **الاختبارات والتكامل:** لا تشغيل قبل تفويض مستقل يرفع قيد APR-0012؛ عند التفويض تستخدم Test IDs الحالية وتُشغّل الحالات المتأثرة فقط على SHAs محددة.
+8. **Staging ثم الإنتاج:** بيئة اختبار معزولة أولًا، ثم تقرير Go/No-Go؛ الإنتاج والرسائل الحقيقية والنشر تتطلب موافقات مستقلة صريحة.
+
+لا تعني إضافة هذا التسلسل تغيير حالة أي مرحلة إلى مكتملة، ولا تمنح تفويضًا جديدًا للاختبارات أو النشر أو الدمج.
