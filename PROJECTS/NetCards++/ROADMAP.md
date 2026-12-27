@@ -101,3 +101,7 @@
 - Still quarantined: FAILED non-conversation callbacks other than delivery-status reconciliation, legacy RECEIVED, legacy PROCESSING without leases, and all ambiguous outbound sends. No generic replay endpoint.
 
 - TASK-0034 follow-up: recovery additionally refuses when any later PROCESSED conversation event exists for the same customer, including events that did not advance the session pointer. NC-BE-WEBHOOK-RECOVERY-003 added; NOT RUN.
+
+### TASK-0036 — backup preflight and serialization memory reduction
+- Added same-transaction category/card count guards before loading the full snapshot and changed payload formatting to compact JSON without changing backup version/encryption format. Added NC-AND-BACKUP-IO-002. Source only / NOT RUN.
+- Next: design a version-compatible streaming encrypted export/restore path with bounded cursor paging and atomic restore; do not call the current path streaming.
