@@ -149,3 +149,8 @@
 - Fixed lossy UTF-8 decoding after authenticated decryption: malformed UTF-8 now rejects instead of silently substituting characters; decrypted plaintext byte buffer is cleared. NC-AND-BACKUP-CRYPTO-001 added to the critical test pack, NOT RUN.
 - Android PR #3 head: 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. Source-only; no tests/build/KSP/PowerShell/CI/device checks.
 - Remaining gate: authorized exact-SHA verification plus physical-device SAF/Google Drive save→restore. Full backup JSON and crypto representations remain in-memory, not streaming.
+
+### TASK-0044 — Whole-card random selection and inventory ledger clarification
+- Owner reconfirmed that randomization selects a complete existing card record only; card fields must never be mixed or replaced. Stable card ID, order, customer, and provider event must be linked through an atomic/idempotent issue record.
+- Stock accounting must expose what was issued and what remains, with remaining stock reconcilable from card records and movement history. Do not maintain a drifting independent counter or log plaintext credentials.
+- Added DEC-0010 / APR-0015 and PLAN-016..019 in the existing Al-Bahri feature spec. No code/test execution; feature remains blocked by Android backup/restore and secure sync gates.
