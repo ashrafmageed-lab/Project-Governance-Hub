@@ -121,3 +121,10 @@
 - Confirmed admin notification formatter exists, but order issuance does not enqueue ADMIN_NOTIFICATION and no recipient configuration is approved.
 - Next: obtain/approve the exact image asset and media hosting/upload lifecycle; specify text/image ordering, idempotency and UNKNOWN reconciliation; obtain approved admin recipient/config. Keep sends and Cron disabled.
 - Source-only audit; no code change, tests, media upload, D1 operation, or real WhatsApp send.
+
+### TASK-0040 — Al-Bahri plan-aware random selection gap
+- Confirmed approved flow: المبنى البحري → 5 GB or 10 GB → payment method → automatic reservation/issuance under DEC-0009. Select an existing AVAILABLE card uniformly with Web Crypto only from the exact category+plan; never modify/generate passwords.
+- Current Backend has no plan-selection state, uses FIFO category-only reservation, and does not persist plan on orders. Required CSPRNG sampling, rejection sampling, atomic contention retry and plan-aware idempotency remain unimplemented.
+- Android already stores CardEntity.plan, but the feature spec blocks plan work until Android backup/restore exact-SHA tests/schema/physical-device Drive gate closes. Backend implementation also waits for secure inventory-sync prerequisites.
+- Preserve existing seeded categories; the approved Al-Bahri model is one category with 5 GB/10 GB plans, not separate plan categories. PLAN-001..015 are acceptance criteria, not Test IDs.
+- No code/tests/build/CI/device/D1/WhatsApp send operations performed.
