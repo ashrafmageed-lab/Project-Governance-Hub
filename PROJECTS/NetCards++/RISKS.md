@@ -244,22 +244,23 @@ The following duplicate historical headings were consolidated without deleting t
 - Required: owner-approved image source/media lifecycle; admin recipient secret/config; notification payload minimization and access controls; tests for text/image/admin queue idempotency.
 - Status: OPEN / BLOCKING FOR COMPLETE DELIVERY EXPERIENCE. Text-only can be considered only if the owner approves the behavior change.
 
-## RISK-0033 — Payment method declaration vs payment authorization is unresolved
+## RISK-0033 — Payment method declaration is not payment settlement
 - Component: NC-BACKEND / Business Rules / Orders.
 - Evidence: `paymentMenu()` states that the submitted method is a customer declaration, not proof of payment. Current conversation state stops at CONFIRM and does not issue.
 - Impact: automatically issuing on a declaration may dispense stock before payment has been verified, depending on the owner's intended policy.
 - Owner decision received 2026-12-27: option A approved under DEC-0009 / APR-0014. Selecting a payment method is sufficient instruction to reserve and issue automatically; it remains a customer declaration, not settlement evidence.
-- Required implementation: preserve payment_method_claim separately from any future settlement status; atomically reserve/issue under event idempotency; never mark funds as settled without independent evidence.
-- Status: POLICY DECIDED / IMPLEMENTATION AND VERIFICATION PENDING.
+- Implementation evidence at Backend PR #7 HEAD `7b2ce910c0200455c9694beb8b478efbddb3920b`: fresh PAYMENT_METHOD selection now enters an atomic D1 batch that fences the webhook event and session revision, reserves one AVAILABLE card, creates an idempotent order keyed to the provider event, transitions card/order to ISSUED, and enqueues order text/image rows only after issuance. No-stock leaves no order and returns the session to PAYMENT_METHOD.
+- The payment_method_claim remains a declaration only; no settlement field is set and no payment provider is integrated.
+- Status: POLICY DECIDED / SOURCE IMPLEMENTED / VERIFICATION PENDING.
 
 
 
 ### Duplicate payment-policy statement (legacy RISK-0040 alias)
 
 - Component: NC-WHATSAPP / Orders / Payment policy.
-- Status: OPEN — OWNER POLICY DECISION REQUIRED BEFORE ISSUANCE.
-- Risk: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY only declares a method; it does not prove receipt or settlement. Treating it as proof may issue stock without payment.
-- Required mitigation: owner must explicitly define whether the declaration is sufficient for reservation/issuance or whether separate admin/provider verification is required. Do not infer this policy from the feature request.
+- Status: SUPERSEDED BY DEC-0009 / APR-0014.
+- Historical risk retained: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY declares a method; this is not proof of receipt or settlement.
+- Current treatment: the owner approved automatic reservation/issuance on this declaration. The system must preserve the distinction and must not mark payment settled without independent evidence.
 
 
 
@@ -481,13 +482,14 @@ Source-level correction: the helper now accepts an external EvidenceRoot, defaul
 - Required action: design and implement an owner-reviewed, bounded dispatcher trigger (Cloudflare scheduled event or another approved free mechanism), with explicit batch limits, lease safety, delivery uncertainty handling, and operational visibility. Verify free-tier limits/cost before selecting a service. No real sends until owner-approved staging.
 - Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
 
-## RISK-BE-CUSTOMER-ORDER-FLOW-0001 — WhatsApp CONFIRM state does not create or confirm an order
+## RISK-BE-CUSTOMER-ORDER-FLOW-0001 — WhatsApp customer order/issuance transaction
 
-- Severity: Critical / release-blocking.
-- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `commitConversationEvent` transitions the session to `CONFIRM` and queues a conversation reply, but does not call `reserveCard` or `confirmOrder`. Those operations are reachable in `index.js` only through admin-protected routes.
-- Impact: customer self-service cannot complete the required WhatsApp order/reserve/issue lifecycle. A payment-method claim is collected as conversation data but is not a settlement confirmation.
-- Required action: define explicit customer confirmation semantics and idempotency key derivation, then implement the transactionally safe conversation-to-order handoff without bypassing atomic reservation/issuance guards. Owner decision required for payment assertion vs actual payment verification.
-- Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
+- Severity: Critical / release-blocking until verified and outbound delivery is wired.
+- Historical evidence: at Backend PR #7 HEAD `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`, the customer flow stopped at CONFIRM and had no order/reservation/issuance handoff.
+- Current source evidence at Backend PR #7 HEAD `7b2ce910c0200455c9694beb8b478efbddb3920b`: a fresh allowed payment-method selection sets `autoIssue`; `commitConversationEvent` batches customer/session CAS, webhook lease ownership, card reservation, order creation with `wa-event:<providerEventId>` idempotency, card/order issuance, audit, order outbox rows, customer reply outbox, and webhook completion. A no-stock path creates no order and returns the session to PAYMENT_METHOD. The batch does not record payment settlement.
+- Residual constraints: D1 transactional/concurrency behavior has not been executed or verified; CUSTOMER_TEXT/CUSTOMER_IMAGE rows still lack an autonomous Worker dispatcher/media path, so this is not end-to-end message delivery.
+- Required action: review the exact diff; add/maintain regression cases and run only after separate test authorization; prove concurrent duplicate webhook and competing-customer one-card scenarios on an approved D1-compatible environment; wire safe outbound composition/dispatch separately.
+- Status: PARTIALLY MITIGATED IN SOURCE / VERIFICATION PENDING / RELEASE BLOCKER.
 
 ## RISK-BE-CARD-CRYPTO-WIRING-0001 — Card encryption and delivery composition are not connected to runtime
 
@@ -899,3 +901,14 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Positive evidence: migration 0003 has a partial unique index on `(order_id, kind)`, so repeated order enqueue attempts are constrained to one row per outbound kind for non-null order IDs. This does not solve dispatch or delivery.
 - Scope: read-only source review and governance documentation. No Android/Backend source edits, no tests/build/CI/PowerShell/runtime/device checks, no D1 access, no real WhatsApp sends, no deployment, no merge, and no paid service.
 - Status: source findings CONFIRMED at the stated SHA; implementation/verification remain OPEN. Do not treat older SHAs in historical risk entries as current evidence.
+
+
+### TASK-0018 source implementation update — Backend PR #7 (2026-12-27)
+
+- Exact current source head: `7b2ce910c0200455c9694beb8b478efbddb3920b`.
+- DEC-0009 / APR-0014 is implemented in the customer conversation source: only a fresh valid payment-method message while the session is PAYMENT_METHOD triggers automatic issuance.
+- Reservation, order creation, card/order issuance, session finalization, audit, order outbound rows, customer reply outbox, and webhook completion are included in one D1 batch and guarded by the event processing token plus session revision/last_event_id.
+- Stable idempotency key is derived from the provider event ID. The same event is fenced by webhook processing and cannot start a second order after PROCESSED.
+- No-stock outcome leaves the card/order untouched, creates no order/outbound order rows, and returns the session to PAYMENT_METHOD for a later attempt.
+- Payment method remains payment_method_claim only; no settlement is recorded.
+- This is source-level mitigation only. No tests/build/CI/PowerShell/runtime/D1/device checks were run. Dispatcher, media resolution, card ingestion/encryption wiring and delivery compliance remain separate blockers.
