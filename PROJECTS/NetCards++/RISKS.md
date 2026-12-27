@@ -112,3 +112,10 @@
 - Do not describe this batch as independently audited or evidence-corroborated until the archive is supplied and checksum/content checks are completed.
 - Even after evidence review, local harness success does not prove production D1 concurrency, full WhatsApp delivery, Android synchronization, or production readiness. Keep related risks open until their own gates are satisfied.
 
+
+
+### Evidence review update — 2026-12-27
+- The archive for NC-BE-BATCH-PR7-001 was uploaded and inspected. Its ZIP integrity, contents, six metadata files, raw stdout/stderr, combined logs, T02 TAP totals, and pre/post snapshot consistency were independently checked; see TEST-0018 and TASK-0022.
+- RISK-0015 is **CLOSED for the narrow issue of missing/raw evidence archive inspection**. The supplied evidence supports PASS — OPERATOR-EXECUTED / EVIDENCE-CORROBORATED on SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- This does not directly witness the Windows host or rerun the commands. It does not close the separate live Cloudflare D1 concurrency, WhatsApp provider delivery, Android synchronization, or production-readiness risks.
+- RISK-0007 whole-card selector and RISK-0014 previous-event CAS now have the corresponding local SQLite regression reported in T02/test #84 as PASS and evidence-corroborated; their live D1/runtime validation remains OPEN.
