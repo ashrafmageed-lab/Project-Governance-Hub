@@ -34,8 +34,8 @@
 **قاعدة الفهرس:** هذا الملف للفهرسة والحالة العامة فقط. لا تُنسخ إليه تفاصيل القرارات أو المخاطر أو التنفيذ أو الاختبارات؛ تُحدّث الملفات المالكة أعلاه.
 
 ## الحالة الحالية — 2026-12-27
-- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`.
-- Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
+- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `4542c4db8fa3a7681c1ae0ba3b48c0eade294036`.
+- Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
 - Governance PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/Project-Governance-Hub/pull/3); هذه التحديثات نفسها ما زالت على فرع المراجعة.
 - آخر تفويض للمصدر: APR-0012 يسمح بمواصلة تعديلات المصدر والتوثيق، ويستثني الاختبارات والبناء وCI والتحقق التنفيذي. APR-0013 يجيز توحيد وتنظيف وثائق الحوكمة ودمج المهارات فقط.
 - Android: إضافة استعلام إحصاءات الفئات الخفيف، تحويل فلتر سجل الصرف إلى Room SQL، تثبيت مفاتيح Compose، وتحميل تدريجي أولي لقوائم الفئة وTrash وسجل الصرف، ثم نقل تحليل الاستيراد وتنسيق التصدير إلى مسارات خلفية وتأجيل تحميل بيانات التصدير لما بعد PIN، وإضافة حدود وتحليل كسول لأسطر الاستيراد، ثم نقل تصنيف النسخ الاحتياطية الملصوقة إلى Dispatchers.Default وإضافة حد 14 MiB؛ تفاصيل TASK-0021 إلى TASK-0031 في EXECUTION_LOG، بما فيها اختبارات مصدرية جديدة لحارس استعادة النسخ وWebhook inspection وحجر delivery-status غير المطابق؛ جميعها NOT RUN. بقيت مخاطر استهلاك الذاكرة في المسارات الكاملة موثقة. الاختبارات لم تُشغّل.
@@ -83,3 +83,5 @@
  
 - TASK-0042: تم إصلاح تصنيف أدلة Room Schema في سكربت Android؛ لم يعد يعتبر وجود ملفات JSON قديمة دليلًا على نجاح توليد المخطط إذا فشل KSP. عند الفشل تُصنّف الملفات المنسوخة UNVERIFIED. لم يتم تشغيل KSP أو PowerShell أو الاختبارات أو البناء.
 
+
+- TASK-0043: تدقيق مسار النسخ والاستعادة أكد حدود معاملات Room ودمج البيانات دون مسح المخزون، وكشف أن فك تشفير AES-GCM كان يستخدم UTF-8 replacement decoding. تم تحويله إلى strict UTF-8 rejection مع مسح buffer وإضافة NC-AND-BACKUP-CRYPTO-001؛ المصدر فقط والاختبار NOT RUN. Android SHA: 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. لم تُنفذ اختبارات أو SAF/Drive على جهاز حقيقي.
