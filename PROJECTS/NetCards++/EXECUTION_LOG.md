@@ -1205,3 +1205,26 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Required verification (NOT RUN): Room/KSP query compilation, empty category, mixed statuses including TRASH, multiple categories, reactive invalidation after card changes, parity with old counts, and UI responsiveness on large inventory.
 - الحالة: CODED / VERIFICATION PENDING. لا اختبارات أو Build أو KSP أو CI أو PowerShell أو جهاز.
 - Governance: تحديث RISK-AND-CATEGORY-STATS-001 وROADMAP وTEST_REGISTER وحزمة exact-SHA. لا تغيير في Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج.
+
+
+## TASK-0022 — تنفيذ فلتر سجل الصرف داخل Room (2026-12-27)
+
+- المستودع: `ashrafmageed-lab/NetCards`، PR #3، الفرع `android/room-v2-backup-v3`.
+- مصدر ما قبل التعديل: `7ed774641255392e538088b20db8de3b8725b483`.
+- التشخيص: `HistoryViewModel` كان يجلب كل الكروت المصروفة المطابقة للبحث ثم ينفذ فلتر الفئة في Kotlin؛ وبالتالي تحميل سجلات فئات أخرى لا تحتاجها الشاشة.
+- التغيير:
+  1. `CardsDao.searchIssuedCards(query, categoryId)` ينفذ شرط البحث والفئة وحالة ISSUED في SQL.
+  2. `CardsRepository` يمرر معاملي البحث والفئة إلى Room دون تصفية القائمة في الذاكرة.
+  3. `HistoryViewModel` يجمع معاملي البحث والفئة ثم يستخدم `flatMapLatest` لاستبدال الاستعلام عند تغيير أي منهما.
+  4. إضافة اختبار مصدر `searchIssuedCards_appliesSearchAndCategoryFilterInDatabase` لحالات البحث والفئة واستبعاد AVAILABLE.
+- ترتيب النتائج أصبح `issuedAt DESC, id DESC` لضمان ترتيب حتمي عند تساوي التوقيت.
+- لا تغيير في مخطط Room أو migrations أو الاعتماديات أو واجهة المستخدم.
+- Commits:
+  - `33558eda020d2c4086c20b82e08258202ff5165d` — DAO query.
+  - `051a11be6506abd065b3af5de28f75d4afee18d7` — Repository contract.
+  - `09c80f891bd1a5cffb1b8247c492ebc3c49e3307` — HistoryViewModel query flow.
+  - `5ebc35c5d3680295511a6455f82dcc6f66c983b6` — DAO test source.
+- Android PR #3 current HEAD: `5ebc35c5d3680295511a6455f82dcc6f66c983b6`.
+- الحالة: CODED / VERIFICATION PENDING. الاختبار أضيف ولم يُشغّل. لا Build أو KSP أو CI أو PowerShell أو جهاز.
+- النطاق المتبقي: القوائم الكاملة في شاشة الفئة وسلة المهملات وسجل الصرف عند عدم وجود فلتر ما زالت غير محدودة؛ التصدير الكامل يظل عملية مقصودة لكنه يحتاج تقييمًا لأحجام المخزون الكبيرة. لا يتم إدخال Paging 3 قبل تصميم سلوك تحميل تدريجي يحافظ على كل وظائف الإدارة.
+- لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
