@@ -86,7 +86,7 @@
 - Confirmed root cause: both `applyDeliveryStatus` in `backend/src/delivery_status.js` and admin reconciliation in `backend/src/index.js` allowed a late SENT event to overwrite FAILED.
 - Bounded source correction on PR #7: both SENT transition guards now exclude FAILED, DELIVERED, and READ. FAILED remains unchanged when a stale SENT arrives; the status event itself can still be processed/reconciled without resending.
 - Regression coverage: TEST-0019 / `NC-BE-DELIVERY-STATUS-MONOTONIC-001` adds a unit SQL guard plus normal webhook and admin-reconciliation integration cases.
-- Candidate SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`. Source readback confirmed; tests have not been run. RISK-0012 remains OPEN until an owner-authorized exact-SHA test batch passes and the results are reviewed. Do not claim D1 runtime behavior or production readiness from source inspection.
+- Candidate SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`. Source readback confirmed; TEST-0020 records three targeted cases as PASS — OPERATOR-REPORTED. Raw evidence review and independent code review remain pending, so RISK-0012 stays OPEN. Do not claim D1 runtime behavior or production readiness from this local test report.
 
 ## RISK-0013 — Administrative notification path is not connected
 - Component: NC-BACKEND / Operations.
