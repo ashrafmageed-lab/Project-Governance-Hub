@@ -185,3 +185,6 @@ A direct copy of Room password BLOB into D1 would be undecryptable by Backend. C
 - Release gate for Android migration/backup verification remains open.
 
 Status: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED. No source changes in Android or Backend and no tests/build/CI/D1/device actions were performed.
+
+### TASK-0038 correction — existing read-only inventory route
+- Further inspection of Backend index.js confirms authenticated GET /api/admin/categories and GET /api/admin/inventory routes exist. GET /api/admin/inventory returns aggregate category counts only; it is not a card-row export or inventory-ingest/sync endpoint. No POST/PUT inventory/card ingest route was found in the inspected router.
