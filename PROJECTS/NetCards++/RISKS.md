@@ -936,3 +936,24 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Residual scope: progressive LIMIT-prefix loading is not cursor paging: each increment re-queries the larger ordered prefix and memory grows if the user loads all rows. Export intentionally materializes the selected export set. No Paging 3 dependency or schema/index migration was introduced.
 - Required next review: determine practical supported inventory size, inspect all list actions (delete/restore/export/undo), then design bounded keyset paging or explicit incremental loading without changing ordering, selection, bulk actions, or export completeness. Measure memory/latency only under a separately authorized verification batch.
 - Status: SOURCE MITIGATED WITH PROGRESSIVE LIMIT / VERIFICATION PENDING. DAO tests are source-added but not run; no build/performance measurement run.
+
+
+## RISK-AND-IMPORT-EXPORT-RESOURCE-001 — import/export work and credential materialization
+
+- Component: NC-ANDROID / import parser / administrative export / UI responsiveness / credential exposure.
+- Severity: P2 responsiveness and resource control; security exposure reduced by source mitigation.
+- Confirmed at Android PR #3 pre-task head `dfe34481a2568026264f25c3f63255db8dde326c`:
+  - Text import parsing was invoked directly inside the ViewModel main coroutine after the bounded file read.
+  - Full category/pre-purge export rows were fetched, decrypted through CardEntity accessors and formatted into a plaintext String before the warning and administrator PIN flow completed; the pending Compose state retained the plaintext export.
+- Source mitigation at Android PR #3 head `bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed`:
+  - Text parsing now runs on `Dispatchers.Default`.
+  - Export formatting now runs on `Dispatchers.Default`.
+  - Compose pending export state retains only category/export metadata. Credential rows are fetched/decrypted/formatted only after the warning and successful PIN verification, immediately before share chooser invocation.
+- Preserved behavior: full category export and AVAILABLE-only pre-purge export still operate on the complete intended DAO result, not the visible list limit. Import replace/append rules remain unchanged.
+- Residuals:
+  - The text parser still uses whole-string line splitting and accumulates row objects; the 10 MiB input cap bounds bytes but not worst-case line/object count.
+  - Full-set export still materializes all selected CardEntity rows and one complete plaintext export String. It is now post-PIN and off Main, but not streaming/keyset bounded.
+  - Backup v3 export materializes the full snapshot before enforcing payload byte/count limits, then creates JSON object trees, plaintext and encrypted copies. Backup restore similarly builds a full JSON tree and import lists. The 14 MiB document reader also creates a decoded String after buffering bytes.
+- Required next design: bounded line parser/row limits with explicit all-or-nothing overflow behavior; backup preflight or keyset/streaming serialization and authenticated streaming encryption; full-set export design that preserves completeness while controlling memory. Do not lower existing user inventory limits or change backup compatibility without owner approval.
+- Verification: source inspection only. Tests/build/performance/RAM/device checks NOT RUN; no measured improvement is claimed.
+- Status: PARTIALLY MITIGATED / VERIFICATION PENDING.
