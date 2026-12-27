@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "3c2f8750ac079676df18b53349787651ef9496ab"
+      "commit": "0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
@@ -256,7 +256,8 @@
         "NC-BE-WEBHOOK-004",
         "NC-BE-WEBHOOK-005",
         "NC-BE-OUTBOUND-*",
-        "NC-BE-DISPATCH-*"
+        "NC-BE-DISPATCH-*",
+        "NC-BE-WEBHOOK-INSPECT-001"
       ],
       "excludedTestIds": [
         "NC-BE-WEBHOOK-002"
@@ -340,9 +341,9 @@
   },
   "lastSourceReview": {
     "date": "2026-12-27",
-    "androidHead": "3c2f8750ac079676df18b53349787651ef9496ab",
+    "androidHead": "0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8",
     "backendHead": "6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "Android category stats use a lightweight Room projection; history filtering is database-side; Compose lists use stable IDs and progressive LIMIT 100/+100. TASK-0025 moves import parsing/export formatting off Main and delays credential export materialization until after PIN. TASK-0026 changes text import to lazy line iteration with 100,000-line, 64 KiB/line and 10 MiB character guards, with failures surfaced before repository replace/append transactions. Backup and full-set export/restore still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false."
+    "note": "Android category stats use a lightweight Room projection; history filtering is database-side; Compose lists use stable IDs and progressive LIMIT 100/+100. TASK-0025 moves import parsing/export formatting off Main and delays credential export materialization until after PIN. TASK-0026 changes text import to lazy line iteration with 100,000-line, 64 KiB/line and 10 MiB character guards, with failures surfaced before repository replace/append transactions. Backup and full-set export/restore still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false. TASK-0027 adds a Robolectric regression for oversized pasted backup classification; TASK-0029 adds an authenticated/redacted Webhook inspection route and Node integration test. Both are source-only and NOT RUN."
   }
 }
