@@ -191,3 +191,9 @@
 - Added persistent failed-attempt accounting and monotonic progressive cooldown: 30s after five failures, then 60/120/240/480s, capped at 600s; correct PIN/new PIN resets the counter.
 - Reboot handling uses BOOT_COUNT to re-arm active cooldown; all three PIN entry call sites display remaining time and disable the keypad while locked. Category-export PBKDF2 verification now runs on Dispatchers.Default.
 - Added NC-AND-AUTH-007..012 source tests. They remain NOT RUN; no build/KSP/CI/device checks. SharedPreferences state is not Keystore/HMAC protected and offline PIN-hash resistance remains an open risk.
+
+
+### TASK-0049 — scoped verification checkpoint (2026-12-27)
+- APR-0017 authorizes only NC-AND-AUTH-013..017 at Android SHA `f384d7310b3f9ad43eb4f8cba21e1262532899a0`.
+- Execution result: BLOCKED / NOT RUN. Current runtime lacks Gradle, Android SDK, adb/device/emulator and network access needed for clean checkout/toolchain dependencies.
+- No test/build/CI command ran. Global test authorization remains false. Retry requires a compatible clean environment and, for NC-AND-AUTH-017, an attached Android device/emulator.
