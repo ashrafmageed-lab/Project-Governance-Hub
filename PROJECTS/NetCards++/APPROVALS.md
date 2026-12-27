@@ -119,3 +119,20 @@
 - بعد كل خطوة تنفيذية، يجب فحص النتيجة الفعلية والـdiff والـcommit/PR/branch، ثم تحديث الملفات المالكة في Governance Hub بالأدلة والحالة الصحيحة وما لم يُنفذ والمخاطر والخطوة التالية. لا تُسجل نتيجة غير مثبتة.
 - لا تُنشأ نسخ موازية للوثائق الخمس التي أُعدت محليًا؛ يُدمج محتواها في الملفات المالكة القائمة وفق قاعدة Single Source of Truth.
 - لا توسع هذه الموافقة صلاحية تشغيل الاختبارات أو البناء أو CI؛ يظل استثناء APR-0012 نافذًا حتى موافقة منفصلة. ولا تشمل الدمج أو النشر أو الرسائل الحقيقية أو D1 الإنتاجي أو الخدمات المدفوعة أو إعادة كتابة تاريخ Git.
+
+
+## APR-0017 — تفويض محدود لاختبارات PIN وAndroid Keystore في TASK-0049
+- الحالة: APPROVED / SCOPED TEST EXECUTION ONLY
+- التاريخ: 2026-12-27.
+- موافقة المالك: رد المالك «موافق» على طلب التفويض المستقل لتشغيل اختبارات PIN المحددة واختبار Keystore على جهاز Android.
+- SHA المعتمد حصريًا: Android PR #3 head `f384d7310b3f9ad43eb4f8cba21e1262532899a0`.
+- الاختبارات المسموح بها فقط:
+  - `NC-AND-AUTH-013` — `SettingsRepositoryRobolectricTest.tamperedAttemptStateMacFailsClosed`
+  - `NC-AND-AUTH-014` — `SettingsRepositoryRobolectricTest.missingAuthenticatedAttemptRecordWhileKeyExistsFailsClosed`
+  - `NC-AND-AUTH-015` — `SettingsRepositoryRobolectricTest.missingKeystoreKeyWithPersistedRecordFailsClosedAndRekeys`
+  - `NC-AND-AUTH-016` — `SettingsRepositoryRobolectricTest.legacyUnsignedAttemptStateMigratesWithConservativeCooldown`
+  - `NC-AND-AUTH-017` — `PinAttemptStateMacInstrumentedTest.keystoreHmac_roundTripsAndRejectsModifiedPayloadAndSignature` على Android device/emulator.
+- المسموح فقط هو تشغيل هذه الاختبارات على SHA المعتمد، مع أوامر Gradle الضرورية لتنفيذها. لا تشغيل لبقية الاختبارات أو كامل Test Pack، ولا CI أو GitHub Actions أو CircleCI أو PowerShell أو اختبارات Backup/Restore أو أداء.
+- إذا تعذر توفير بيئة نظيفة على SHA المعتمد أو جهاز/محاكي فعلي لـNC-AND-AUTH-017، تسجل الحالة BLOCKED / NOT RUN ولا يستبدل بها اختبار بديل غير مكافئ.
+- لا تشمل الموافقة تعديل المصدر أو تغيير إعدادات التشغيل أو دمج PR أو تغيير حالته أو نشر التطبيق أو إرسال WhatsApp أو تعديل بيانات المالك.
+- تبقى جميع القيود الأخرى في APR-0012 وAPR-0016 نافذة خارج هذا الاستثناء المحدد.
