@@ -135,3 +135,16 @@
 - Classification: BLOCKED / NOT RUN; no test result is claimed.
 - No npm install/ci, test command, GitHub Actions, CircleCI, source edit, D1/Worker operation, deployment, Cron activation, WhatsApp send, merge, or branch change occurred.
 - Next step: execute the six authorized commands in an isolated worktree at the exact SHA, capture environment and per-test exit evidence, and verify the SHA/clean state before and after. If the operator provides the report, reconcile it against the evidence and update TEST-0013.
+
+## TASK-0014 — PR #7 exact-SHA regression batch reported complete
+- Date: 2026-12-27.
+- Component: NC-BACKEND; PR #7 branch feat/backend-reconcile-gravity-2026-12-26.
+- Owner authorization: APR-0011, limited to six tests on exact SHA 2d66d329516f20a7df0492217629472955b7e865.
+- Operator report: isolated worktree in Detached HEAD; exact SHA and clean working tree unchanged before/after; original worktree untouched.
+- Environment reported: Windows 10 Pro 10.0.19045; Node.js v22.24.0; npm 10.9.9; Python 3.14.6; Python SQLite 3.50.4; Node SQLite 3.54.1; Git 2.56.1.windows.2.
+- Results reported: T01 npm run check PASS (16 syntax checks); T02 npm test PASS (99/99); T03 test:concurrency PASS; T04 test:queue PASS; T05 test:retry PASS; T06 test:operations PASS. All six exit codes reported as 0.
+- Summary reported: PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0.
+- Evidence directory reported: C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-2d66d32\; includes pre/post snapshots, summary, combined logs, raw stdout/stderr, and per-test metadata. Files were listed in the report but not attached to this conversation or independently inspected in Governance Hub.
+- Execution controls reported: no npm install/ci, Actions, CircleCI, source edits, commit, push, merge, deploy, D1, Cron, or real WhatsApp messages.
+- Classification: PASS — OPERATOR-REPORTED for the six authorized checks at this exact SHA. Independent evidence review remains pending; this does not imply production readiness, PR approval, merge/deploy authorization, Android validation, or closure of Backend risks.
+- Follow-up: obtain the evidence files for independent review before upgrading the classification from reported to independently verified.
