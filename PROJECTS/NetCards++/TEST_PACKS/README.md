@@ -43,6 +43,13 @@
 - لا تُسجل أي نتيجة قديمة أو غير مرتبطة بـSHA الحالي كنجاح للشفرة الحالية.
 
 ## SHAs المرجعية الحالية — source only
-- Android: `android/room-v2-backup-v3` @ `3c2f8750ac079676df18b53349787651ef9496ab`.
+- Android: `android/room-v2-backup-v3` @ `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`.
 - Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
 - هذه SHAs للتخطيط والمراجعة فقط؛ لا يوجد تفويض اختبار حالي.
+
+
+## تحديث حالات الاختبار الجديدة
+- `NC-AND-BACKUP-UI-001`: source test في `BackupManagerRobolectricTest` للتحقق من رفض النص الأكبر من 14 MiB والتعرف على envelope المشفر التالف دون fallback إلى plaintext.
+- `NC-BE-WEBHOOK-INSPECT-001`: source test في `webhook_idempotency_integration.test.js` للتحقق من مصادقة الإدارة، وحد النتائج، وقائمة الحالات، وحجب payload الخام.
+- المعرفان محددان في `../TEST_REGISTER.md` فقط. الحزم selectors؛ لا تنسخ تعريف الاختبار إلى manifest.
+- لا تُشغّل الحزم؛ `testsAuthorized=false` ما زالت سارية.
