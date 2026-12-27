@@ -214,3 +214,13 @@
 - Final candidate branch head confirmed by reading both changed files from the branch: `21112a5a42c141529b4cf44024f6c2f79195bdf3`. PR #7 remains open/Draft/unmerged (no merge operation performed).
 - Verification performed: GitHub source readback and commit-diff inspection only. No tests, syntax checks, builds, npm install/ci, CI, D1/Worker operation, Cron activation, real WhatsApp send, merge, or deployment.
 - Classification: CODE CHANGED / REGRESSION UPDATED / NOT RUN. Future test execution requires separate owner authorization for this exact SHA or a later exact SHA; do not claim runtime correctness or production D1 safety.
+
+
+## TASK-0020 — Organize the next PR #7 Backend Integration test batch
+- Date: 2026-12-27.
+- Owner instruction: continue and approve organization of TEST-0015 into a structured future test package; this is not test execution approval.
+- Read-only review: confirmed the current PR #7 branch source contains the loadContext() lastEventId mapping and TEST-0015's non-NULL prior-event fixture. Confirmed backend/package.json defines the six existing commands: check, test, test:concurrency, test:queue, test:retry, and test:operations.
+- Batch created in governance as TEST-0016 / NC-BE-BATCH-PR7-001, candidate SHA 21112a5a42c141529b4cf44024f6c2f79195bdf3.
+- TEST-0015 is included in T02 (npm test) because that script runs node --test test/*.test.js; no duplicate command or source change is required.
+- Execution remains NOT RUN / NOT AUTHORIZED. Re-check PR branch HEAD before requesting a separate exact-SHA test approval.
+- No source files changed in this task. No syntax check, test, build, npm install/ci, GitHub Actions, CircleCI, D1/Worker operation, Cron activation, real WhatsApp send, commit to Backend, PR merge, or deployment was performed.
