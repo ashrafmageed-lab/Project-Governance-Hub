@@ -881,3 +881,19 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - RISK-BE-PAYMENT-SETTLEMENT-0001 remains OWNER DECISION REQUIRED. A payment-method claim is not settlement proof; do not issue a customer card based on an assumed payment rule.
 - RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001 remains OWNER POLICY REQUIRED. Do not wire credential-bearing admin notifications without approved recipient and data-minimization policy.
 - No tests/build/CI/D1 operation/deployment/WhatsApp send occurred.
+
+
+## 2026-12-27 — Backend PR #7 current-head re-review (source inspection only)
+
+- Exact source reviewed: Backend PR #7 branch `feat/backend-reconcile-gravity-2026-12-26`, HEAD `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
+- Files re-opened at that exact branch head: `backend/src/index.js`, `conversation_transaction.js`, `conversation.js`, `orders.js`, `outbound.js`, `outbound_dispatcher.js`, `card_cipher.js`, `card_delivery.js`, `delivery_status.js`, `whatsapp_cloud_api.js`, migrations 0001 and 0003–0006, and `wrangler.toml.example`.
+- Current-head findings (reconfirmed):
+  1. **RISK-BE-CUSTOMER-ORDER-FLOW-0001 / RISK-0033:** `planConversation` stores the customer in `CONFIRM`, but has no CONFIRM handler that reserves/issues an order; a subsequent message falls through to the generic START response. `confirmOrder` is only exposed through an admin-protected HTTP route. Payment settlement policy remains owner decision; no issuance change is authorized by this review.
+  2. **RISK-0012 / RISK-0028 / RISK-BE-OUTBOUND-TRIGGER-0001:** `index.js` has a fetch handler only, does not import/invoke `dispatchOutboundMessage`, and has no `scheduled()` handler. `wrangler.toml.example` has no cron trigger. Queued messages therefore have no demonstrated autonomous runtime path.
+  3. **RISK-BE-CARD-CRYPTO-WIRING-0001 / RISK-BE-CARD-DELIVERY-WIRING-0001:** AES-GCM helper and card content composer exist as separate modules, but the Worker does not import/wire them; no Android-to-D1 ingestion/encrypt-before-persist path is present in the reviewed runtime. The helper alone does not establish encryption of persisted inventory.
+  4. **RISK-0032:** order confirmation queues a CUSTOMER_IMAGE row, but the current Worker has no media resolver/composer/provider dispatch wiring for that image. Image delivery is not complete.
+  5. **RISK-BE-WEBHOOK-RECOVERY-0001:** FAILED and legacy RECEIVED webhook events are quarantined by `claimWebhookEvent`; no admin inspection/recovery route is exposed in `index.js`. Automatic replay remains disabled, preserving duplicate safety but leaving liveness/recovery unresolved.
+  6. **RISK-BE-ADMIN-CREDENTIAL-EXPOSURE-0001:** source contains an admin notification composer that formats plaintext card credentials. It is not wired into the Worker, but any future wiring must restrict recipient, minimize fields, redact logs, and require a deliberate owner-approved destination.
+- Positive evidence: migration 0003 has a partial unique index on `(order_id, kind)`, so repeated order enqueue attempts are constrained to one row per outbound kind for non-null order IDs. This does not solve dispatch or delivery.
+- Scope: read-only source review and governance documentation. No Android/Backend source edits, no tests/build/CI/PowerShell/runtime/device checks, no D1 access, no real WhatsApp sends, no deployment, no merge, and no paid service.
+- Status: source findings CONFIRMED at the stated SHA; implementation/verification remain OPEN. Do not treat older SHAs in historical risk entries as current evidence.
