@@ -179,3 +179,17 @@
 - Verification limits: the six TEST-0013 checks passed as operator-reported and their archive integrity was independently checked. No new tests, builds, D1 operations, Worker runtime checks, Cron activation, WhatsApp sends, package installs, CI, code changes, commits, pushes, merges, or deployments were performed in this review.
 - Governance: RISKS.md updated with RISK-0010 through RISK-0013 and refreshed RISK-0004/0005/0007. No Backend application code or PR metadata changed.
 - Next engineering gate: owner approval for a bounded implementation batch on the existing PR #7 branch, beginning with the confirmed FIFO defect in the WhatsApp auto-issue path and its targeted regression. Keep PR #7 Draft/open/unmerged; no send, Cron, staging deployment, D1 operation, or merge is authorized.
+
+
+## TASK-0017 — Owner-approved WhatsApp auto-issue random card selection
+- Date: 2026-12-27.
+- Component: NC-BACKEND; PR #7 existing branch only: `feat/backend-reconcile-gravity-2026-12-26`.
+- Owner approval: APR-0012, implementation and regression authoring only.
+- Before change, PR #7 head was `2d66d329516f20a7df0492217629472955b7e865`.
+- Production change: `backend/src/conversation_transaction.js` changed the auto-issue card selector from `ORDER BY cards.created_at ASC, cards.id ASC` to `ORDER BY RANDOM()` within the existing atomic reservation/update transaction. Source commit: `6aae5c8fb922811f5c350f8de8cd049fcf7c8b6b`.
+- Regression authored in `backend/test/webhook_idempotency_integration.test.js`: calls `commitConversationEvent` through the WhatsApp payment-method auto-issue path; asserts the random SQL selector and absence of FIFO; validates selected order/card identity and same-row username/ciphertext/plan linkage, one issued card, remaining available stock, one order, paired outbound rows, and processed/completed state.
+- Test-file revision commits: `2d8f4c866e168248ccfe4eff2874c246060507f5`, `2ae589e4386f76da09335b341f2cbea7ce0c4ab7`, and final fixture adjustment `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`. Final test source was re-read from GitHub; intermediate authoring revisions were superseded. No test was run.
+- Final PR #7 head confirmed via GitHub: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`; PR remains OPEN/Draft/not merged; 31 changed files; base remains `integration/reconcile-pr1-pr2-pr3-2026-12-26`.
+- Validation: source and final test content inspected read-only. No test/build/syntax check, npm install/ci, GitHub Actions, CircleCI, D1 operation, Worker runtime, Cron activation, WhatsApp send, merge, or deployment.
+- Classification: CODE CHANGED / REGRESSION ADDED / NOT RUN. TEST-0015 remains NOT RUN. Exact-SHA test execution requires separate owner approval; D1 concurrency must not be inferred from the local SQLite harness.
+- No changes were made to the protected base branch or Governance Hub project policy; only the four owning governance records are updated below.
