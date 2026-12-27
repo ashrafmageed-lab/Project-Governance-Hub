@@ -68,3 +68,5 @@
 
 - NC-BE-WEBHOOK-RECOVERY-003: stale-event regression for a later committed conversation message when session last_event_id did not advance. NOT RUN.
 - Android audited head updated after source-only test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c.
+
+- Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
