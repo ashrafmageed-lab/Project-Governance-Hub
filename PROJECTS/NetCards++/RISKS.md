@@ -56,9 +56,9 @@
 
 ## RISK-0009 — Webhook integration test fixture integrity
 - Component: NC-BACKEND.
-- Status: OPEN / PARTIALLY FIXED IN TEST SOURCE / VERIFICATION INCOMPLETE.
-- TEST-0011 at SHA a6903897ff1c7fc6806af4c818b565e2796e2701 identified a missing Bearer header on the authenticated inspection request and mismatched sender/customer IDs in the recovery fixture.
-- Commit f81573eff820e256d79063d2da4820838cf29a7e corrected those two fixtures in backend/test/webhook_idempotency_integration.test.js only. In TEST-0012 the prior test #83 failure no longer reproduces.
-- TEST-0012 at SHA f81573eff820e256d79063d2da4820838cf29a7e produced 5 PASS / 1 FAIL. The remaining test #78 failure is another missing Authorization header: the invalid-status request (status=UNKNOWN) is unauthenticated but expects 400; production route authenticates first and returns 401.
-- Current evidence indicates a further test-only fixture correction. Do not weaken production authentication. Keep open until a separately authorized test-only correction and a new exact-SHA batch pass.
+- Status: OPEN / TEST FIXTURE CORRECTIONS COMMITTED / VERIFICATION PENDING.
+- TEST-0011 at SHA a6903897ff1c7fc6806af4c818b565e2796e2701 identified the initial missing Bearer header and mismatched sender/customer IDs.
+- Commit f81573eff820e256d79063d2da4820838cf29a7e corrected those two fixtures. TEST-0012 then showed test #83 passing but exposed a second missing Authorization header on the status=UNKNOWN request, which expected 400 but received 401 because the route authenticates first.
+- Owner authorized a test-only correction. Commit 2d66d329516f20a7df0492217629472955b7e865 adds the Bearer header to that invalid-status request and preserves the separate unauthenticated 401 assertion. No production code changed.
+- TEST-0013 at SHA 2d66d329516f20a7df0492217629472955b7e865 is NOT RUN. Keep this risk open until the exact-SHA test batch passes and the evidence is reviewed. Do not weaken production authentication.
 
