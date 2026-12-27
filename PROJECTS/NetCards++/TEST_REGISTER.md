@@ -29,3 +29,18 @@
 
 ## قاعدة الجولة
 كل اختبار يجب أن يرتبط بـCommit SHA كامل، وبيئة وأمر ومخرجات وتاريخ ونتيجة.
+
+
+## TEST-0006 — Backend test-harness regression batch
+- Component: NC-BACKEND (test harness only; no production files changed in this batch).
+- Tested commit SHA: `924b3b1ae11187cb7792dc3c81b417edaa47995e`.
+- Test branch: `backend/test-harness-fixes-2026-12-27` (local execution used detached HEAD at the exact SHA).
+- Environment: Windows; Node.js/npm and Python/SQLite test environment as reported by the operator.
+- Evidence directory: `NetCards-Test-Evidence/batch-924b3b1` (local path: `C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-924b3b1\`).
+- Execution date: 2026-12-27 (+02:00).
+- Results: T01 `npm run check` PASS (14 syntax checks); T02 `npm test` PASS (77/77); T03 `npm run test:concurrency` PASS; T04 `npm run test:queue` PASS; T05 `npm run test:retry` PASS; T06 `npm run test:operations` PASS.
+- Summary: PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0.
+- T03 previously failed on SHA `a192fcb564e507e46e553303e564390c3eb7dea6` because a SQLite connection remained open during TemporaryDirectory cleanup on Windows. Commit `924b3b1ae11187cb7792dc3c81b417edaa47995e` closes that query connection; T03 then passed on the new SHA.
+- Repository state after the batch: same tested SHA; clean working tree; detached HEAD; no test-time source edits, package installation, CI, PR, merge, or deployment.
+- Evidence status: operator-reported logs, stdout/stderr, metadata, pre/post snapshots, and summary are present in the stated local evidence directory; not independently downloaded or inspected in Governance Hub.
+- Scope limitation: these results validate only the six listed Backend checks on the stated SHA/environment. They do not establish Android validation, production readiness, full WhatsApp end-to-end behavior, or closure of all Backend risks.
