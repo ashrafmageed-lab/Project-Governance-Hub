@@ -201,3 +201,16 @@
 - For a session with a non-NULL prior `last_event_id`, the CAS update therefore matches no row, causing retries and ultimately `retry_later`. This is a source-level deduction from the exact branch code; no test was run to reproduce it.
 - TEST-0015 deliberately seeds `last_event_id = NULL` to isolate the approved random-selection behavior. This makes the test useful for the selector and whole-row linkage, but it does not validate a normal existing session's prior-event CAS.
 - No production code change was made for this additional defect because it is outside APR-0012's narrow approved scope. Recorded as RISK-0014; separate owner approval is required before fixing it and adding a non-NULL previous-event regression.
+
+
+## TASK-0019 — Owner-approved conversation session last-event CAS repair
+- Date: 2026-12-27.
+- Component: NC-BACKEND; existing PR #7 branch only: `feat/backend-reconcile-gravity-2026-12-26`.
+- Owner approval: APR-0013; bounded production fix and regression authoring only, including later placement in the organized Backend Integration test batch. No test execution approval.
+- Starting branch head: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`.
+- Production change: `backend/src/conversation_transaction.js::loadContext` now returns `lastEventId: row.last_event_id ?? null`, matching the property consumed by the session CAS in `commitConversationEvent`. Commit: `db5154b9b41ed0d2912a282df24d00c83e234380`.
+- Regression update: `backend/test/webhook_idempotency_integration.test.js` now seeds an existing customer, prior PROCESSED event, and PAYMENT_METHOD session with a non-NULL previous `last_event_id`; asserts successful auto-issue, random whole-row integrity, session revision 4→5, and current event pointer. Commits: `59d2e7e303ef446cd7037135c1ff2ad67825eb4d` and fixture integrity follow-up `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Governance: APR-0013 recorded; RISK-0014 updated to CODE CHANGED / REGRESSION UPDATED / NOT RUN; TEST-0015 organized under Backend Integration → Webhook Conversation Transaction → WhatsApp Auto-Issue with stable ID `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001`.
+- Final candidate branch head confirmed by reading both changed files from the branch: `21112a5a42c141529b4cf44024f6c2f79195bdf3`. PR #7 remains open/Draft/unmerged (no merge operation performed).
+- Verification performed: GitHub source readback and commit-diff inspection only. No tests, syntax checks, builds, npm install/ci, CI, D1/Worker operation, Cron activation, real WhatsApp send, merge, or deployment.
+- Classification: CODE CHANGED / REGRESSION UPDATED / NOT RUN. Future test execution requires separate owner authorization for this exact SHA or a later exact SHA; do not claim runtime correctness or production D1 safety.
