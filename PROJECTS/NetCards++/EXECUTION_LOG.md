@@ -1145,7 +1145,7 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - التغييرات:
   - `backend/src/outbound.js`: إضافة `listDueOutboundTextMessageIds` لاختيار دفعة محدودة بحد أقصى 50 (القيمة الافتراضية 10)، مع احترام status/retryability/next_attempt_at/max_attempts/lease expiry/delivery_uncertain.
   - يقتصر الاختيار على CUSTOMER_TEXT، ويشترط أن يكون العميل داخل نافذة 24 ساعة وفق `customers.last_seen_at`. لا تُرسل الرسائل خارج النافذة؛ لا يوجد template path بعد.
-  - رسائل الطلب المرتبطة بـ`wa-event:<providerEventId>` لا تُرسل قبل تسجيل رد المحادثة المرتبط بالحدث بحالة SENT/DELIVERED/READ.
+  - ترتيب الرسائل النهائي بعد follow-up: نص بيانات الكارت يُعالج أولًا؛ لا يصبح رد تأكيد الصرف المرتبط بالحدث مؤهلًا إلا بعد تسجيل نص الكارت بحالة SENT/DELIVERED/READ. إذا فشل الإرسال أو كانت النتيجة UNKNOWN يبقى الرد محجوبًا.
   - `backend/src/index.js`: إضافة scheduled() وrunScheduledOutbound؛ يستخدمان Cloud API الرسمي، claim/result leases، card AES-GCM decryptor وcustomer text composer. معالجة الدفعة تسلسلية ومحدودة.
   - لا تُدرج رسائل CUSTOMER_IMAGE ضمن الاختيار؛ تبقى في الطابور إلى أن يتوفر media resolver ومسار إرسال صورة معتمد.
   - `backend/wrangler.toml.example`: `WHATSAPP_SEND_ENABLED=false` و`OUTBOUND_DISPATCH_ENABLED=false`، وإعداد Cron مكتوب كتعليق فقط. لم يتم تفعيل Cron في أي بيئة.
@@ -1154,7 +1154,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
   - `7e1a68a250fe86e6941688c52db316b0b8075440` — Worker scheduled dispatcher wiring.
   - `a762b1275160a1eaba8a2d97154f81a8d65e478d` — exclude empty conversation replies.
   - `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a` — fail-closed flags and commented Cron configuration.
-- Backend PR #7 current HEAD: `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`.
+  - `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca` — card-text-before-acknowledgement ordering guard.
+- Backend PR #7 final/current HEAD: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - الحالة: CODED / VERIFICATION PENDING / NOT ACTIVATED. وجود scheduled() في المصدر لا يعني أن Cron يعمل؛ إعداد Cron ما زال معلقًا، والإرسال معطل بعلمين مستقلين.
 - القيود المتبقية: لا image media resolver؛ لا template dispatch خارج 24 ساعة؛ card ingestion/encrypt-before-persist/key lineage غير مكتمل؛ لا إثبات D1 concurrency أو Worker runtime.
 - Governance: تحديث RISKS وROADMAP وTEST_REGISTER وTEST_PACKS README والـmanifest. الاختبارات تظل NOT AUTHORIZED.
