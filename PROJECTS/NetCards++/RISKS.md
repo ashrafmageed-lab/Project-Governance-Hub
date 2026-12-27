@@ -1019,3 +1019,8 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Residual: only this narrow conversation-event class is recoverable. FAILED non-conversation events, legacy RECEIVED events, expired legacy PROCESSING rows without tokens, and ambiguous outbound sends remain quarantined. The chronology guard relies on local message_events insertion order. D1 batch and concurrent admin-recovery behavior are not verified against live D1.
 
 - TASK-0034 chronology hardening: recovery now checks later PROCESSED conversation events through conversation_customer_id, in addition to session last_event_id ordering. This closes the stale-replay gap for later messages that did not advance session revision. NC-BE-WEBHOOK-RECOVERY-003 added; NOT RUN. Backend SHA: fc6b0078529ee13f07e7ab377212afa727d0d8f9.
+
+## TASK-0036 — backup snapshot preflight source mitigation
+- Added transactional COUNT(*) preflight before materializing all card/category rows, plus compact JSON serialization. Existing version 3 payload semantics and encryption envelope are retained.
+- NC-AND-BACKUP-IO-002 added; NOT RUN. Android SHA: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb.
+- Residual: inventories below count caps still materialize all entities, JSONObject arrays/tree, plaintext JSON, UTF-8 bytes, ciphertext and Base64 envelope. Restore still materializes the full encrypted envelope, decrypted JSON, JSONObject tree and parsed import lists. This is not streaming; large-but-under-count inventories may still pressure memory.
