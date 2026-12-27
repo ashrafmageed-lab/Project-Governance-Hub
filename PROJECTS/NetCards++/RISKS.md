@@ -1118,3 +1118,11 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Limits: the input `String` and the full JSON/crypto representations remain managed in memory and cannot be zeroed by this byte-array cleanup. This is not streaming backup encryption and does not establish forensic erasure.
 - Existing round-trip/tamper/UTF-8 test sources remain NOT RUN. No new test was added specifically for memory zeroization; source inspection is not runtime evidence.
 - No Android build, KSP, Robolectric, PowerShell, CI, device, SAF/Drive, or performance verification. APR-0012 remains in force; no tests/build/CI were run.
+
+
+## RISK-AND-VERIFY-ENV-001 — APR-0018 execution environment unavailable
+- Component: Android verification / Room / backup and restore.
+- Owner approval APR-0018 is active for a narrow exact-SHA test set, but the current execution runtime has Java 21 only; no Gradle executable, no repository-root Wrapper, no Android SDK, no adb, no physical device/emulator, and no local Android checkout.
+- Impact: authorized tests and physical-device roundtrips cannot currently execute. This is an environment blocker, not a code/test failure.
+- Status: OPEN / BLOCKED. All APR-0018 IDs remain BLOCKED / NOT RUN; no PASS/FAIL evidence exists.
+- Mitigation: provide clean exact-SHA checkout, compatible Gradle/Android SDK and isolated physical Android device; use dummy inventory only. Revalidate branch/head/clean state and toolchain before execution. Do not use GitHub Actions, CircleCI, PowerShell, full packs, or a simulated substitute for SAF/Drive device testing.
