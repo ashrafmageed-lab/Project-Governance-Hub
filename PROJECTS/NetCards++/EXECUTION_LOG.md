@@ -1469,3 +1469,10 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Added source regression NC-AND-BACKUP-CRYPTO-001 using an authenticated AES-GCM envelope containing malformed UTF-8 bytes. Test is WRITTEN / NOT RUN.
 - Android PR #3 head: 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. No Android build, KSP, tests, PowerShell, CI, device, SAF/Drive runtime, or performance checks were run. testsAuthorized remains false.
 - Residual: backup JSON and cryptographic representations remain fully materialized in memory; physical-device SAF/Drive save→restore remains a mandatory gate. No confirmed issue found in the inspected Room restore transaction boundaries, but they remain runtime-unverified.
+
+### TASK-0044 — Owner clarification: indivisible card selection and auditable stock ledger (2026-12-27)
+- Owner explicitly reconfirmed uniform random selection of a whole existing eligible card record; randomization applies only to choosing the record, never to individual fields.
+- All delivered card data must remain the original coherent tuple belonging to one stable card identity. Field mixing, cross-card substitution, password generation, and password alteration are prohibited.
+- Issuance must link the stable card ID to the customer/order/provider event and atomically transition inventory state with the issuance/audit record. Replays must not create a second issue or stock movement.
+- Maintain an auditable movement/issuance record so issued cards and remaining eligible stock can be reconciled from card states and ledger history; do not rely on a drifting standalone counter. Never put plaintext card credentials in audit logs.
+- Clarified the Al-Bahri feature spec and registered DEC-0010 / APR-0015 plus PLAN-016..019 acceptance criteria. No application code changed for this clarification; no tests/build/CI/D1/WhatsApp send/merge/deploy performed.
