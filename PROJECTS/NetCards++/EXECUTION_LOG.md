@@ -1516,3 +1516,15 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Decision: preserve all branches and PR targets unchanged. No rebase, merge, force-push, branch deletion, or PR-state change. No application source files changed in this task.
 - Tests/build/CI/PowerShell/device/runtime: NOT RUN and remain NOT AUTHORIZED under APR-0012. GitHub Actions remains PROHIBITED; no CircleCI run. No user data, D1, deployment, or WhatsApp operation.
 - Result: ANDROID PR HISTORY RECONCILED / APPLICATION-CODE DIVERGENCE NOT FOUND IN THE PR #1-ONLY COMMIT / BACKEND BRANCH RECONCILIATION STILL OPEN under AUD-GOV-002.
+
+
+### TASK-0047 — Clear temporary plaintext bytes after portable backup encryption (2026-12-27; Android source-only)
+- PRE-STEP: re-read current Governance Hub constitution, master, roadmap, engineering team, approvals, execution log, risks and test register; confirmed APR-0012 permits source changes but excludes tests/build/CI/runtime verification. Android PR #3 was OPEN / DRAFT / UNMERGED at head `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`.
+- Confirmed defect in `app/src/main/java/com/example/cardsmanager/data/BackupCrypto.kt`: `encrypt()` created a temporary UTF-8 plaintext byte array inline in `Cipher.doFinal` without explicitly clearing it.
+- Changed only that file: store the byte array in `plaintextBytes`, execute encryption in `try`, and clear the buffer in `finally`.
+- Android branch: `android/room-v2-backup-v3`. Commit / new PR #3 HEAD: `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`. Updated file blob SHA: `f20aea4a7d55ce1b1a302243ce316ced00f2153b`.
+- POST-EXECUTION: re-fetched the exact file from GitHub and confirmed the named buffer, finally cleanup and absence of the previous inline allocation. PR #3 remains OPEN / DRAFT / UNMERGED.
+- Existing BackupCrypto round-trip, tamper and strict UTF-8 test sources were not run. No new zeroization-specific test was added. Build/KSP/Robolectric/PowerShell/CI/device/SAF/Drive/runtime/performance checks: NOT RUN / NOT AUTHORIZED.
+- Residual: immutable `plainJson` String and complete JSON/crypto representations remain in memory; this is not streaming or forensic erasure. PIN failed-attempt throttling remains a separate open security-hardening item. Migration 257-row test source is present in CardPasswordEncryptionRobolectricTest but remains NOT RUN.
+- No Backend change, user-data access, D1 operation, WhatsApp send, deployment, merge, paid service, PR state change or branch rewrite.
+- Result: CODE CHANGED / SOURCE RE-FETCH VERIFIED / TESTS NOT RUN.
