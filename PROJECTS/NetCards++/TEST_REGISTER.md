@@ -1176,3 +1176,5 @@ No test source, selector, pack command, or test result was changed by registerin
 
 | NC-BE-WEBHOOK-RECOVERY-003 | Integration/Recovery/Ordering | webhook_idempotency_integration.test.js verifies a later committed conversation event blocks recovery even if the session last_event_id still points to an older event. | TASK-0034 / Webhook ordering | ACTIVE / NOT RUN |
 - NC-AND-BACKUP-IO-001 latest Android SHA after test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c. Source only / NOT RUN.
+
+- Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
