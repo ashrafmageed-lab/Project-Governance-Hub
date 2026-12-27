@@ -91,3 +91,11 @@
 - Status: OPEN / COMPOSER ONLY.
 - `composeAdminNotificationContent` and an ADMIN_NOTIFICATION branch exist in the dispatcher, but `OUTBOUND_KINDS` in `backend/src/outbound.js` accepts only CUSTOMER_TEXT and CUSTOMER_IMAGE, and the issuance transaction enqueues only customer text/image rows. No admin recipient/configuration or issuance notification enqueue path was found in the reviewed PR files.
 - The expected management notification containing customer number, issued card reference/credentials, payment-method declaration, and delivery status is not established. Define a secure recipient contract and redact operational logs; never confuse a payment-method declaration with settlement.
+
+
+## RISK-0014 — Conversation session last-event CAS context mismatch
+- Component: NC-BACKEND / WhatsApp conversation transaction.
+- Status: OPEN / SOURCE DEFECT IDENTIFIED; NOT MODIFIED IN APR-0012 SCOPE.
+- `loadContext()` selects `s.last_event_id AS last_event_id` but returns only `{ session: row, revision: ... }`. Later, `commitConversationEvent()` reads `context.lastEventId` rather than `context.session.last_event_id` (or mapping it onto the returned context). Thus the CAS binds NULL even when an existing session has a non-NULL last_event_id, causing the session write to affect zero rows and the event to exhaust commit retries / return retry_later.
+- The TEST-0015 fixture currently seeds `conversation_sessions.last_event_id = NULL` to isolate the random card selector; it does not cover a normal existing conversation whose prior event ID is non-NULL.
+- This issue is outside APR-0012's approved random-selection-only production change. Do not modify it without separate owner approval. Next required work: expose the selected last_event_id correctly in the context object and add a regression with a non-NULL previous event ID, then run an exact-SHA test batch only after separate approval.
