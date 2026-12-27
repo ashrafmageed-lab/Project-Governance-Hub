@@ -1198,3 +1198,9 @@ No test source, selector, pack command, or test result was changed by registerin
 - No application Test ID added; this changes evidence classification in the runner, not an application behavior test.
 - Helper remains NOT RUN / NOT AUTHORIZED. No KSP, PowerShell, test, build, CI, or device evidence exists.
 
+### TASK-0043 — Strict UTF-8 decoding for encrypted backup restore (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-BACKUP-CRYPTO-001 | Android/Crypto/Backup/Integrity | `BackupCryptoRobolectricTest.kt::decrypt_rejectsAuthenticatedMalformedUtf8InsteadOfReplacingBytes` verifies that a valid AES-GCM authentication tag does not permit malformed UTF-8 plaintext to be silently replacement-decoded; decrypt must reject it. | TASK-0043 / RISK-AND-BACKUP-UTF8-001 | ACTIVE / NOT RUN |
+
+- Android source SHA: `4542c4db8fa3a7681c1ae0ba3b48c0eade294036`. Test source added only; no build or execution. testsAuthorized=false.
