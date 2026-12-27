@@ -115,3 +115,9 @@
 - No sync implementation until device enrollment/revocation, field ownership, credential transport, tombstone and conflict policies are approved. Do not embed ADMIN_API_SECRET in Android.
 - Source-only audit. No code, tests, build, CI, PowerShell, device, or D1 operations.
 - Next: close the security/ownership design gates; then review Backend Al-Bahr plan selection and image delivery separately without activating outbound sends.
+
+### TASK-0039 — WhatsApp image/admin notification delivery audit
+- Confirmed image payload/send primitives exist, but scheduled selection only includes CUSTOMER_TEXT and no media asset resolver supplies the required media id/link. CUSTOMER_IMAGE queue rows are currently not dispatched.
+- Confirmed admin notification formatter exists, but order issuance does not enqueue ADMIN_NOTIFICATION and no recipient configuration is approved.
+- Next: obtain/approve the exact image asset and media hosting/upload lifecycle; specify text/image ordering, idempotency and UNKNOWN reconciliation; obtain approved admin recipient/config. Keep sends and Cron disabled.
+- Source-only audit; no code change, tests, media upload, D1 operation, or real WhatsApp send.
