@@ -1192,3 +1192,9 @@ No test source, selector, pack command, or test result was changed by registerin
 - Helper execution remains NOT AUTHORIZED / NOT RUN. It would invoke KSP schema generation, Android JVM/Robolectric tests, and assembleDebug. No PowerShell parser/runtime validation or device test has occurred.
 - Audited Android head updated to 9831876a8ab04e560deb8bc9b2f7a635dc9f70a3. Existing Android tests remain WRITTEN / NOT RUN unless separately evidenced.
 
+ 
+### TASK-0042 — Room schema evidence classification (test-harness integrity; no new Test ID)
+- Corrected helper reporting: existing schema JSON is no longer labelled generated after a failed KSP task. Failed KSP or missing schema output is explicitly UNVERIFIED.
+- No application Test ID added; this changes evidence classification in the runner, not an application behavior test.
+- Helper remains NOT RUN / NOT AUTHORIZED. No KSP, PowerShell, test, build, CI, or device evidence exists.
+
