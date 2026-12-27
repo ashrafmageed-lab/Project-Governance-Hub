@@ -34,11 +34,11 @@
 **قاعدة الفهرس:** هذا الملف للفهرسة والحالة العامة فقط. لا تُنسخ إليه تفاصيل القرارات أو المخاطر أو التنفيذ أو الاختبارات؛ تُحدّث الملفات المالكة أعلاه.
 
 ## الحالة الحالية — 2026-12-27
-- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `5ebc35c5d3680295511a6455f82dcc6f66c983b6`.
+- Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `4d6854fee2386cfb40279cee5f625a81a891e3cd`.
 - Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - Governance PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/Project-Governance-Hub/pull/3); هذه التحديثات نفسها ما زالت على فرع المراجعة.
 - آخر تفويض للمصدر: APR-0012 يسمح بمواصلة تعديلات المصدر والتوثيق، ويستثني الاختبارات والبناء وCI والتحقق التنفيذي. APR-0013 يجيز توحيد وتنظيف وثائق الحوكمة ودمج المهارات فقط.
-- Android: إضافة استعلام إحصاءات الفئات الخفيف وتحويل فلتر سجل الصرف إلى Room SQL؛ تفاصيل TASK-0021 وTASK-0022 في EXECUTION_LOG. اختبار سجل الصرف أضيف ولم يُشغّل.
+- Android: إضافة استعلام إحصاءات الفئات الخفيف، تحويل فلتر سجل الصرف إلى Room SQL، وتثبيت مفاتيح Compose للقوائم؛ تفاصيل TASK-0021 إلى TASK-0023 في EXECUTION_LOG. الاختبارات لم تُشغّل.
 - كل التعديلات المصدرية الأخيرة: CODED / VERIFICATION PENDING؛ لا يوجد PASS جديد.
 - لا دمج، ولا نشر، ولا تشغيل D1 حي، ولا رسائل WhatsApp حقيقية، ولا خدمة مدفوعة.
 
