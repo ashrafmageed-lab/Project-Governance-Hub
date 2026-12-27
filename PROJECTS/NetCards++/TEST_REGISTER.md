@@ -626,7 +626,7 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - New canonical IDs below are assigned one per already-existing method. \`AUD-*\` values remain audit/requirement references, not canonical Test IDs. \`PLAN-001..015\` remain feature acceptance requirements, not Test IDs.
 - Common card defaults for every row unless stated otherwise: Owner = Android Engineer + QA; Trigger = change to the named source behavior, Room schema, backup format, import flow, or security control; Lifecycle = ACTIVE (source exists and is mapped, not execution success); Execution = NOT RUN / BLOCKED pending the exact-SHA Windows batch; Evidence = source file and blob SHA listed below. Full batch command: \`powershell -ExecutionPolicy Bypass -File .\scripts\verify-room-v2-backup-v3.ps1\` from a clean checkout of the exact branch. No CI is authorized or used.
 
-### Canonical method map — all 48 local JUnit methods + 1 instrumentation method
+### Canonical method map — all 54 local JUnit methods + 1 instrumentation method
 
 | Test ID | Layer | Existing test method | One responsibility / expected result | Requirement, risk or scope link | Source file (blob SHA) |
 |---|---|---|---|---|---|
@@ -676,12 +676,18 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 | NC-AND-AUTH-002 | Security/Recovery | \`SettingsRepositoryRobolectricTest.verifyPin_upgradesLegacyPlaintextPinAfterSuccessfulVerification\` | Upgrades legacy plaintext PIN only after successful verification. | Legacy PIN migration | same blob as above |
 | NC-AND-AUTH-003 | Security/Validation | \`SettingsRepositoryRobolectricTest.verifyPin_doesNotUpgradeLegacyPinWhenInputIsWrong\` | Wrong PIN does not trigger plaintext legacy PIN upgrade. | Legacy PIN migration safety | same blob as above |
 | NC-AND-AUTH-004 | Security/Validation | \`SettingsRepositoryRobolectricTest.setPin_rejectsInvalidLengthAndNonDigitValuesWithoutReplacingExistingPin\` | Rejects invalid PIN length/non-digits without replacing the valid stored PIN. | PIN input validation | same blob as above |
+| NC-AND-AUTH-007 | Security/RateLimit/Recovery | `SettingsRepositoryRobolectricTest.failedAttemptsPersistAndApplyProgressiveCooldown` | Persists failed-attempt count across repository recreation and applies the next progressive cooldown tier after expiry. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | `SettingsRepositoryRobolectricTest.kt` — `9f163932c7e489d382e4ad1b303e497d4d73f729` | ACTIVE / NOT RUN |
+| NC-AND-AUTH-008 | Security/Recovery | `SettingsRepositoryRobolectricTest.activeCooldownIsRearmedAfterDeviceReboot` | Re-arms an active monotonic cooldown after boot-count change instead of clearing it. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | same blob as above | ACTIVE / NOT RUN |
+| NC-AND-AUTH-009 | Security/Recovery | `SettingsRepositoryRobolectricTest.successfulVerificationClearsFailureCounterAndCooldown` | Successful PIN verification clears prior failure history so later attempts start at the first tier. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | same blob as above | ACTIVE / NOT RUN |
+| NC-AND-AUTH-010 | Security/RateLimit | `SettingsRepositoryRobolectricTest.cooldownCapsAtTenMinutesAndNeverCreatesPermanentLockout` | Escalates delays to a 10-minute cap and accepts the correct PIN after the cap expires; no permanent lockout. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | same blob as above | ACTIVE / NOT RUN |
+| NC-AND-AUTH-011 | Security/Validation | `SettingsRepositoryRobolectricTest.corruptedPersistedDeadlineCannotExceedTenMinuteCap` | Clamps a stale/corrupted persisted monotonic deadline so it cannot cause a delay beyond the configured cap. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | same blob as above | ACTIVE / NOT RUN |
+| NC-AND-AUTH-012 | Security/Recovery | `SettingsRepositoryRobolectricTest.settingANewPinClearsPriorFailureHistory` | Setting a new PIN resets previous failed-attempt history. | RISK-AND-PIN-THROTTLE-001 / TASK-0048 | same blob as above | ACTIVE / NOT RUN |
 | NC-AND-SMOKE-001 | Smoke/Resource | \`ExampleUnitTest.addition_isCorrect\` | Template arithmetic smoke assertion (not product behavior). | Example test; retention review | \`ExampleUnitTest.kt\` — \`e8edd2c5ce97e52b2aec4264020ba783c24e451d\` |
 | NC-AND-SMOKE-002 | Smoke/Resource | \`ExampleRobolectricTest.read string from context\` | Android resources return the expected localized app name under Robolectric. | Resource smoke; retention review | \`ExampleRobolectricTest.kt\` — \`92055d3792115a90edd71f66baa0b223a9a9b9d1\` |
 | NC-AND-SMOKE-003 | Instrumentation Smoke | \`ExampleInstrumentedTest.useAppContext\` | Device/emulator target package matches BuildConfig application ID. | Instrumentation smoke; not a SAF/Drive test | \`ExampleInstrumentedTest.kt\` — \`5e4660ceb7b7bfb2039aa32b62265ec955b4d63c\` |
 
 ### Android mapping findings and unresolved adjudications
-1. **Mapped:** all 48 local JUnit methods and the one instrumentation method have exactly one canonical Test ID. No test source was added, removed, renamed, or modified.
+1. **Mapped:** all 54 local JUnit methods and the one instrumentation method have exactly one canonical Test ID. No test source was added, removed, renamed, or modified.
 2. **DEC-0008 scope review remains OPEN:** \`NC-AND-DB-002\` and \`NC-AND-DB-003\` exercise DAO-level issue/undo state transitions. The owner decision prohibits Android customer fulfillment, but does not by itself establish whether these DAO primitives remain necessary for internal/admin correction. Preserve both tests; trace all production call sites and obtain owner decision before changing/removing the behavior or test.
 3. **Legacy restore overlap candidate:** \`NC-AND-DB-007/008\` cover \`CardsDao.restoreBackupData\`, while \`NC-AND-BACKUP-001..009\` cover the current \`BackupManager\` v3 path. They are not declared duplicates: one is a legacy DAO path and the other is the current encrypted JSON restore path. Trace whether the old method remains reachable and classify its lifecycle before retiring anything.
 4. **Message-template scope:** \`NC-AND-UNIT-008/009\` test legacy card message formatting. Preserve them; confirm whether they are used only for administrative previews/exports or have any remaining customer-delivery call site inconsistent with DEC-0008.
@@ -905,7 +911,7 @@ Dependencies: Room in-memory database وRobolectric وAndroidX Test وCoroutines
 - Database/Contract/Critical packs run broader suites than their selectors. A pack-level result must not be represented as individual Test ID results.
 
 ### Exact audited source pins
-- Android: `android/room-v2-backup-v3` @ `7955e4f404614825311d8173f2d07cc827ab6bdf` (live PR #3 head, rechecked 2026-12-26).
+- Android: `android/room-v2-backup-v3` @ `f1879b8a9c546558656cc0192185dd039d42e8ae` (live PR #3 head, rechecked 2026-12-27).
 - Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf` (live PR #7 head, rechecked 2026-12-26).
 
 ### Validation status
