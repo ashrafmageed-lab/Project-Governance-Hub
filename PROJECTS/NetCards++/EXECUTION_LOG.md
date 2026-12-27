@@ -1067,3 +1067,24 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Final follow-up commits: APPROVALS `3a0393cd383a010d4aee087c4d8ac69aa3c50d97`; Governance README `9877bcc9f08e5560fe42685cd51ab2e772e9b499`; CHANGELOG `19d3bd8db3eb18cf00bae65d82539eeeffa574a7`; PROJECT_MASTER APR-0013 status `08fdb8ac1fa92d541e482c15e187046b6dfc5b4d`.
 - Governance PR #3 description replaced with a current-state summary and links to the canonical skills and execution records. PR remains Draft/open/unmerged; current head before this final log receipt was `08fdb8ac1fa92d541e482c15e187046b6dfc5b4d`.
 - No tests/build/CI/PowerShell/runtime/device checks were run. No application repository was changed in TASK-0015.
+
+
+## TASK-0016 — إعادة تدقيق Backend PR #7 على الرأس الحالي (2026-12-27)
+
+- الهدف: إعادة التحقق من مخاطر دورة العميل والطابور والتشفير والوسائط واستعادة Webhooks بعد تحديث PR #7، بدل الاعتماد على ملاحظات SHAs تاريخية.
+- المستودع: `ashrafmageed-lab/netcards-whatsapp-automation`.
+- الفرع/PR: `feat/backend-reconcile-gravity-2026-12-26` / PR #7.
+- SHA الدقيق الذي تمت مراجعته: `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
+- الملفات المفحوصة: `index.js`, `conversation_transaction.js`, `conversation.js`, `orders.js`, `outbound.js`, `outbound_dispatcher.js`, `runtime_config.js`, `card_cipher.js`, `card_delivery.js`, `delivery_status.js`, `whatsapp.js`, `whatsapp_cloud_api.js`, migrations 0001 و0003–0006، و`wrangler.toml.example`.
+- النتائج المؤكدة:
+  - جلسة العميل تصل إلى CONFIRM، لكن لا يوجد handler لتأكيد العميل أو إنشاء الطلب/الحجز/الصرف؛ الرسالة التالية تسقط إلى رد START العام. confirmOrder متاح فقط عبر مسار إداري محمي.
+  - لا يوجد scheduled() أو استدعاء runtime لـdispatchOutboundMessage؛ إعداد Wrangler المثال لا يحتوي Cron Trigger.
+  - card_cipher وcard_delivery وحدتان غير موصولتين بمدخل Worker؛ لم يظهر مسار إدخال ومزامنة يشفر كلمة المرور قبل حفظها في D1.
+  - CUSTOMER_IMAGE يُدرج في الطابور دون حل وسائط أو إرسال صورة موصول بالـWorker.
+  - FAILED وRECEIVED في Webhooks يعزلان دون مسار إداري آمن للفحص والاستعادة.
+  - أداة إشعار الإدارة تبني نصًا يحوي بيانات دخول صريحة؛ لا تُوصل قبل تحديد مستلم وصلاحيات وتقليل بيانات ومراجعة أمنية.
+  - Migration 0003 تضع unique partial index على (order_id, kind)، وهو دليل إيجابي على منع تكرار صف outbound لنفس نوع الرسالة والطلب؛ لا يثبت الإرسال أو التسليم.
+- الملفات الحوكمية المحدثة في نفس المرحلة: RISKS.md وEXECUTION_LOG.md فقط.
+- الاختبارات: NOT RUN / DEFERRED وفق APR-0012. لم يتم تشغيل build أو CI أو PowerShell أو runtime أو device checks.
+- لا تغييرات في Android أو Backend source، ولا D1 أو رسائل حقيقية أو نشر أو دمج أو تكلفة مدفوعة.
+- القرار المطلوب من المالك قبل تنفيذ CONFIRM: هل يكفي إقرار العميل بوسيلة الدفع للسماح بالحجز والصرف التلقائي، أم يجب تعليق الطلب حتى اعتماد التحصيل من الإدارة؟ يظل RISK-0033 مفتوحًا حتى قرار صريح.
