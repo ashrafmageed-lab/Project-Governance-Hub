@@ -1127,3 +1127,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Important remaining blockers: no autonomous outbound Dispatcher trigger; no verified customer text/image provider dispatch; card ingestion/encrypt-before-persist and key lifecycle remain incomplete; WhatsApp service-window/template/media handling remains unwired; webhook quarantine recovery and Android↔D1 sync remain unresolved.
 - Verification status: CODED / VERIFICATION PENDING. No test source was executed, no build/check, no CI, no PowerShell, no D1 operation, no Worker runtime, no device test.
 - Safety boundaries preserved: no payment settlement status set; no real WhatsApp send; no production activation/deployment; no merge; no paid service; Android repository unchanged.
+
+
+### TASK-0018 follow-up — source review correction and final SHA pin
+
+- Source review found and corrected a batch-result count reference in `conversation_transaction.js`; the final required base statements are checked explicitly (customer upsert, session CAS, mark-ready, customer reply outbox, audit, event completion).
+- Category lookup now rejects inactive categories before moving the session into auto-issuance.
+- Final Backend commit: `7c042a3c33b773eb38f775083c84772236969dc9`; final PR #7 head checked from GitHub: `7c042a3c33b773eb38f775083c84772236969dc9`.
+- Updated Governance current source pins in RISKS, ROADMAP, TEST_REGISTER, TEST_PACKS README and manifest. Manifest still explicitly has `testsAuthorized=false` / `NOT_AUTHORIZED`.
+- No tests, build, static check, CI, PowerShell, runtime, D1, or device checks were run. These are source corrections only; all behavior remains VERIFICATION PENDING.
