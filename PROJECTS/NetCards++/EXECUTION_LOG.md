@@ -1504,3 +1504,15 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Android/Backend source repositories: unchanged.
 - No merge, PR state change, deployment, D1 operation, real WhatsApp send, paid service, branch deletion or force-push.
 - Next: verify all six canonical documents and the Governance PR head, then resume the next roadmap task only after the PRE-STEP GATE.
+
+
+## TASK-0046 — Android PR chain reconciliation (2026-12-27; read-only source-control audit)
+- Repository: `ashrafmageed-lab/NetCards`; Governance record updated under APR-0012 documentation/source-work authorization and APR-0016 pre/post-step controls.
+- Live PR snapshot: PR #1 `audit/phase-1-safety-and-data-integrity`, base `main` @ `1a73065e1c480bf416fd1041f95e023f4c814473`, head `9693945b02ab85388ac6feb5e5f5689145f71c2c`; PR #2 `security/encrypted-portable-backups`, recorded base @ `14b20cfe5886673734fb709a867ea0d7b47d9a47`, head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`; PR #3 `android/room-v2-backup-v3`, base @ `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`, head `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`. All three are OPEN / DRAFT / UNMERGED.
+- Compare PR #1 head to PR #2 head: `diverged`, PR #2 is 16 commits ahead and PR #1 is 1 commit ahead; merge base is `14b20cfe5886673734fb709a867ea0d7b47d9a47`.
+- The entire PR #1-only side is exactly one commit changing only `.github/workflows/android-ci.yml` to removed (1 commit, 29 deletions). PR #2's side also removes that same workflow path. The workflow deletion is duplicated as separate history, but the resulting path state is the same. No application source file is changed by the PR #1-only commit; therefore this comparison establishes historical divergence, not an application-code conflict between PR #1 and PR #2.
+- Compare `14b20cfe...` to PR #2 head confirms PR #2 carries the app changes plus its own workflow removal. Compare PR #2 head to PR #3 head: `ahead`, 145 ahead / 0 behind, merge base exactly PR #2 head. PR #3 is therefore a direct linear descendant of PR #2.
+- The PR #1 PR diff still includes its inherited application changes relative to `main`; these are already present at the shared merge-base. Do not mistake those inherited PR-diff paths for unique divergent application changes.
+- Decision: preserve all branches and PR targets unchanged. No rebase, merge, force-push, branch deletion, or PR-state change. No application source files changed in this task.
+- Tests/build/CI/PowerShell/device/runtime: NOT RUN and remain NOT AUTHORIZED under APR-0012. GitHub Actions remains PROHIBITED; no CircleCI run. No user data, D1, deployment, or WhatsApp operation.
+- Result: ANDROID PR HISTORY RECONCILED / APPLICATION-CODE DIVERGENCE NOT FOUND IN THE PR #1-ONLY COMMIT / BACKEND BRANCH RECONCILIATION STILL OPEN under AUD-GOV-002.
