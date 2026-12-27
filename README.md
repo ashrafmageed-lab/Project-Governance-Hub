@@ -32,6 +32,11 @@
 - `GOVERNANCE/PROTOCOL.md`: البروتوكول العام الحاكم.
 - `TEMPLATE/`: قالب عام قابل للنسخ إلى مشروعات أخرى.
 - `PROJECTS/NetCards++/`: نسخة مستقلة خاصة بمشروع NetCards++.
+  - `PROJECT_MASTER.md` فهرس فقط؛ كل وظيفة لها ملف مالك واحد.
+  - `CONSTITUTION.md` الدستور، و`ENGINEERING_TEAM.md` مرجع المهارات والقيادة والتفويض.
+  - `ARCHITECTURE.md` المعمارية، `DECISIONS.md` القرارات، `APPROVALS.md` موافقات المالك.
+  - `ROADMAP.md` الخارطة، `EXECUTION_LOG.md` التاريخ التنفيذي، `RISKS.md` المخاطر، `TEST_REGISTER.md` الاختبارات.
+  - `AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md` منهجية التدقيق فقط؛ النتائج في سجل التنفيذ والمخاطر.
 - `CHANGELOG.md`: تاريخ تغييرات نظام الحوكمة نفسه.
 
 ## حدود المسؤولية

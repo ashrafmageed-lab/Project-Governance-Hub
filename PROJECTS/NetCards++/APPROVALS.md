@@ -20,3 +20,93 @@
 ## APR-0005 — دمج تغييرات التطبيقات أو النشر الإنتاجي
 - الحالة: PENDING
 - لا توجد موافقة.
+
+
+
+## APR-0006 — اعتماد خطة استكمال NetCards++ وحماية فرع Gravity
+- الحالة: APPROVED
+- التاريخ: 2026-12-26
+- الموافقة: المالك وافق صراحة على اعتماد البرومبت التنفيذي وتوزيع الأدوار الثمانية كخطة عمل وخارطة طريق لاستكمال المشروع من نقطة التوقف.
+- شرط الحفاظ: عدم إهدار أو حذف أو استبدال الفرع `integration/reconcile-pr1-pr2-pr3-2026-12-26` المنتج باستخدام حصة شهر كامل من Gravity؛ يجب حفظه ومراجعته واستخلاص عمله الصالح.
+- حدود الموافقة: لا تشمل دمج أي PR أو حذف فروع أو Force Push أو إرسال WhatsApp حقيقي أو نشر إنتاجي أو اعتماد خدمات مدفوعة.
+
+## APR-0007 — إزالة workflow المحظور من Backend PR #6
+- الحالة: APPROVED / EXECUTED
+- التاريخ: 2026-12-26
+- النطاق الحصري: حذف `.github/workflows/backend-ci.yml` من الفرع `feat/phase-a-audit-hardening` فقط.
+- commit الناتج: `51e29a9521d11f2718cbe4610a00d6f99da2d739`.
+- التحقق: الملف لم يعد موجودًا على الفرع (GitHub API 404 NOT_FOUND). لم يتم تشغيل GitHub Actions أو فحص سجلاتها.
+- لا تشمل الموافقة حذف أي ملف آخر أو دمج PR #6.
+
+## APR-0008 — Phase 3 remediation planning only
+- Status: APPROVED / PLANNING SCOPE ONLY
+- Date: 2026-12-26.
+- Owner authorization: selecting option 3 authorized preparation of the detailed engineering remediation plan based on completed Phase 1 and Phase 2 source audits.
+- Allowed: read existing governance records and source snapshots; define remediation order, dependencies, acceptance criteria, owner decisions, and deferred test coverage; update Governance Hub planning records.
+- Not allowed by this approval: changing Android or Backend source, tests, schemas, migrations, runtime configuration, branches or PR metadata; running tests/builds/CI; changing deployed services or D1; sending WhatsApp messages; merging PRs; production deployment; enabling real customer fulfillment; paid services.
+- Any implementation stage, test execution, business-policy choice, destructive action, merge, or deployment requires its own explicit authorization under the project constitution.
+
+
+## APR-0009 — Phase 4 first Android inventory-integrity wave
+- Status: APPROVED / LIMITED IMPLEMENTATION SCOPE
+- Date: 2026-12-26.
+- Owner authorization: the owner's response "٤" authorized the first Phase 4 implementation wave only, as proposed: Android inventory-state integrity.
+- Allowed scope: source changes on the existing Android implementation PR branch for AUD-AND-004 (trash restore state preservation), AUD-AND-002 (guarded local undo and explicit local-only confirmation), and a protective confirmation before credential export/share under AUD-AND-003; add corresponding test source without executing it; update this Governance Hub.
+- Constraints: preserve the existing Android app and Offline operation; no Room schema/migration change unless separately authorized; no user-data access or mutation; no build, test execution, CI, or device operation; no GitHub Actions or CircleCI; no merge, branch deletion, force push, deployment, real WhatsApp send, or paid service.
+- Explicit limitation: this authorization does not approve inventing or enabling a role-based admin authorization model. The export confirmation is a warning barrier only; actual role enforcement remains an owner decision.
+- Test execution remains separately gated and deferred; all newly written tests are NOT RUN.
+
+## APR-0010 — اشتراط PIN المسؤول قبل كل تصدير للكروت
+- الحالة: APPROVED / LIMITED IMPLEMENTATION SCOPE
+- التاريخ: 2026-12-26.
+- موافقة المالك: وافق صراحة على طلب PIN المسؤول قبل كل عملية تصدير.
+- النطاق: Android فقط؛ تصدير الفئة وتصدير الكروت قبل التفريغ. استخدام آلية PIN الحالية في SettingsRepository وPinLockScreen، ورفض التصدير إذا لم يكن PIN معيّنًا مع إرشاد المالك إلى إعدادات التطبيق.
+- حماية مرتبطة بالنطاق: تغيير PIN قائم يتطلب التحقق من PIN الحالي أولًا.
+- القيود: لا تغيير في Backend أو WhatsApp أو مسار التسليم التلقائي؛ لا يتطلب صرف العميل فتح Android أو إدخال PIN. لا تغيير Room أو Migration أو بيانات المستخدم.
+- لا تشمل الموافقة تشغيل الاختبارات أو البناء أو CI أو الدمج أو النشر. تظل جميعها غير منفذة/غير معتمدة على نحو مستقل.
+
+## APR-0011 — تشفير كلمات مرور الكروت داخل Room وترحيل البيانات القديمة
+- الحالة: APPROVED / LIMITED IMPLEMENTATION SCOPE
+- التاريخ: 2026-12-26.
+- موافقة المالك: وافق صراحة على تصميم وتنفيذ تشفير كلمات مرور الكروت داخل Room مع ترحيل آمن يحافظ على البيانات القديمة.
+- النطاق: Android فقط وعلى سلسلة PR الحالية؛ تشفير AES-256-GCM بمفتاح Android Keystore محلي غير قابل للتصدير، وربط كل ciphertext بمعرف الكارت الثابت stableId عبر AAD؛ ترقية Room من الإصدار 2 إلى 3 مع دعم المسار 1→2→3؛ الحفاظ على معرفات الكروت والفئات والحالة والتواريخ والعلاقات والفهارس؛ استمرار التوافق مع النسخ الاحتياطية المشفرة الحالية وإعادة تشفير بيانات الاستيراد محليًا.
+- يشمل النطاق إضافة مصدر الاختبارات وتحديث Governance Hub، ولا يشمل تشغيل الاختبارات أو البناء أو CI أو عمليات الأجهزة أو الوصول إلى بيانات المالك.
+- قيود غير مشمولة: لا دمج، لا نشر، لا تغيير Backend/D1/WhatsApp، لا رسائل حقيقية، لا خدمات مدفوعة، ولا تغيير أو حذف بيانات فعلية.
+- بوابة إلزامية قبل إصدار تحديث لمخزون قائم: إنشاء نسخة احتياطية محمولة مشفرة والتحقق من استعادتها، ثم تشغيل اختبارات الترحيل والاستعادة على SHA محدد ومراجعة schema وتجربة جهاز فعلي. لا تعتبر كتابة الكود إثباتًا لسلامة الترحيل.
+
+
+## APR-0012 — تفويض استكمال الأعمال المتبقية مع استثناء الاختبارات
+- الحالة: APPROVED / CONTINUOUS SOURCE-WORK AUTHORIZATION
+- التاريخ: 2026-12-27.
+- موافقة المالك: طلب المالك استكمال جميع الأعمال المتبقية دون توقف، ومنح جميع الصلاحيات اللازمة، مع استثناء الاختبارات.
+- المسموح: مواصلة التدقيق وقراءة المستودعات، وإصلاحات المصدر الآمنة، وإضافة/تعديل التوثيق وسجلات المخاطر والقرارات، وتحديث أوصاف PR، والعمل على الفروع الحالية دون طلب موافقة منفصلة لكل إصلاح داخل حدود دستور المشروع.
+- المستثنى صراحة: لا تشغيل اختبارات أو بناء أو CI أو فحوص تنفيذية؛ ولا يجوز تسجيل أي نجاح اختباري دون دليل.
+- لا تُفسر هذه الموافقة على أنها اعتماد لسياسة تحصيل الأموال، أو كشف كلمات المرور لمستلم إداري، أو اختيار/تدوير مفاتيح إنتاجية، أو تفعيل إرسال حقيقي، أو نشر إنتاجي، أو تغيير D1 الحي، أو شراء خدمة مدفوعة. تظل هذه القرارات خاضعة لشروط الدستور وبوابات السلامة.
+- لا دمج أو إغلاق PRs أو حذف/إعادة كتابة فروع؛ تبقى التغييرات مفتوحة وغير معتمدة حتى اكتمال الاختبارات والمراجعة.
+
+
+## APR-0013 — توحيد وتنظيف توثيق الحوكمة ودمج مهارات المشروع
+- الحالة: APPROVED / DOCUMENTATION-ONLY SCOPE
+- التاريخ: 2026-12-27.
+- موافقة المالك: طلب المالك التأكد من اكتمال التوثيق، وتنظيف ملفات الحوكمة وتوحيدها بحيث يكون ملف مسؤول واحد لكل وظيفة، وتحديث مهارات المشروع وحفظها داخل المستودع وربطها بسياق ChatGPT.
+- النطاق: توحيد الفهرس، الدستور، خارطة الطريق، مرجع المهارات والفريق، منهجية التدقيق، سجل المخاطر، سجل الاختبارات، حزم الاختبار، وسجل تغييرات الحوكمة. دمج محتوى الملفات الأربعة المرفقة في الملفات المالكة بدل إنشاء نسخ موازية.
+- حدود التنفيذ: لا حذف لملفات أو بيانات ذات محتوى فريد؛ لا تعديل في Android أو Backend خلال هذا الاعتماد؛ لا تشغيل اختبارات أو بناء أو CI أو PowerShell أو فحوص Runtime؛ لا دمج أو نشر.
+- المخرجات: ملفات حوكمة مختصرة حسب وظيفة كل ملف، إحالات بدل تكرار التفاصيل، تسوية معرفات المخاطر المكررة مع جدول aliases، مشغّل اختبارات fail-closed حتى تفويض منفصل، ومرجع مهارات واحد في ENGINEERING_TEAM.md.
+- الحالة النهائية لا تعتمد صحة كود التطبيقات ولا نتائج الاختبارات؛ تبقى كل التحققات التنفيذية NOT RUN.
+
+
+## APR-0014 — اعتماد الصرف التلقائي بعد إقرار وسيلة الدفع
+- الحالة: APPROVED / BUSINESS-POLICY DECISION
+- التاريخ: 2026-12-27.
+- موافقة المالك: اختار المالك الخيار (أ): عند اختيار العميل وسيلة الدفع، يمضي النظام تلقائيًا في الحجز والصرف دون انتظار دخول الإدارة.
+- المعنى الدقيق: اختيار وسيلة الدفع هو إقرار من العميل فقط وليس إثباتًا للتحصيل. المالك يقبل هذا الأساس التشغيلي. يمنع وصف الطلب بأنه مدفوع/مُحصّل أو تسجيل تسوية مالية مؤكدة ما لم يوجد دليل منفصل.
+- التنفيذ المسموح ضمن APR-0012: تعديل مصدر Backend على فرع PR #7 الحالي لتنفيذ انتقال العميل إلى الحجز والصرف التلقائي، مع idempotency وربط الحدث وذرية الحجز/الصرف والطابور قدر الإمكان، وتحديث الوثائق والمخاطر.
+- القيود: لا تشغيل اختبارات أو بناء أو CI أو فحوص Runtime/PowerShell؛ لا D1 حي أو بيانات إنتاجية؛ لا رسائل WhatsApp حقيقية؛ لا تفعيل إرسال أو Cron في بيئة منشورة؛ لا نشر أو دمج أو خدمات مدفوعة. يجب أن يظل WHATSAPP_SEND_ENABLED معطلاً افتراضيًا، وأي غموض في نتيجة الإرسال لا يعاد صرفه.
+- هذه الموافقة لا تعتمد صحة التنفيذ أو نجاح الاختبارات؛ التنفيذ يظل CODED / VERIFICATION PENDING حتى التحقق لاحقًا.
+
+## APR-0015 — تأكيد اختيار الكارت كوحدة كاملة وسجل المخزون
+- الحالة: APPROVED / REQUIREMENT CLARIFICATION
+- التاريخ: 2026-12-27.
+- موافقة المالك: أكد أن الاختيار العشوائي للكارت معتمد وسبق الاتفاق عليه، بشرط سحب الكارت كاملًا وعدم التبديل بين بياناته، وأن تقتصر العشوائية على اختيار الكارت مع ضبط سجل ما تم سحبه وما تبقى.
+- النطاق الملزم: اختيار سجل كارت واحد مؤهل كاملًا؛ تسليم بياناته الأصلية المترابطة دون خلط حقول أو استبدال أو توليد/تعديل؛ ربط الصرف بهوية الكارت والطلب والعميل؛ تسجيل حركة المخزون والرصيد المتبقي بدقة مع منع التكرار والصرف المزدوج.
+- لا يغيّر هذا التوضيح ترتيب التنفيذ أو بوابة Android/المزامنة أو سياسة الاختبارات. الاختبارات تظل غير مصرح بتشغيلها؛ لا إرسال حقيقي أو D1 حي أو نشر أو دمج.

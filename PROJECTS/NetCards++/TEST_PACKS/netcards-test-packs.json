@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "project": "NetCards++",
+  "purpose": "Selectors for canonical Test IDs in PROJECTS/NetCards++/TEST_REGISTER.md. Packs do not duplicate test definitions.",
+  "sourceOfTruth": "PROJECTS/NetCards++/TEST_REGISTER.md",
+  "auditedHeads": {
+    "android": {
+      "repository": "ashrafmageed-lab/NetCards",
+      "branch": "android/room-v2-backup-v3",
+      "commit": "4542c4db8fa3a7681c1ae0ba3b48c0eade294036"
+    },
+    "backend": {
+      "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
+      "branch": "feat/backend-reconcile-gravity-2026-12-26",
+      "commit": "fc6b0078529ee13f07e7ab377212afa727d0d8f9"
+    }
+  },
+  "executionPolicy": {
+    "githubActions": "PROHIBITED",
+    "circleCi": "NOT_AUTHORIZED",
+    "realWhatsAppSends": "PROHIBITED",
+    "productionDeployment": "PROHIBITED",
+    "testsAuthorized": false,
+    "authorizationStatus": "NOT_AUTHORIZED",
+    "authorizationReference": "APR-0012",
+    "authorizationRequired": true,
+    "authorizationReason": "Owner explicitly authorized source/documentation work while excluding tests, builds, CI, PowerShell execution, device checks and runtime verification. A separate explicit owner authorization is required before any execution.",
+    "exactCommitRequired": true,
+    "cleanWorkingTreeRequired": true,
+    "perTestPassRequiresIndividualEvidence": true,
+    "noAutomaticExecution": true,
+    "status": "NOT_AUTHORIZED"
+  },
+  "packs": [
+    {
+      "id": "PACK-QUICK",
+      "status": "IMPLEMENTED_STATIC_ONLY",
+      "description": "Backend static syntax checks only; no behavioral test IDs.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "workingDirectory": "backend"
+        }
+      ]
+    },
+    {
+      "id": "PACK-ANDROID",
+      "status": "IMPLEMENTED_SOURCE_NOT_RUN",
+      "description": "Android JVM/Robolectric unit suite and debug build using the repository's exact-SHA helper.",
+      "repositories": [
+        "android"
+      ],
+      "testIdPatterns": [
+        "NC-AND-*"
+      ],
+      "excludedTestIds": [
+        "NC-AND-SMOKE-003"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        }
+      ],
+      "manualGates": [
+        "NC-AND-SMOKE-003 device/emulator instrumentation",
+        "Physical-device Google Drive SAF save/restore roundtrip",
+        "Generated Room schema review"
+      ]
+    },
+    {
+      "id": "PACK-BACKEND",
+      "status": "IMPLEMENTED_SOURCE_NOT_RUN",
+      "description": "All Node tests plus four standalone Python regression scripts; npm test alone is incomplete.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-BE-*"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/operations_dashboard.py",
+          "workingDirectory": "backend"
+        }
+      ],
+      "manualGates": [
+        "Resolve NC-BE-WEBHOOK-002 source-history mapping mismatch",
+        "Real Cloudflare D1/Worker integration and scheduler are not covered by local SQLite"
+      ]
+    },
+    {
+      "id": "PACK-DATABASE",
+      "status": "IMPLEMENTED_AS_FULL_SUITE_SUPERSET_NOT_RUN",
+      "description": "Database-focused selector; current command granularity runs complete platform suites as a safe superset, not isolated IDs.",
+      "repositories": [
+        "android",
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-AND-DB-*",
+        "NC-AND-BACKUP-*",
+        "NC-AND-IMPORT-*",
+        "NC-BE-ORDER-*",
+        "NC-BE-OUTBOUND-*",
+        "NC-BE-PY-001",
+        "NC-BE-PY-002"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/operations_dashboard.py",
+          "workingDirectory": "backend"
+        }
+      ]
+    },
+    {
+      "id": "PACK-CONTRACT",
+      "status": "IMPLEMENTED_AS_FULL_BACKEND_SUITE_SUPERSET_NOT_RUN",
+      "description": "Contract-focused selector; currently executes the complete Backend test suite because individual test filtering is not yet wired.",
+      "repositories": [
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-BE-CLOUD-*",
+        "NC-BE-POLICY-*",
+        "NC-BE-STATUS-*",
+        "NC-BE-WEBHOOK-*",
+        "NC-BE-CONV-*",
+        "NC-BE-ORDER-*"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ],
+          "workingDirectory": "backend"
+        }
+      ]
+    },
+    {
+      "id": "PACK-CRITICAL",
+      "status": "IMPLEMENTED_AS_FULL_SUITE_SUPERSET_NOT_RUN",
+      "description": "Critical safety selector; executes full Android and Backend suites until reliable per-ID filtering exists.",
+      "repositories": [
+        "android",
+        "backend"
+      ],
+      "testIdPatterns": [
+        "NC-AND-SEC-*",
+        "NC-AND-BACKUP-*",
+        "NC-AND-DB-009",
+        "NC-AND-DB-010",
+        "NC-AND-IMPORT-001",
+        "NC-BE-CIPHER-*",
+        "NC-BE-ORDER-001",
+        "NC-BE-ORDER-002",
+        "NC-BE-WEBHOOK-001",
+        "NC-BE-WEBHOOK-003",
+        "NC-BE-WEBHOOK-004",
+        "NC-BE-WEBHOOK-005",
+        "NC-BE-OUTBOUND-*",
+        "NC-BE-DISPATCH-*",
+        "NC-BE-WEBHOOK-INSPECT-001",
+        "NC-BE-STATUS-006",
+        "NC-BE-STATUS-007",
+        "NC-BE-STATUS-008",
+        "NC-BE-WEBHOOK-RECOVERY-*",
+        "NC-AND-BACKUP-IO-001",
+        "NC-AND-BACKUP-IO-002",
+        "NC-AND-BACKUP-IO-003",
+        "NC-AND-BACKUP-CRYPTO-001"
+      ],
+      "excludedTestIds": [
+        "NC-BE-WEBHOOK-002"
+      ],
+      "commands": [
+        {
+          "repository": "android",
+          "kind": "android-helper",
+          "path": "scripts/verify-room-v2-backup-v3.ps1"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "run",
+            "check"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "npm",
+          "args": [
+            "test"
+          ],
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/reservation_concurrency.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_queue.py",
+          "workingDirectory": "backend"
+        },
+        {
+          "repository": "backend",
+          "kind": "python",
+          "path": "test/outbound_retry_failures.py",
+          "workingDirectory": "backend"
+        }
+      ]
+    },
+    {
+      "id": "PACK-RELEASE",
+      "status": "BLOCKED_MANUAL_GATES",
+      "description": "Release acceptance is not reducible to local test commands.",
+      "repositories": [],
+      "testIdPatterns": [
+        "ALL_APPLICABLE"
+      ],
+      "commands": [],
+      "manualGates": [
+        "All applicable Android and Backend packs executed on exact SHAs",
+        "Physical Android backup/restore and Drive roundtrip",
+        "Generated Room schema reviewed",
+        "Production-like Cloudflare D1/Worker integration and scheduling verified",
+        "Security/failure/recovery review",
+        "Owner-approved staging with test accounts",
+        "Explicit owner approval before any real WhatsApp send or production deployment"
+      ]
+    }
+  ],
+  "idMappingNotes": [
+    "NC-BE-WEBHOOK-002 is excluded from canonical ID-level attribution until its source-history mismatch is resolved; the full npm test command still executes all current Node test declarations in the suite.",
+    "NC-AND-SMOKE-003 is not executed by the local JVM/Robolectric helper; it remains a separate device/emulator instrumentation gate."
+  ],
+  "governance": {
+    "repository": "ashrafmageed-lab/Project-Governance-Hub",
+    "branch": "governance/central-engineering-management-2026-12-26"
+  },
+  "lastReadOnlyInventory": {
+    "date": "2026-12-26",
+    "androidHead": "7955e4f404614825311d8173f2d07cc827ab6bdf",
+    "backendHead": "4a92c0f4b066a68b6a16e009a2f3691b853363bf",
+    "note": "Phase 0 read-only inventory; no tests/build/CI executed. Recheck exact heads and clean trees before tomorrow's owner-initiated test packs."
+  },
+  "lastSourceReview": {
+    "date": "2026-12-27",
+    "androidHead": "4542c4db8fa3a7681c1ae0ba3b48c0eade294036",
+    "backendHead": "fc6b0078529ee13f07e7ab377212afa727d0d8f9",
+    "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
+    "note": "Android category stats use a lightweight Room projection; history filtering is database-side; Compose lists use stable IDs and progressive LIMIT 100/+100. TASK-0025 moves import parsing/export formatting off Main and delays credential export materialization until after PIN. TASK-0026 changes text import to lazy line iteration with 100,000-line, 64 KiB/line and 10 MiB character guards, with failures surfaced before repository replace/append transactions. Backup and full-set export/restore still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false. TASK-0027 adds a Robolectric regression for oversized pasted backup classification; TASK-0029 adds an authenticated/redacted Webhook inspection route and Node integration test. Both are source-only and NOT RUN. TASK-0031 changes unmatched provider delivery-status callbacks from silent PROCESSED completion to FAILED quarantine and adds NC-BE-STATUS-006 integration regression; source-only / NOT RUN. TASK-0032 adds authenticated, exact-event, atomic-batch reconciliation for quarantined delivery-status callbacks and NC-BE-STATUS-007; source only / NOT RUN; no resend or webhook replay. TASK-0033 hardens out-of-range provider timestamp normalization and adds NC-BE-STATUS-008; source only / NOT RUN. TASK-0034 adds event-specific FAILED conversation recovery guarded by no-side-effect checks, payload identity, session chronology and a five-attempt cap; NC-BE-WEBHOOK-RECOVERY-001/002 added, NOT RUN. TASK-0035 hardens bounded BackupDocumentIO memory/UTF-8 boundaries and adds NC-AND-BACKUP-IO-001, NOT RUN; full JSON backup creation/restore remains in-memory. TASK-0034 recovery chronology was hardened to refuse any later PROCESSED conversation event for the same customer, including non-mutating session events; NC-BE-WEBHOOK-RECOVERY-003 added, NOT RUN. TASK-0035 Android BackupDocumentIO bounded-memory/UTF-8 source changes and NC-AND-BACKUP-IO-001 added, NOT RUN. Android TASK-0035 test placement correction was reviewed in source and the test methods remain inside BackupManagerRobolectricTest; latest Android SHA 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c; NOT RUN. Final Android BackupDocumentIO source cleanup removed an unused import; latest Android SHA 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e; NOT RUN. TASK-0036 adds same-transaction COUNT(*) preflight before backup snapshot materialization and compact JSON serialization; NC-AND-BACKUP-IO-002 added, NOT RUN. Full streaming backup/restore remains unresolved. TASK-0037 removes duplicate full-size UTF-8 byte-array allocations from BackupManager export/restore size checks and adds NC-AND-BACKUP-IO-003; source only / NOT RUN. Streaming crypto/JSON remains unresolved. TASK-0041 repairs scripts/verify-room-v2-backup-v3.ps1 by removing duplicated appended body with stale hard-coded SHA and correcting EvidenceRoot path containment. Android helper source-only; no PowerShell/Gradle/KSP/tests/build/device/CI run. testsAuthorized remains false. TASK-0042 corrects Room schema evidence reporting: existing app/schemas JSON is only associated with a successful KSP task when KSP exits 0; otherwise files are marked UNVERIFIED. No PowerShell/Gradle/KSP/tests/build/device/CI run. testsAuthorized remains false. TASK-0043 reviewed Android SAF backup/restore call sites, ViewModel dispatchers, Room transaction boundaries and migration path. BackupCrypto.decrypt now rejects malformed UTF-8 instead of replacement-decoding and clears decrypted plaintext bytes; NC-AND-BACKUP-CRYPTO-001 added, NOT RUN. Android head 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. testsAuthorized remains false; full JSON/crypto flow remains in-memory and physical SAF/Drive roundtrip remains pending."
+  }
+}

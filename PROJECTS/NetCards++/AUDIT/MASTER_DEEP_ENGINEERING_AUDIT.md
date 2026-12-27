@@ -1,0 +1,273 @@
+# NetCards++ — Master Deep Engineering Audit & Remediation Protocol
+
+**Document ID:** AUDIT-MASTER-001  
+**Status:** APPROVED / PHASE 0 COMPLETE / PHASE 1 COMPLETE / PHASE 2 NOT STARTED  
+**Owner:** Project owner  
+**Governance branch:** `governance/central-engineering-management-2026-12-26`  
+**Created:** 2026-12-26
+
+## 1. Purpose
+
+This is the canonical, layered, end-to-end engineering audit protocol for NetCards++. It resets the *evidence review* to a fresh baseline without discarding prior work, prior findings, or historical evidence. Every previous finding must be revalidated against the current repository, branch, commit, and runtime evidence before it is treated as current.
+
+The goal is to identify visible and latent defects, trace root causes across component boundaries, prioritize safe corrections, and verify each correction with reproducible evidence. This is not permission to rewrite the system, change product policy, merge pull requests, deploy, or send real customer messages.
+
+## 2. Authoritative repositories and governance
+
+- Android: https://github.com/ashrafmageed-lab/NetCards
+- Backend: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation
+- Governance Hub: https://github.com/ashrafmageed-lab/Project-Governance-Hub
+
+Governance Hub is the central source of truth. Read the current constitution, architecture, decisions, roadmap, risks, execution log, test register, approvals, and existing specifications before work. Preserve chronological history; append or update the owning record rather than creating duplicate records.
+
+Do not replace the legacy Android application or rebuild either repository from scratch without a documented engineering necessity and explicit owner approval.
+
+## 3. Eight specialist review roles
+
+Run the review as a coordinated team of:
+1. System architect and integration reviewer.
+2. Android/Kotlin/Compose/Room specialist.
+3. Backend/Cloudflare Workers/D1 specialist.
+4. Official WhatsApp Business Cloud API specialist.
+5. Database, transaction, concurrency, and recovery specialist.
+6. Security, cryptography, secrets, and privacy specialist.
+7. QA, test design, failure injection, and evidence specialist.
+8. DevOps, cost, repository governance, and independent reviewer.
+
+Each role owns its technical review, but cross-component findings require joint review. The independent reviewer challenges assumptions and checks whether the evidence actually supports the conclusion.
+
+## 4. Non-negotiable controls
+
+- Preserve legacy Android functions, local data, and fully usable Offline stock management.
+- Never use destructive Room migrations or silently discard user data.
+- Never allow the same card to be issued to more than one customer.
+- Webhook, order, reservation, issuance, and outbound processing must be idempotent.
+- A failed or ambiguous message send must never cause a second card issuance or an unsafe duplicate credential delivery.
+- Keep card passwords, PINs, tokens, and encryption keys out of source control and logs.
+- Use only the official WhatsApp Business Cloud API.
+- No paid service or plan without cost disclosure and explicit owner approval.
+- No production deployment, live customer WhatsApp messages, or real-stock operation without explicit owner approval.
+- No merge, protected-branch modification, force push, branch deletion, or destructive data operation without explicit approval.
+- GitHub Actions are unavailable/prohibited for this project: do not run, inspect, retry, or rely on Actions workflows or PR check indicators.
+- CircleCI must not be run unless the owner gives fresh explicit approval.
+- Do not claim a build, test, migration, restore, security check, or deployment passed without exact evidence tied to the tested commit.
+- Do not delete or weaken existing tests to obtain a green result.
+- Existing approved project decisions, including DEC-0008, remain binding unless the owner explicitly changes them.
+
+## 5. Audit execution model
+
+The audit is sequential and gated. Phase 0 is the only phase authorized to begin under this protocol. At the end of each phase, publish findings, evidence, risks, blockers, and next-phase prerequisites. Do not silently proceed past a failed gate.
+
+### Phase 0 — Fresh repository and evidence inventory (READ-ONLY)
+
+Inspect the three repositories and produce a reproducible baseline:
+- Default branch and current branch/PR heads.
+- Open, draft, closed, and merged PRs relevant to the project.
+- Full commit SHAs, base/head relationships, ancestry, divergence, and changed-file summaries.
+- Uncommitted/local state only when an authorized checkout is actually available; never infer it from GitHub.
+- Existing branches, orphan/stale branches, duplicate work, and branch-chain integrity.
+- Repository trees, build configuration, dependency manifests/lockfiles, migrations, test suites, scripts, and deployment configuration.
+- Governance documents and discrepancies between documented state and source state.
+- Exact source snapshot used for every observation.
+- Prior findings that remain confirmed, are resolved, are superseded, or cannot currently be verified.
+
+Do not alter application source, tests, workflows, branches, PR metadata, or deployment configuration in Phase 0. Do not run CI. Static read-only source inspection is allowed. If a local command is required, list it as pending until the owner-authorized environment is available.
+
+**Phase 0 exit criteria:** repository/branch/commit map; source-of-truth matrix; PR/branch dependency graph; inventory of app modules, migrations, tests and runtime entrypoints; discrepancy list; prior-finding disposition; prioritized next-phase plan. Each item must cite its source and exact SHA.
+
+### Phase 1 — System architecture and end-to-end data/control flows
+
+- Map Android, Backend, D1, WhatsApp, secrets, queues, scheduled triggers, and operator interfaces.
+- Define data ownership per entity and field.
+- Trace card ingestion → validation → encryption → storage → synchronization → availability → reservation → issuance → outbound delivery → audit/history.
+- Trace customer conversation → webhook verification → event persistence → session transitions → order → reservation → confirmation → outbound queue → provider result → status reconciliation.
+- Trace backup/export → transport/storage → restore/import → validation → rollback.
+- Identify dead code, disconnected modules, missing runtime wiring, duplicated responsibilities, undocumented assumptions, and API contract drift.
+- Distinguish design intent, code presence, reachable runtime path, and verified runtime behavior.
+
+### Phase 2 — Android deep audit
+
+Review all modules and call sites, not only obvious screens:
+- Room entities, DAOs, relations, keys, indices, constraints, transactions, migrations, schema snapshots, and upgrade paths.
+- Card/category CRUD, bulk operations, undo, trash, restore, import/export, search, sorting, and UI state.
+- Card status invariants and prevention of unintended edits/deletes to reserved or issued records.
+- Backup format/versioning, encryption envelope, KDF, nonce/IV use, authentication, bounds, malformed input, compatibility, atomic restore, rollback, duplicate receipts, and partial failures.
+- Android Keystore usage where appropriate, PIN handling, local secrets, clipboard, temporary files, logs, file providers, SAF, and document-provider behavior.
+- Offline operation, process death, lifecycle, coroutine cancellation, concurrent UI actions, and error handling.
+- Preserve DEC-0008: Android manages stock locally; customer WhatsApp issuance belongs to Backend.
+
+### Phase 3 — Backend deep audit
+
+Review:
+- Worker entrypoints, routes, middleware, authentication/authorization, input validation, and environment bindings.
+- Conversation state machine, session expiry, customer identity binding, order lifecycle, reserve/confirm/cancel paths, and administrative operations.
+- Card import and validation, encryption-before-persistence, decryption boundaries, and plaintext exposure.
+- D1 access layer, batch semantics, transaction assumptions, constraints, migrations, and schema compatibility.
+- Outbound queue, enqueue uniqueness, claim leases, fencing tokens, stale worker behavior, retries, backoff, dead-letter, UNKNOWN outcomes, reconciliation, and scheduler/trigger wiring.
+- Error handling, observability, audit logs, operational dashboards, and admin recovery.
+- Verify every critical module is invoked from the actual Worker runtime path; a helper or unit test alone is not proof of integration.
+
+### Phase 4 — Database, inventory, and concurrency invariants
+
+Inspect every migration in order and compare schema with all runtime SQL:
+- Primary/foreign keys, uniqueness, check constraints, indexes, nullability, defaults, triggers, and status transitions.
+- Atomic reservation and issuance; conditional updates and affected-row checks.
+- Simultaneous requests for the final available card.
+- Duplicate requests, webhook replay, out-of-order events, stale leases, and retry races.
+- Crashes between reservation, confirmation, issuance, queue insertion, provider acceptance, and result persistence.
+- Restore/import collisions, rollback, repeated imports, and identity stability.
+- Reconciliation of inconsistent states without issuing or delivering another card.
+Use isolated test data only. Never run destructive or concurrency tests against real inventory.
+
+### Phase 5 — WhatsApp Cloud API compliance and delivery
+
+Verify:
+- Raw-body signature validation before accepting webhook events.
+- Webhook verification challenge, replay/idempotency, event identity, deduplication, and quarantine/recovery.
+- Customer/session/phone binding and state-machine validation.
+- 24-hour customer service window, approved templates, opt-in/consent assumptions, and policy-aware dispatch.
+- Text, image, media upload/reference, message IDs, provider status callbacks, and delivery reconciliation.
+- HTTP/network classifications including 408, 429, 5xx, timeouts, and malformed success responses.
+- Safe retry policy: no duplicate card issuance and no second credential delivery when provider outcome is ambiguous.
+No real Meta API sends are permitted during audit.
+
+### Phase 6 — Security and privacy threat model
+
+Perform a structured threat model covering assets, actors, trust boundaries, entry points, abuse cases, impact, mitigations, and residual risk:
+- Authentication, authorization, IDOR, privilege escalation, webhook spoofing, replay, injection, SSRF where applicable, and input/resource exhaustion.
+- Secrets storage, rotation, access, exposure in Git, build artifacts, crash reports, telemetry, logs, and error responses.
+- AES-GCM correctness, unique nonce requirements, AAD binding, key IDs/key rings, rotation, backup/escrow, recovery, and key-loss scenarios.
+- Password/PIN storage and derivation, plaintext lifetime, memory/logging boundaries, and backup confidentiality.
+- Admin notifications and minimum-necessary data disclosure.
+- Dependency vulnerabilities, supply-chain risks, permissions, and Cloudflare configuration.
+Use non-destructive, authorized checks only. Do not extract or expose real customer/card secrets.
+
+### Phase 7 — Offline-first synchronization audit
+
+Do not implement sync until ownership and conflict policy are documented:
+- Stable UUIDs and deduplication across devices and server.
+- Field/entity ownership, source-of-truth rules, versioning, tombstones, and conflict resolution.
+- Durable local pending-operation/outbox handling.
+- Retry-safe/idempotent upload and download.
+- Partial batches, interrupted transfers, duplicate delivery, stale updates, and clock skew.
+- Server acceptance criteria before a card becomes centrally available.
+- Recovery after app reinstall, device restore, server restore, and prolonged offline operation.
+- No blind overwrite of local data and no loss of local-only changes.
+
+### Phase 8 — Independent adversarial and failure review
+
+A reviewer who did not implement the relevant component must challenge it. Examine:
+- Race conditions, TOCTOU, double-spend, duplicate delivery, lost updates, partial commits, stale leases, retry storms, poison messages, invalid transitions, fail-open paths, broken recovery, secret exposure, data corruption, unreachable code, and missing runtime wiring.
+- Fault matrices for network loss, worker termination, database busy/error, provider timeout, duplicate/out-of-order webhook, expired credentials, key rotation, storage exhaustion, and restore interruption.
+- Whether tests can pass while production wiring is absent or incorrect.
+Document safe reproduction steps and evidence without destructive operations.
+
+### Phase 9 — Unified test and verification architecture
+
+Inventory first; do not create overlapping tests without a demonstrated gap. Map requirements and findings to stable Test IDs across:
+1. Governance/source-of-truth.
+2. Static checks.
+3. Unit tests.
+4. Component tests.
+5. Contract tests.
+6. Database/transaction/concurrency tests.
+7. Integration tests.
+8. End-to-end tests.
+9. Failure/security/recovery tests.
+
+For each test record: Test ID, requirement/risk, source file, command, prerequisites, environment, exact commit SHA, expected result, actual result, evidence path, and status. Keep Android and Backend test execution separate. A local SQLite harness is not proof of deployed Cloudflare D1 behavior; mocked provider tests are not proof of Meta delivery; source review is not runtime verification.
+
+### Phase 10 — Remediation planning and controlled execution
+
+After audit findings are consolidated:
+- Deduplicate findings while preserving links to all affected components.
+- Identify root cause, exploit/failure scenario, severity, likelihood, impact, and dependencies.
+- Select the smallest safe correction that addresses root cause.
+- Assess data migration, backward compatibility, Offline behavior, and rollback before implementation.
+- Order fixes by safety and dependency gates, not convenience.
+- Obtain owner approval for material behavior, schema, security, cost, or data changes.
+- Implement only on the authorized existing PR branch/linear chain.
+- Add or adjust tests without deleting existing coverage.
+- Run only explicitly permitted verification and preserve exact-SHA evidence.
+- Require independent review before proposing merge.
+
+## 6. Finding identifiers, severity, and status
+
+Use stable IDs by domain, for example AUD-AND-###, AUD-BE-###, AUD-DB-###, AUD-WA-###, AUD-SEC-###, AUD-SYNC-###, AUD-TEST-###, and AUD-GOV-###.
+
+Severity: CRITICAL, HIGH, MEDIUM, LOW, INFORMATIONAL.
+
+Status is independent from severity and must be exactly one of:
+- DISCOVERED / OPEN — evidence confirms a problem; correction not started.
+- CORRECTION PLANNED — root cause and safe correction plan documented; code unchanged.
+- CODE CHANGED / VERIFICATION PENDING — code changed; required verification incomplete.
+- TEST FAILED — test actually ran and failed; attach output and SHA.
+- VERIFIED FIX — acceptance criteria passed with exact-SHA reproducible evidence.
+- BLOCKED — a named prerequisite prevents safe progress.
+- OWNER DECISION REQUIRED — policy or approval belongs to the owner.
+- NOT REPRODUCED / NEEDS MORE EVIDENCE — suspected issue not yet confirmed; do not report as a confirmed defect.
+
+Never close a risk because a helper, test, module, or PR exists. Never label source-only review as runtime proof.
+
+## 7. Required finding record
+
+Every finding must contain:
+1. Finding ID and title.
+2. Affected repository/component.
+3. Severity and current status.
+4. Exact repository, branch, full commit SHA, file path, symbol, and line/range where available.
+5. Evidence and reproduction conditions.
+6. Root cause (or explicitly unknown).
+7. Impact on data integrity, security, availability, cost, or user behavior.
+8. Proposed minimal correction and affected files.
+9. Required tests and acceptance criteria.
+10. Actual verification result and evidence reference.
+11. Residual risk and dependencies.
+12. Owner decision/approval required.
+
+## 8. Governance and reporting
+
+Update the owning existing records in Governance Hub during the same work stage:
+- EXECUTION_LOG.md for work actually performed.
+- RISKS.md for risks and their status transitions.
+- TEST_REGISTER.md for test inventory and evidence.
+- ROADMAP.md for phase gates and dependencies.
+- PROJECT_MASTER.md for current canonical status.
+- ARCHITECTURE.md, DECISIONS.md, APPROVALS.md, or existing specifications only when their subject changes.
+
+Do not create duplicate records or overwrite history. Keep Android and Backend records clearly separated. Record all commits and PR links. Every report must distinguish:
+- discovered and uncorrected;
+- correction planned;
+- code changed but unverified;
+- test failed;
+- verified fix;
+- blocked;
+- owner decision required.
+
+Each phase report must state scope, repositories/SHAs, files reviewed, findings, corrections, tests run/not run, evidence, residual risks, decisions needed, and next-phase gate.
+
+## 9. Completion criteria
+
+The audit is complete only when every in-scope layer has been reviewed or explicitly marked blocked/out of scope with reason; all findings have stable IDs and evidence; cross-component flows are traced; root causes and remediation dependencies are documented; relevant tests are mapped; exact-SHA verification evidence exists for every claim of a verified fix; and all residual risks and owner decisions are visible.
+
+Do not claim the whole project is secure, complete, or production-ready merely because the audit document or a test suite exists.
+
+## 10. Immediate execution instruction
+
+**Begin Phase 0 only.** First read the current Governance Hub constitution, architecture, decisions, approvals, roadmap, risk register, execution log, and test register. Then inventory the current Android and Backend repositories and their PR/branch/commit relationships. This first phase is READ-ONLY.
+
+Do not modify application source, tests, migrations, workflow files, branches, PR state, deployment settings, or production resources during Phase 0. Do not run GitHub Actions or CircleCI. Do not deploy or send messages. At the end of Phase 0, report the baseline and discrepancies, update the governance records, and stop at the Phase 1 approval gate.
+
+**The objective is not a large report. The objective is evidence-backed discovery of root causes and safe, independently verifiable remediation while preserving all user data and approved project behavior.**
+
+
+
+## سجل نتائج التدقيق ومصدرها
+هذا الملف يحدد المنهجية فقط. لمنع تكرار الوظيفة:
+- نتائج التدقيق التاريخية وتسلسل مراحل AUDIT-MASTER-001 تحفظ في `../EXECUTION_LOG.md`.
+- المخاطر والعيوب المفتوحة ومعالجاتها تحفظ في `../RISKS.md`.
+- قرارات المالك تحفظ في `../DECISIONS.md` و`../APPROVALS.md`.
+- الاختبارات ومعرفاتها ونتائجها وأدلتها تحفظ في `../TEST_REGISTER.md`.
+- الحالة الحالية والأولويات تحفظ في `../ROADMAP.md`.
+
+لا يُعاد نسخ سجل تنفيذ أو وصف خطر داخل هذا الملف. عند إجراء تدقيق جديد، أضف سجل التنفيذ في EXECUTION_LOG واربط كل finding بمعرف خطر ثابت.
