@@ -134,3 +134,14 @@
 - Status: NOT RUN / VERIFICATION PENDING.
 - No tests or syntax checks have been executed on this SHA. TEST-0012 does not validate this candidate.
 - Next gate: separate owner authorization for an exact-SHA six-test batch; no CI or package installation.
+
+
+## TEST-0013 — PR #7 admin invalid-status fixture correction candidate
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Candidate SHA: 2d66d329516f20a7df0492217629472955b7e865.
+- Change: test-only Authorization header added to the status=UNKNOWN admin request; unauthenticated 401 assertion retained.
+- Owner authorization: received 2026-12-27 for the exact six-test batch (T01-T06) on this SHA.
+- Execution status: BLOCKED / NOT RUN. The available session has no checkout of the Backend repository or authorized local command-execution bridge to the operator's Windows worktree. GitHub source inspection is not test execution. No substitute CI was used.
+- No test commands, package installation, CI, source edits, or runtime/database operations were performed in this session.
+- Next step: run the exact six commands in an isolated worktree at this SHA, verify HEAD and clean status before/after, save stdout/stderr/exit codes and environment metadata. No source changes during the batch.
