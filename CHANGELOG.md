@@ -52,3 +52,8 @@
 - Recorded TASK-0046: PR #1/#2 historical divergence is limited to separate deletions of the same prohibited Android GitHub Actions workflow; no application-code change exists on the PR #1-only side.
 - Confirmed PR #2→#3 is linear at 145 commits ahead / 0 behind. All Android PRs remain Draft/open/unmerged; no branch or PR metadata was changed.
 - Updated the Android current-head reference to `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`. No tests/build/CI or application source changes.
+
+
+## 2026-12-27 — Android portable-backup plaintext buffer cleanup
+- Android PR #3 `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`: `BackupCrypto.encrypt()` now clears its temporary UTF-8 plaintext byte array in `finally` after AES-GCM encryption.
+- Recorded TASK-0047 and RISK-AND-BACKUP-ENCRYPT-PLAINTEXT-001; source re-fetch verified. Tests/build/CI/device checks remain NOT RUN.
