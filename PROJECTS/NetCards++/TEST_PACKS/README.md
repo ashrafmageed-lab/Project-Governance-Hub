@@ -65,3 +65,5 @@
 - NC-BE-WEBHOOK-RECOVERY-001/002: guarded FAILED conversation-event recovery and refusal of stale events with later session state. Source regressions in webhook_idempotency_integration.test.js; NOT RUN.
 - NC-AND-BACKUP-IO-001: strict UTF-8 and bounded document I/O regressions in BackupManagerRobolectricTest.kt; NOT RUN.
 - Latest source heads: Backend dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7; Android 817489e463b48c9e5665857cbfc25408a9caebc0. Execution remains NOT AUTHORIZED.
+
+- NC-BE-WEBHOOK-RECOVERY-003: stale-event regression for a later committed conversation message when session last_event_id did not advance. NOT RUN.
