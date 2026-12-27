@@ -46,3 +46,9 @@
 - Clarified the next staged execution slice and acceptance gates in the existing ROADMAP.md without creating parallel roadmap or team files.
 - Preserved APR-0012 test/build/CI prohibition, existing PR states, and owner-only merge/production authority.
 - No Android or Backend source changes; no tests, builds, CI, D1, deployment, or WhatsApp sends.
+
+
+## 2026-12-27 — NetCards++ Android PR chain reconciliation
+- Recorded TASK-0046: PR #1/#2 historical divergence is limited to separate deletions of the same prohibited Android GitHub Actions workflow; no application-code change exists on the PR #1-only side.
+- Confirmed PR #2→#3 is linear at 145 commits ahead / 0 behind. All Android PRs remain Draft/open/unmerged; no branch or PR metadata was changed.
+- Updated the Android current-head reference to `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`. No tests/build/CI or application source changes.
