@@ -94,3 +94,8 @@
 - Remaining: verify D1 atomic-batch/concurrency behavior on an authorized test environment; define payload retention; add a guided admin UI only after the backend operation is independently reviewed.
 
 - TASK-0033: Hardened optional provider timestamp normalization against finite but out-of-range values; they now become null instead of throwing. Added NC-BE-STATUS-008; source only / NOT RUN.
+
+### TASK-0034 — safe recovery for a provably uncommitted conversation event
+- Added authenticated event-specific recovery for FAILED message.text events with conversation_required=1 and conversation_committed=0, matching payload hash, no order/outbox/audit side effects, and no later/unknown session event. Uses the existing fenced conversation commit transaction; attempt limit five; no outbound send.
+- Added NC-BE-WEBHOOK-RECOVERY-001/002 to webhook integration source and critical pack. Source only / NOT RUN.
+- Still quarantined: FAILED non-conversation callbacks other than delivery-status reconciliation, legacy RECEIVED, legacy PROCESSING without leases, and all ambiguous outbound sends. No generic replay endpoint.
