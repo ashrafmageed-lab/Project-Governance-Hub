@@ -113,3 +113,15 @@
 - Post-run state reported: exact SHA unchanged, clean worktree, Detached HEAD. No npm install/ci, CI, edits, commit, push, merge, deploy, D1, Cron, or real WhatsApp sends.
 - Classification: TEST EXECUTED / FAIL. Result bounded to this SHA and environment.
 - Next gate: owner approval for the one-line test-only Authorization header correction on the invalid-status request; preserve the unauthenticated 401 test. Then request a new exact-SHA test authorization.
+
+
+## TASK-0012 — PR #7 admin invalid-status test fixture correction
+- Date: 2026-12-27.
+- Owner authorization: explicit approval in the current conversation; test-file implementation only.
+- Component: NC-BACKEND. Existing PR #7 branch retained.
+- Precondition verified: PR #7 open, Draft, unmerged; branch head exactly f81573eff820e256d79063d2da4820838cf29a7e before write.
+- Changed only backend/test/webhook_idempotency_integration.test.js: added headers.authorization = Bearer test-admin-secret to the status=UNKNOWN request. Preserved the preceding unauthenticated request and its expected 401 assertion.
+- Commit: 2d66d329516f20a7df0492217629472955b7e865 — test(webhook): authenticate invalid status fixture.
+- Post-write verification: commit diff contains exactly one file and the intended two-line header addition; branch head and PR head both equal 2d66d329516f20a7df0492217629472955b7e865; PR remains open/Draft/unmerged.
+- No production files changed. No tests or syntax checks run. No package installation, CI, D1/Worker operation, deployment, Cron activation, WhatsApp send, merge, or push outside the GitHub file commit operation.
+- Classification: TEST FIXTURE CODED / VERIFICATION PENDING.
