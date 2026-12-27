@@ -1126,3 +1126,11 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Impact: authorized tests and physical-device roundtrips cannot currently execute. This is an environment blocker, not a code/test failure.
 - Status: OPEN / BLOCKED. All APR-0018 IDs remain BLOCKED / NOT RUN; no PASS/FAIL evidence exists.
 - Mitigation: provide clean exact-SHA checkout, compatible Gradle/Android SDK and isolated physical Android device; use dummy inventory only. Revalidate branch/head/clean state and toolchain before execution. Do not use GitHub Actions, CircleCI, PowerShell, full packs, or a simulated substitute for SAF/Drive device testing.
+
+
+### TASK-0052 source-readiness follow-up — canonical plan values and inventory evidence
+- Android PR #3 at `f384d7310b3f9ad43eb4f8cba21e1262532899a0` stores `CardEntity.plan` as optional/free-text String. Add Card UI accepts arbitrary optional text; import parser accepts an arbitrary third field/default; repository trims but does not validate against canonical `5 GB` / `10 GB` allow-list. Backup source serializes/restores the value, but runtime preservation is unverified.
+- Backend D1 schema has `cards.plan`, but current orders and conversation sessions do not persist the selected plan. Both current reservation paths remain category-only; exact current Backend SHA is `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Actual D1 inventory values were not queried. Existing values (including blanks, aliases such as 5GB/5 GB, case/whitespace variants, and per-plan counts) are UNKNOWN. Any normalization requires a measured inventory report and an approved mapping; do not guess or bulk rewrite.
+- This finding strengthens the existing Android plan-readiness and sync gate. Backend source changes remain BLOCKED until the feature specification's Android backup/restore/schema/physical-device gate, Android canonical-plan readiness, and secure inventory-sync prerequisites are closed or explicitly changed by a separate owner decision.
+- No source, schema, data, tests, build, CI, D1, device, or WhatsApp operation was changed or run.
