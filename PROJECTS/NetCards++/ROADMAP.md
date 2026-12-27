@@ -25,7 +25,7 @@
 
 ### Android — PR #3
 الفرع: `android/room-v2-backup-v3`  
-آخر SHA: `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`
+آخر SHA: `f1879b8a9c546558656cc0192185dd039d42e8ae`
 
 - حماية حالة الكارت عند الاستعادة من Trash، وحراسة التراجع المحلي، والتنبيه قبل التصدير/المشاركة.
 - PIN قبل تصدير بيانات الكروت وفق APR-0010.
@@ -183,3 +183,10 @@
 - `BackupCrypto.encrypt()` now clears its temporary UTF-8 plaintext byte array in a `finally` block after AES-GCM encryption.
 - Android PR #3 head: `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`; source re-fetch verified. Existing tests remain NOT RUN under APR-0012.
 - Immutable JSON String/full in-memory backup representations remain; PIN throttling and physical restore gates remain open.
+
+
+### TASK-0048 — Persistent PIN failed-attempt throttling
+- Android PR #3 head: `f1879b8a9c546558656cc0192185dd039d42e8ae` (Draft/open/unmerged).
+- Added persistent failed-attempt accounting and monotonic progressive cooldown: 30s after five failures, then 60/120/240/480s, capped at 600s; correct PIN/new PIN resets the counter.
+- Reboot handling uses BOOT_COUNT to re-arm active cooldown; all three PIN entry call sites display remaining time and disable the keypad while locked. Category-export PBKDF2 verification now runs on Dispatchers.Default.
+- Added NC-AND-AUTH-007..012 source tests. They remain NOT RUN; no build/KSP/CI/device checks. SharedPreferences state is not Keystore/HMAC protected and offline PIN-hash resistance remains an open risk.
