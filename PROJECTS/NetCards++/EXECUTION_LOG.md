@@ -1183,3 +1183,25 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - الاستنتاج: مولد Android الحالي قابل للاستفادة منه كمرجع تصميم فقط؛ لا يجوز اعتبار ملف cache المحلي مصدرًا دائمًا أو قناة تسليم آلية. إعادة استخدام ACTION_SEND ستخالف DEC-0008 (Backend وحده يسلم العملاء). يجب تصميم مسار Backend آمن لتوليد/رفع الصورة مع حماية بيانات الدخول ومدة صلاحية الوسائط قبل فك حظر CUSTOMER_IMAGE.
 - لا تغييرات في Android أو Backend source ضمن هذه المهمة. لا اختبارات/build/CI/PowerShell/runtime/D1/device checks، ولا رسائل حقيقية أو نشر أو دمج أو تكلفة مدفوعة.
 - المخاطر المالكة: RISK-0032 وRISK-BE-CARD-DELIVERY-WIRING-0001.
+
+
+## TASK-0021 — فصل إحصائيات الواجهة عن تحميل مخزون الكروت بالكامل (2026-12-27)
+
+- المستودع: `ashrafmageed-lab/NetCards`، PR #3، الفرع `android/room-v2-backup-v3`.
+- مصدر قبل التعديل: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
+- تشخيص مؤكد: `CardsRepository.getCategoriesWithStats()` كان يجمع Flow للفئات مع `allCards`، فيحمّل جميع CardEntity إلى الذاكرة ثم ينفذ filter/count لكل فئة في Kotlin. HomeViewModel وCategoriesViewModel يشتركان في هذا التدفق. هذا تحميل زائد لمسار لا يحتاج إلا إلى أرقام، ويتضمن materialization لكائنات بيانات الكروت المشفرة.
+- التغييرات المصدرية:
+  1. `Entities.kt`: إضافة `CategoryStatsProjection` ببيانات الفئة وأعداد متاحة/مصروفة/إجمالي فقط.
+  2. `CardsDao.kt`: إضافة Room Flow query يستخدم LEFT JOIN وGROUP BY وconditional SUM/COUNT لحساب الإحصائيات داخل SQLite.
+  3. `CardsRepository.kt`: استبدال combine(allCategories, allCards) بقراءة projection خفيف وتحويله إلى نموذج الواجهة الحالي.
+- الحفاظ على السلوك: totalCount يشمل جميع حالات الكارت بما فيها TRASH كما كان سابقًا؛ availableCount وissuedCount يحسبان AVAILABLE وISSUED فقط. الفئات التي لا تحتوي كروتًا تبقى ظاهرة بأعداد صفرية بفضل LEFT JOIN.
+- لا تغيير في Room entities المخزنة أو إصدار قاعدة البيانات أو migrations أو وظائف الشاشات. التغيير لا يحتاج migration حسب التصميم لأنه Projection/Query فقط.
+- Commits:
+  - `c98ef01803e35ee80b05282f14ccf82dda5c55ec` — projection model.
+  - `e844ed5249a07e894f90d37ce5258f20ee9200a6` — aggregate DAO query.
+  - `7ed774641255392e538088b20db8de3b8725b483` — repository mapping and removal of in-memory full-card aggregation.
+- Android PR #3 current HEAD: `7ed774641255392e538088b20db8de3b8725b483`.
+- Expected benefit: يقلل نقل الصفوف والكائنات إلى الذاكرة ويجعل قاعدة البيانات تحسب الإحصائيات؛ لم يتم قياس زمن أو RAM.
+- Required verification (NOT RUN): Room/KSP query compilation, empty category, mixed statuses including TRASH, multiple categories, reactive invalidation after card changes, parity with old counts, and UI responsiveness on large inventory.
+- الحالة: CODED / VERIFICATION PENDING. لا اختبارات أو Build أو KSP أو CI أو PowerShell أو جهاز.
+- Governance: تحديث RISK-AND-CATEGORY-STATS-001 وROADMAP وTEST_REGISTER وحزمة exact-SHA. لا تغيير في Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج.
