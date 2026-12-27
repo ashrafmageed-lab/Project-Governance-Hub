@@ -1237,3 +1237,39 @@ No test source, selector, pack command, or test result was changed by registerin
 - Result: all five BLOCKED / NOT RUN. This runtime has Java 21 and Git, but no Gradle installation, no Gradle wrapper script in the repository root, no Android SDK/android.jar, and no adb/device/emulator. Network DNS resolution for github.com also failed, preventing a clean checkout or toolchain acquisition.
 - No test command was launched; no build, CI, CircleCI or GitHub Actions was used. The failure is environmental, not a test assertion failure.
 - Retry only after a clean checkout at the exact authorized SHA and a compatible Android SDK/Gradle environment are available; NC-AND-AUTH-017 additionally requires a connected Android device/emulator.
+
+
+## APR-0018 — scoped Android data-integrity verification batch
+- Authorization: APPROVED by owner on 2026-12-27; exact Android SHA `f384d7310b3f9ad43eb4f8cba21e1262532899a0` only.
+- Execution result: BLOCKED / NOT RUN. Preflight found Java 21 but no Gradle, no root Gradle Wrapper, no Android SDK, no adb/device/emulator, and no local checkout. No test/build/KSP command was launched. Environment blocker, not test failure.
+
+| Test ID | Scope | Status | Evidence / blocker |
+|---|---|---|---|
+| NC-AND-CRYPT-001 | Room v1→v2→v3 data preservation | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-002 | Migration rollback on encryption failure | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-003 | Encrypted BLOB / plaintext cleanup | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-004 | AES-GCM tamper and wrong-key rejection | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-005 | Card UUID/AAD substitution rejection | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-006 | Cross-install portable backup compatibility | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-009 | 257-card migration batch boundary | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-010 | Fresh DB vs legacy cleanup path | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-CRYPT-011 | WAL checkpoint busy/failure recovery | BLOCKED / NOT RUN | No Gradle/SDK/checkout; exact test-source presence not independently confirmed |
+| NC-AND-CRYPT-012 | KSP Room schema generation/review | BLOCKED / NOT RUN | No Gradle/SDK/checkout; generated schema absent in reviewed branch snapshot |
+| NC-AND-BACKUP-IO-001 | Backup document I/O boundaries and UTF-8 | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-BACKUP-IO-002 | Transactional backup snapshot count preflight | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-BACKUP-IO-003 | Oversized restore envelope guard | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+| NC-AND-BACKUP-CRYPTO-001 | Authenticated malformed UTF-8 rejection | BLOCKED / NOT RUN | No Gradle/SDK/checkout |
+
+### Physical-device test IDs — defined, not executed
+| Test ID | Required scenario | Status |
+|---|---|---|
+| NC-AND-BACKUP-DEVICE-001 | SAF local save → close/reopen → restore → full inventory comparison | BLOCKED / NOT RUN — no device |
+| NC-AND-BACKUP-DEVICE-002 | Google Drive provider save/upload → reopen → restore on another test installation | BLOCKED / NOT RUN — no device/provider session |
+| NC-AND-ROOM-DEVICE-001 | Upgrade an isolated Room v2 installation to v3 and compare all records/relations | BLOCKED / NOT RUN — no device |
+| NC-AND-BACKUP-DEVICE-003 | Inject restore failure and prove destination DB rollback/no partial writes | BLOCKED / NOT RUN — no device/test harness |
+| NC-AND-BACKUP-DEVICE-004 | Picker cancellation and provider read/write failure handling | BLOCKED / NOT RUN — no device |
+| NC-AND-OFFLINE-DEVICE-001 | Core local inventory operations remain usable Offline after restore | BLOCKED / NOT RUN — no device |
+| NC-AND-KEY-DEVICE-001 | Restore portable encrypted backup on clean test install after source-install Keystore key loss | BLOCKED / NOT RUN — no device |
+
+- These IDs are canonical only in this register. They are not claimed implemented or passed. Do not substitute Robolectric for the physical SAF/Drive/device gates.
+- NC-AND-AUTH-013..017 are excluded; no PIN test was repeated.
