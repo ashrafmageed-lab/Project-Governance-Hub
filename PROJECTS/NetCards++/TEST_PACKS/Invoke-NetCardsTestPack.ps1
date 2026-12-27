@@ -19,6 +19,20 @@ $governanceRoot = (Resolve-Path (Join-Path $scriptRoot "..\..\..")).Path
 $manifestPath = Join-Path $scriptRoot "netcards-test-packs.json"
 if (-not (Test-Path -LiteralPath $manifestPath)) { throw "Pack manifest not found: $manifestPath" }
 $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+
+# Fail closed: APR-0012 explicitly excludes all test/build/CI/runtime execution.
+# Only a separately recorded owner authorization may set testsAuthorized=true
+# and authorizationStatus=APPROVED in the canonical manifest.
+$testsAuthorized = $false
+if ($null -ne $manifest.executionPolicy -and
+    $manifest.executionPolicy.testsAuthorized -eq $true -and
+    $manifest.executionPolicy.authorizationStatus -eq "APPROVED") {
+    $testsAuthorized = $true
+}
+if (-not $testsAuthorized) {
+    $authorizationRef = [string]$manifest.executionPolicy.authorizationReference
+    throw "Test execution is not authorized by the owner (reference: $authorizationRef). No test/build commands were run."
+}
 $pack = @($manifest.packs | Where-Object { $_.id -eq $PackId }) | Select-Object -First 1
 if ($null -eq $pack) { throw "Unknown pack: $PackId" }
 
