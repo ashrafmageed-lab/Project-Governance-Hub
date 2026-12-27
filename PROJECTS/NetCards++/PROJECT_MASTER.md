@@ -100,3 +100,6 @@
 - APR-0017 approved only NC-AND-AUTH-013..017 on Android SHA `f384d7310b3f9ad43eb4f8cba21e1262532899a0`.
 - Attempted environment preflight; all five authorized tests are BLOCKED / NOT RUN because Gradle, Android SDK, adb/device and network access are unavailable in the execution runtime.
 - Global test execution remains disabled under APR-0012; scoped exception does not enable full packs or CI. See TEST_REGISTER and EXECUTION_LOG.
+
+
+- TASK-0053 / APR-0020: اكتملت مراجعة مصدرية لمدى جاهزية Android plan والمزامنة على SHAs الحالية. Add/import ما زالا يقبلان plan حرًا؛ لا يوجد Android sync client أو Backend ingest route/enrollment؛ تشفير Room المحلي غير متوافق مباشرة مع تشفير Backend. بوابة Android backup/restore وبوابات عقد المزامنة ما زالت مفتوحة. التفاصيل والأدلة في EXECUTION_LOG.md وRISKS.md وROADMAP.md. لم تُشغّل اختبارات ولم يتغير كود التطبيقات.
