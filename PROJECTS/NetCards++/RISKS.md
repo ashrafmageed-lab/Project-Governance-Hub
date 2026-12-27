@@ -998,3 +998,11 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Impact remains: transient processing failures can leave a valid inbound or delivery-status event unapplied with no supported operator recovery. This is a HIGH operational blocker, distinct from the duplicate-processing defect found on the older PR #6 path; current PR #7 has stronger claim fencing and should not be described as having the old P0 defect.
 - Next safe action: implement read-only, redacted inspection first; then design event-type-specific recovery only after side-effect state is provable. Never replay ambiguous outbound send events or blindly replay a partially committed event.
 - Status: OPEN / CURRENT-HEAD REVALIDATED / NO RECOVERY CODED / TESTS NOT RUN.
+
+## TASK-0032 follow-up — delivery-status reconciliation source mitigation
+- Backend PR #7 branch head: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
+- Added authenticated exact-event reconciliation for FAILED status.* Webhook events. It reads the stored payload internally, re-normalizes it, requires the normalized provider event ID/type to match the stored event, and requires the exact outbound provider message ID to exist.
+- A single D1 batch performs monotonic outbound status update, FAILED→PROCESSED event transition, and deduplicated audit insertion. Concurrent/repeated reconciliation is fenced by the event's FAILED state. The operation is metadata reconciliation only: it never sends a message, replays an inbound webhook, or changes order/card issuance.
+- Source regression NC-BE-STATUS-007 added; NOT RUN.
+- Residual: raw webhook payload remains stored in message_events.payload_json under the existing retention model; this endpoint does not expose it. No retention/erasure policy or operator UI workflow has been added. D1 production batch semantics and concurrent admin requests remain unverified.
+- Status: SOURCE MITIGATED / VERIFICATION PENDING; no test/build/CI/D1/Worker checks run.
