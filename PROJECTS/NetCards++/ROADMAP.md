@@ -35,7 +35,7 @@
 
 ### Backend — PR #7
 الفرع: `feat/backend-reconcile-gravity-2026-12-26`  
-آخر SHA: `7b2ce910c0200455c9694beb8b478efbddb3920b`
+آخر SHA: `7c042a3c33b773eb38f775083c84772236969dc9`
 
 - إصلاح إسقاط `last_event_id` في قراءة جلسة المحادثة.
 - ربط التحقق من إعدادات التشغيل الآمن بمدخل Worker، وجعل `APP_ENV` الافتراضي production.
