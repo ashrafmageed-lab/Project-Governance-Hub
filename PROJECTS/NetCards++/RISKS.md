@@ -1057,3 +1057,12 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Existing Android seeded floor categories must remain intact; do not replace them with a guessed interpretation of المبنى البحري. The approved model is one category plus 5 GB/10 GB plan values.
 - Automatic issue on allowed payment-method declaration is approved by DEC-0009 / APR-0014; this declaration must never be treated as payment settlement evidence.
 - Status: SPECIFICATION APPROVED / SOURCE GAP CONFIRMED / IMPLEMENTATION BLOCKED BY DOCUMENTED GATES. PLAN-001..015 are acceptance requirements, not individual Test IDs.
+
+ 
+## TASK-0041 — Verification helper fixed in source; runtime still unverified
+- Prior helper contained a duplicated appended script body and a stale hard-coded commit SHA. This could invalidate the exact-SHA verification gate.
+- Prior EvidenceRoot containment check used a doubled literal backslash in its prefix, risking failure to detect a repository-local evidence subdirectory.
+- Source fixes are committed to Android PR #3. Structural source inspection only; PowerShell syntax/runtime and actual path behavior have not been tested.
+- The helper invokes KSP schema generation, Android unit/Robolectric tests, and debug build. Do not run it until separate owner authorization; test execution remains false/NOT_AUTHORIZED.
+- Residual gate: run only after explicit authorization on a clean checkout of the exact latest Android SHA, then perform the separate physical-device Google Drive SAF save/restore roundtrip.
+
