@@ -92,3 +92,5 @@
 - Added a protected, exact-event reconciliation route for quarantined FAILED status.* callbacks after their outbound provider-message row becomes available. The route validates stored event identity and type, performs monotonic status update + event completion + one audit record in a single D1 batch, and never resends or replays.
 - Added NC-BE-STATUS-007 to the existing webhook integration test file and PACK-CRITICAL. Source only; NOT RUN.
 - Remaining: verify D1 atomic-batch/concurrency behavior on an authorized test environment; define payload retention; add a guided admin UI only after the backend operation is independently reviewed.
+
+- TASK-0033: Hardened optional provider timestamp normalization against finite but out-of-range values; they now become null instead of throwing. Added NC-BE-STATUS-008; source only / NOT RUN.
