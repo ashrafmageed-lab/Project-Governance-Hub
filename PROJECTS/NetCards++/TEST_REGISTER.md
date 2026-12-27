@@ -1134,3 +1134,11 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - Backend source SHA reviewed: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - No recovery implementation or test execution is claimed. Tests remain NOT AUTHORIZED.
+
+### TASK-0029 — redacted Webhook event inspection (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-BE-WEBHOOK-INSPECT-001 | API/Security/Operations | Verify admin authentication, allow-listed status filters, default/max result limits, stable metadata fields, and absence of raw payload/customer text/secrets from the response. | TASK-0029 / RISK-BE-WEBHOOK-RECOVERY-0001 | SOURCE ADDED / NOT RUN |
+
+- Backend source SHA: `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
+- No tests, build, CI, D1 runtime or Worker checks were run. Test authorization remains false.
