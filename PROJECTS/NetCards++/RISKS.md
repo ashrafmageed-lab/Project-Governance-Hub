@@ -1006,3 +1006,8 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Source regression NC-BE-STATUS-007 added; NOT RUN.
 - Residual: raw webhook payload remains stored in message_events.payload_json under the existing retention model; this endpoint does not expose it. No retention/erasure policy or operator UI workflow has been added. D1 production batch semantics and concurrent admin requests remain unverified.
 - Status: SOURCE MITIGATED / VERIFICATION PENDING; no test/build/CI/D1/Worker checks run.
+
+## TASK-0033 — malformed/out-of-range delivery timestamp hardening
+- Source fix: finite numeric timestamps that exceed the JavaScript Date range now normalize to null; malformed metadata no longer throws during status normalization.
+- Added NC-BE-STATUS-008 regression. Backend SHA: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. NOT RUN.
+- The provider status itself remains processable because the delivery-status state transition does not depend on the optional provider timestamp.
