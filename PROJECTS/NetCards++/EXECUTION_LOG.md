@@ -99,3 +99,17 @@
 - No tests, syntax checks, package installs, CI, D1/Worker operations, deployment, Cron activation, or WhatsApp sends were performed after the change.
 - Classification: TEST FIXTURES CODED / VERIFICATION PENDING.
 
+
+
+## TASK-0011 — PR #7 exact-SHA regression test batch and remaining fixture defect
+- Date: 2026-12-27.
+- Owner authorization: user explicitly authorized the six-test batch on exact SHA f81573eff820e256d79063d2da4820838cf29a7e.
+- Component: NC-BACKEND. No implementation or source changes were made during the test batch.
+- Tested commit: f81573eff820e256d79063d2da4820838cf29a7e; branch feat/backend-reconcile-gravity-2026-12-26; isolated Windows worktree in Detached HEAD.
+- Results: T01 npm run check PASS; T02 npm test FAIL (98/99); T03 test:concurrency PASS; T04 test:queue PASS; T05 test:retry PASS; T06 test:operations PASS. Summary PASS 5 / FAIL 1 / BLOCKED 0 / NOT RUN 0.
+- T02 test #78 remaining failure: the authenticated inspection request passes, but the invalid-status request sends status=UNKNOWN without Authorization and expects 400; route authentication-first behavior returns 401. This is a test-fixture issue; preserve production auth.
+- Previously failing test #83 sender/customer fixture mismatch now passes.
+- Evidence directory reported by operator: C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-f81573e\. Contains snapshots, summary, six logs and raw outputs/metadata; not independently inspected by Governance Hub.
+- Post-run state reported: exact SHA unchanged, clean worktree, Detached HEAD. No npm install/ci, CI, edits, commit, push, merge, deploy, D1, Cron, or real WhatsApp sends.
+- Classification: TEST EXECUTED / FAIL. Result bounded to this SHA and environment.
+- Next gate: owner approval for the one-line test-only Authorization header correction on the invalid-status request; preserve the unauthenticated 401 test. Then request a new exact-SHA test authorization.
