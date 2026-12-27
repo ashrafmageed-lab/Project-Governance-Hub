@@ -166,3 +166,13 @@
 - Result: **EVIDENCE PACKAGE INTEGRITY — INDEPENDENTLY VERIFIED** for the uploaded archive and its internal consistency.
 - Test execution classification remains **PASS — OPERATOR-REPORTED, EVIDENCE-CORROBORATED**. The archive is self-reported execution output; this review did not rerun the commands or independently observe the Windows machine/worktree. The archive checksums prove consistency of the supplied package, not the truth of the underlying execution environment or test invocation.
 - Scope remains limited to the six Backend checks on the exact SHA above. No Android, production, real WhatsApp, live D1/Cron, deployment, or full end-to-end readiness conclusion is implied. No PR merge or production approval is granted.
+
+
+## TEST-0015 — WhatsApp auto-issue random whole-card regression
+- Component: NC-BACKEND.
+- Test ID: `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001`.
+- Source: `backend/test/webhook_idempotency_integration.test.js`; production path: `backend/src/conversation_transaction.js::commitConversationEvent`.
+- Intended assertions: the real conversation auto-issue transaction uses `ORDER BY RANDOM()` rather than FIFO; the resulting order.card_id points to one complete stored row whose username, password_ciphertext, and plan match that same ID; exactly one card is ISSUED; remaining stock is unchanged; one order and its two outbound queue rows are committed; event/session reach PROCESSED/COMPLETED.
+- Implementation head: `b2e8cfd3e0ca2304f18fcd57053fa51dd898a455`.
+- Status: NOT RUN. No syntax check, test execution, build, D1/Worker runtime, or concurrency execution was performed after the change.
+- Exact-SHA execution requires a separate owner approval. Passing this SQLite harness regression alone will not establish production D1 concurrency safety.
