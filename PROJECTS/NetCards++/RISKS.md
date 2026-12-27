@@ -31,3 +31,11 @@
 - Component: Governance
 - Status: OPEN
 - الوصف: بيانات التنفيذ السابقة منقولة من ملخص محادثة وتحتاج مراجعة GitHub.
+
+
+## RISK-0005 — Test evidence gap (updated 2026-12-27)
+- Components: NC-ANDROID and NC-BACKEND.
+- Status: OPEN (partially mitigated).
+- Update: a bounded Backend regression batch is now reported PASS 6/6 on SHA `924b3b1ae11187cb7792dc3c81b417edaa47995e`; evidence location is `NetCards-Test-Evidence/batch-924b3b1`.
+- Remaining gap: Android build/Robolectric/backup-restore, broader integration and end-to-end tests, and production-like WhatsApp scenarios remain unverified. The reported local Backend evidence has not yet been independently inspected in the Governance Hub.
+- Do not close this risk based solely on the six Backend checks.
