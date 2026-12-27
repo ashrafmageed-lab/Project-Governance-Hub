@@ -1184,3 +1184,11 @@ No test source, selector, pack command, or test result was changed by registerin
 
 | NC-AND-BACKUP-IO-003 | Android/Backup/Restore/ResourceGuard | BackupManagerRobolectricTest.kt verifies restore rejects an envelope exceeding MAX_ENVELOPE_CHARS before parsing or modifying inventory. | TASK-0037 / Restore byte preflight | ACTIVE / NOT RUN |
 - Android source SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d.
+
+ 
+## TASK-0041 — Test harness integrity audit (not a new application Test ID)
+- Reviewed Android helper scripts/verify-room-v2-backup-v3.ps1 and found a duplicate appended script body containing a stale hard-coded SHA. Removed the duplicate and corrected the EvidenceRoot path containment check.
+- This is a test-harness source repair, not a new application test responsibility; no canonical Test ID was created to avoid duplicating test definitions.
+- Helper execution remains NOT AUTHORIZED / NOT RUN. It would invoke KSP schema generation, Android JVM/Robolectric tests, and assembleDebug. No PowerShell parser/runtime validation or device test has occurred.
+- Audited Android head updated to 9831876a8ab04e560deb8bc9b2f7a635dc9f70a3. Existing Android tests remain WRITTEN / NOT RUN unless separately evidenced.
+
