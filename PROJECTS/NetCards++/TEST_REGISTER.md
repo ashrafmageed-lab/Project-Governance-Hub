@@ -1175,3 +1175,4 @@ No test source, selector, pack command, or test result was changed by registerin
 - Backend source SHA: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. No test execution; testsAuthorized=false.
 
 | NC-BE-WEBHOOK-RECOVERY-003 | Integration/Recovery/Ordering | webhook_idempotency_integration.test.js verifies a later committed conversation event blocks recovery even if the session last_event_id still points to an older event. | TASK-0034 / Webhook ordering | ACTIVE / NOT RUN |
+- NC-AND-BACKUP-IO-001 latest Android SHA after test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c. Source only / NOT RUN.
