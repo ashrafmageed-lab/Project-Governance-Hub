@@ -136,12 +136,20 @@
 - Next gate: separate owner authorization for an exact-SHA six-test batch; no CI or package installation.
 
 
-## TEST-0013 — PR #7 admin invalid-status fixture correction candidate
+## TEST-0013 — PR #7 exact-SHA six-test batch after admin fixture correction
 - Component: NC-BACKEND.
-- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
-- Candidate SHA: 2d66d329516f20a7df0492217629472955b7e865.
-- Change: test-only Authorization header added to the status=UNKNOWN admin request; unauthenticated 401 assertion retained.
-- Owner authorization: received 2026-12-27 for the exact six-test batch (T01-T06) on this SHA.
-- Execution status: BLOCKED / NOT RUN. The available session has no checkout of the Backend repository or authorized local command-execution bridge to the operator's Windows worktree. GitHub source inspection is not test execution. No substitute CI was used.
-- No test commands, package installation, CI, source edits, or runtime/database operations were performed in this session.
-- Next step: run the exact six commands in an isolated worktree at this SHA, verify HEAD and clean status before/after, save stdout/stderr/exit codes and environment metadata. No source changes during the batch.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged; no merge approval).
+- Branch: feat/backend-reconcile-gravity-2026-12-26.
+- Tested SHA: 2d66d329516f20a7df0492217629472955b7e865.
+- Commit: test(webhook): authenticate invalid status fixture.
+- Owner authorization: APR-0011 (exact-SHA T01-T06 test execution only).
+- Independent worktree: C:\Users\ashra\OneDrive\المستندات\opencode\netcards-whatsapp-automation-worktree-2d66d32; Detached HEAD.
+- Environment: Windows 10 Pro 10.0.19045; Node.js v22.24.0; npm 10.9.9; Python 3.14.6; Python SQLite 3.50.4; Node SQLite 3.54.1; Git 2.56.1.windows.2 (operator-reported).
+- Evidence directory: C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-2d66d32\; pre/post snapshots, summary, six command logs, raw stdout/stderr, and per-test metadata reported by operator. Evidence bytes have not yet been independently inspected in Governance Hub.
+- Results (operator-reported): T01 npm run check PASS (16 syntax checks, exit 0); T02 npm test PASS (99/99, exit 0); T03 npm run test:concurrency PASS (exit 0); T04 npm run test:queue PASS (exit 0); T05 npm run test:retry PASS (exit 0); T06 npm run test:operations PASS (exit 0).
+- Summary: PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0 (operator-reported).
+- State checks (operator-reported): SHA unchanged before/after; clean working tree before/after; detached HEAD; no diff/stash; original worktree untouched.
+- Execution controls (operator-reported): no npm install/ci, GitHub Actions, CircleCI, source edits, commit, push, merge, deploy, D1, Cron, or real WhatsApp sends.
+- T02 details: all 99 tests passed. SQLite experimental warnings and two expected successful-test logs request_failed delivery_status_target_not_found were reported; no failures, skips, or cancellations.
+- Classification: PASS — REPORTED, bounded to this exact SHA, six commands, and stated Windows environment. Raw evidence files were listed but not attached to this conversation or independently inspected; do not label this independently audited.
+- Scope limitation: does not establish Android validation, production readiness, full WhatsApp end-to-end behavior, safe real-message delivery, or closure of all Backend risks. No merge/deploy authorization is implied.
