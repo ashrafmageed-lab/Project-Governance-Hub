@@ -261,106 +261,13 @@ Do not modify application source, tests, migrations, workflow files, branches, P
 **The objective is not a large report. The objective is evidence-backed discovery of root causes and safe, independently verifiable remediation while preserving all user data and approved project behavior.**
 
 
-## Phase 0 execution record — 2026-12-26
-- Status: **PHASE 0 COMPLETE / READ-ONLY**. Phase 1 remains NOT STARTED and requires explicit owner direction.
-- Exact source snapshots, PR/branch comparisons, tree/test/migration inventory, source-of-truth matrix, prior-finding dispositions, and governance corrections are recorded in `PROJECTS/NetCards++/EXECUTION_LOG.md`, `TEST_REGISTER.md`, `RISKS.md`, `ROADMAP.md`, and `PROJECT_MASTER.md`.
-- Current Android candidate: PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; Backend candidate: PR #7 @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf`; preserved Gravity base @ `7651def287e6d3d41fdab966d69f441c54a66dec`.
-- Phase 0 found divergent PR chains, an unlinked Android branch candidate, stale PR description snapshots, and stale test-pack pins. The pack pins/register were corrected in Governance only.
-- No app source, test source, migration, branch, PR metadata, or deployment configuration changed. No tests/build/CI/PowerShell/device/D1/Worker/Meta/deployment/live-send activity occurred.
-- All test packs remain deferred to 2026-12-27. Phase 1 is not authorized by this report.
 
+## سجل نتائج التدقيق ومصدرها
+هذا الملف يحدد المنهجية فقط. لمنع تكرار الوظيفة:
+- نتائج التدقيق التاريخية وتسلسل مراحل AUDIT-MASTER-001 تحفظ في `../EXECUTION_LOG.md`.
+- المخاطر والعيوب المفتوحة ومعالجاتها تحفظ في `../RISKS.md`.
+- قرارات المالك تحفظ في `../DECISIONS.md` و`../APPROVALS.md`.
+- الاختبارات ومعرفاتها ونتائجها وأدلتها تحفظ في `../TEST_REGISTER.md`.
+- الحالة الحالية والأولويات تحفظ في `../ROADMAP.md`.
 
-## Phase 1 execution record — owner authorized 2026-12-26
-- Status: **IN PROGRESS / READ-ONLY SOURCE REVIEW**. Owner explicitly authorized transition after Phase 0 completion.
-- Current reviewed application snapshots: Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; Backend PR #7 @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
-- Initial end-to-end trace is recorded in Governance `ARCHITECTURE.md` and `EXECUTION_LOG.md`: Android local Room/backup, Backend inbound webhook/conversation/outbox, admin reservation/issuance, outbound queue/provider, delivery status callback, and missing Android→D1 boundary.
-- Findings: AUD-SYNC-001, AUD-AND-001, AUD-AND-002, AUD-SEC-001, AUD-BE-001. Existing Backend risks for customer order flow, dispatcher wiring, crypto/delivery wiring, 24-hour template policy, webhook recovery, image/admin delivery, and payment settlement remain open.
-- No application source/test/migration/branch/PR metadata/deployment changes were made. No tests/build/CI/D1/Worker/Meta/live WhatsApp operation was run. Test packs remain deferred to 2026-12-27.
-- Phase 1 exit criteria remain open; Phase 2 is not started.
-
-
-## Phase 1 exit record — 2026-12-26
-- Status: **PHASE 1 COMPLETE / READ-ONLY SOURCE TRACE**. Owner authorized transition after Phase 0.
-- Architecture, ownership and end-to-end source traces are recorded in Governance `ARCHITECTURE.md` and `EXECUTION_LOG.md`.
-- Findings: AUD-SYNC-001, AUD-AND-001, AUD-AND-002, AUD-AND-003, AUD-SEC-001, AUD-BE-001, AUD-BE-002. Existing Backend release blockers remain open.
-- Android PR #3 @ `7955e4f404614825311d8173f2d07cc827ab6bdf`; Backend PR #7 @ `4a92c0f4b066a68b6a16e009a2f3691b853363bf`. Both remain Draft/open/unmerged.
-- No app source/tests/migrations/branches/PR metadata/deployment settings changed. No tests/build/CI/D1/Worker/Meta/WhatsApp send was run. Test packs remain deferred until 2026-12-27.
-- Phase 2 Android deep audit is NOT STARTED and requires explicit owner direction.
-
-
-## Phase 2 — Android deep audit — owner authorized 2026-12-26
-- Status: **COMPLETE / READ-ONLY SOURCE REVIEW**.
-- Reviewed Android PR #3 at `7955e4f404614825311d8173f2d07cc827ab6bdf`: Room entities/DAO/database/migration, repository, import parser/file I/O, backup encryption/restore/document I/O, PIN gate, and inventory/history/trash/export/settings UI.
-- Findings recorded: AUD-AND-004 through AUD-AND-008; earlier Android findings AUD-AND-001 through AUD-AND-003 remain open or owner-policy dependent.
-- No Android source, tests, migrations, branches, PR metadata, or production resources were changed. No build/test/schema/PowerShell/device/Drive/CI activity occurred.
-- Test packs remain deferred until 2026-12-27. No GitHub Actions/CircleCI or real WhatsApp sends.
-- Phase 3 is NOT STARTED; explicit owner direction required.
-
-## Phase 3 — detailed remediation strategy — owner authorized 2026-12-26
-- Status: **COMPLETE / PLAN ONLY** (APR-0008).
-- Dependency-ordered sequence: preserve source lineage; Android inventory-state integrity; Android at-rest protection and migration/backup recovery; Android bounded import and reliability; Backend webhook security/idempotency/recovery; encrypted card ingestion/key lifecycle; customer order flow/payment policy; outbound dispatch/template/media/delivery reconciliation; Android→D1 synchronization; integrated tests and staging.
-- P0/P1/P2 overlays and cross-wave hard gates are recorded in RISKS.md and ROADMAP.md. No risk was marked fixed or verified by planning.
-- Owner decisions required before implementation are explicitly listed: payment policy, PIN timeout, administrative export/share permissions, card image/media source, admin notification recipients/payload, import limits, encryption-key recovery and test-start authorization.
-- No Android/Backend source, test, schema, migration, branch, PR metadata or runtime resource changed. No build/test/CI/D1/Worker/Meta/WhatsApp/deployment operation ran.
-- Phase 4 implementation is NOT STARTED and requires a separate explicit owner instruction.
-
-
-## Phase 4 first implementation wave — Android inventory-state integrity — 2026-12-26
-**Status: SOURCE CHANGES WRITTEN / VERIFICATION PENDING. Authorization: APR-0009.**
-
-### Baseline and implementation
-- Android baseline reviewed for this wave: `b25841766ae917a8840995db3d8c672df879ab6e`.
-- Android implementation head: `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`.
-- AUD-AND-004: trash restore uses retained `issuedAt` to preserve ISSUED versus AVAILABLE; no schema change.
-- AUD-AND-002: local undo is conditional on ISSUED and explicitly described as local-only; WhatsApp delivery is not reversed.
-- AUD-AND-003: warning confirmation added before inventory credential export/share. It is not a role-based authorization system; owner decision remains open.
-- Test source added for trash restore and undo; NOT RUN.
-
-### Acceptance and restrictions
-- No finding is VERIFIED until tests and required independent review are completed.
-- No Gradle build, Room schema generation, test, CI, PowerShell/device/backup restore verification, or test pack was run.
-- No data was read or changed; no migration, merge, branch deletion, force push, production action, D1/Worker/Meta operation, real WhatsApp send, or paid service.
-- Next review must verify that all soft-delete paths retain `issuedAt`, the restore semantics match legacy data, and the warning barrier does not get mislabeled as admin authorization.
-
-## APR-0010 — Android credential export PIN gate — 2026-12-26
-- Owner approved requiring administrator PIN before every card export.
-- Source changes are on Android PR #3 at eaec31b573f49a9cad1ed760e4912aa6e1080508: PIN verification before share, no-PIN fail-closed guidance, and current-PIN verification before changing an existing PIN.
-- The PIN gate does not touch the Backend/WhatsApp fulfillment path; customers still receive cards automatically without Android app entry or PIN.
-- Source wiring was inspected, but build/tests/device checks are NOT RUN. Four-digit PIN with no persistent throttling or Keystore-bound protection remains a residual risk. Status CODED / VERIFICATION PENDING, not VERIFIED.
-
-## AUD-AND-001 / APR-0011 — Room credential-at-rest remediation source checkpoint — 2026-12-26
-- Owner authorized Android Room card-password encryption and a data-preserving migration (APR-0011).
-- Source implementation on android/room-v2-backup-v3 at commit 2a92f2b3c308d004fb870ae22780681fe532324a:
-  - AES-256-GCM with an Android Keystore per-install key; randomized nonce and authentication tag.
-  - Immutable card stable UUID bound into AES-GCM AAD and checked by the CardEntity accessor.
-  - Room v3 BLOB password column through a property-scoped converter.
-  - Non-destructive v2→v3 cards-table rebuild; existing v1 upgrades 1→2→3. IDs, stable UUIDs, category relationships, status, timestamps and indexes are copied and checked.
-  - SQLite secure_delete plus first-open WAL checkpoint/truncation and VACUUM cleanup.
-  - Existing encrypted portable backup v3 remains passphrase-based and compatible; explicit legacy v2 import is encrypted when written to Room.
-- Test source added for migration success/rollback, encrypted storage, wrong-key/tamper behavior and per-card ciphertext substitution. All tests NOT RUN. Build, KSP schema generation, device migration and backup restore NOT RUN.
-- Classification: CODED / VERIFICATION PENDING. AUD-AND-001 and RISK-0001 remain OPEN until exact-SHA tests, schema review, pre-upgrade encrypted backup/verified restore and physical-device migration/restore are evidenced.
-- Residual: Keystore key is installation-local and not exported; recovery depends on the encrypted portable backup/passphrase. Hardware backing varies. SQLite cleanup is not forensic flash erasure. Key rotation/escrow and maximum-inventory performance remain unverified.
-- No user data was accessed/changed, no test/CI/build was run, no merge/deployment/WhatsApp send occurred.
-
-## Independent review of APR-0011 implementation — 2026-12-26
-- Reviewed source at Android PR #3 head 2a92f2b3c308d004fb870ae22780681fe532324a; files reviewed include Entities, CardPasswordCrypto, CardsDatabase, CardsDao, CardsRepository, BackupManager, Gradle KSP configuration and migration/crypto tests.
-- REV-AND-001 (P2): onOpen cleanup (WAL checkpoint + VACUUM) also runs for a fresh empty database when the SharedPreferences marker is absent. It should distinguish newly created DB from legacy DB upgraded from plaintext; checkpoint failure handling must be explicitly tested.
-- REV-AND-002 (P1 release gate): KSP schema export points to app/schemas but no generated schema JSON is present in the branch tree/PR files. A real authorized build is required; do not fabricate schema snapshots.
-- REV-AND-003 (P2): migration fixtures do not cover the 256-row keyset batch boundary. Add a 257+ card migration fixture with full field/identity checks.
-- REV-AND-004: no independent build/KSP/Robolectric/PowerShell/device evidence. Source inspection is not a test pass.
-- No code changes were made during this review. Android PR #3 remains Draft/open/unmerged. No tests/build/CI/user-data access/merge/deployment/WhatsApp send.
-- Required next step: resolve review findings and prepare exact-SHA Windows verification pack; execution awaits separate owner authorization.
-
-### APR-0011 follow-up source remediation — 4d63aef786ef83c2ef2de03a64f867e3d2820cad
-- REV-AND-001 remediation added: newly created databases mark legacy cleanup complete during onCreate; existing upgraded databases still execute the one-time WAL checkpoint/VACUUM path. Source only; startup behavior NOT RUN.
-- REV-AND-003 coverage added: 257-card migration fixture crosses the 256-row batch boundary and verifies stable IDs and all card fields. Test NOT RUN.
-- Added fresh database startup test and cleanup-marker isolation.
-- Prepared exact-SHA Windows script requiring branch, SHA and clean worktree; it runs KSP, unit/Robolectric tests and assembleDebug and captures generated Room schemas/logs outside the repo. Script NOT executed or PowerShell-validated.
-- REV-AND-002 remains open pending generated schema JSON. Checkpoint-busy behavior and physical-device migration/restore remain unverified.
-
-
-## APR-0012 source review addendum — 2026-12-27
-- Android: AUD-AND-005/006/007/008 have source corrections on PR #3: lifecycle PIN relock; 10 MiB strict UTF-8 streaming import with IO dispatcher; backup JSON/crypto on Default dispatcher; atomic Room full reset with accurate failure reporting. Latest head d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd. All CODED / VERIFICATION PENDING.
-- Backend: AUD-SEC-001 source correction on PR #7 connects fail-closed runtime config validation to Worker entry and defaults APP_ENV to production. Conversation CAS projection defect also corrected by selecting last_event_id. Latest head 4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c.
-- Remaining critical customer fulfillment and sync gaps remain blocked by missing payment policy, card ingestion/key lifecycle, trigger/service-window/media wiring and D1 concurrency evidence. No speculative live order/issuance behavior added.
-- No tests, builds, CI, device checks, D1 operations, deployment, WhatsApp sends, or merge occurred.
+لا يُعاد نسخ سجل تنفيذ أو وصف خطر داخل هذا الملف. عند إجراء تدقيق جديد، أضف سجل التنفيذ في EXECUTION_LOG واربط كل finding بمعرف خطر ثابت.
