@@ -16,7 +16,7 @@
 | 4 | إصلاحات المصدر ضمن النطاق المعتمد | IN PROGRESS / verification pending |
 | 5 | استكمال Backend وWhatsApp customer journey | IN PROGRESS / auto-issuance source coded; delivery and verification gates remain |
 | 6 | تصميم وتنفيذ المزامنة الآمنة Android↔D1 | BLOCKED UNTIL OWNERSHIP/CONTRACT GATES |
-| 7 | الاختبارات والتكامل والفشل والاستعادة | NOT AUTHORIZED AT PRESENT |
+| 7 | الاختبارات والتكامل والفشل والاستعادة | LIMITED ANDROID DATA-INTEGRITY TEST AUTHORIZATION ONLY (APR-0018); execution BLOCKED / NOT RUN. All other packs remain unauthorized |
 | 8 | التشغيل التجريبي ثم مراجعة واعتماد المالك | NOT STARTED / owner approval required |
 
 لا يعني اكتمال التدقيق أو كتابة الإصلاحات أن الاختبارات أو قبول الإطلاق قد اكتملت.
