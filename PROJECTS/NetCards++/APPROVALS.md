@@ -92,3 +92,13 @@
 - النطاق: تنظيم حزمة Backend من ستة أوامر موجودة بالفعل في backend/package.json، وإدراج TEST-0015 ضمن تشغيل npm test عبر نمط test/*.test.js، وتثبيت خطة الحزمة على المرشح 21112a5a42c141529b4cf44024f6c2f79195bdf3 بانتظار إعادة التحقق من HEAD قبل أي تشغيل.
 - لا تشمل الموافقة تشغيل أي اختبار أو syntax check أو build، ولا تثبيت الحزم أو CI أو D1 أو Worker أو Cron أو إرسال WhatsApp حقيقي أو commit/merge/deploy.
 - أي تشغيل لاحق يتطلب موافقة مستقلة صريحة على SHA نهائي محدد ونطاق الأوامر والبيئة.
+
+## APR-0015 — PR #7 NC-BE-BATCH-PR7-001 exact-SHA test execution
+- Date: 2026-12-27.
+- Status: APPROVED — execution completed as operator-reported.
+- Scope: execute exactly T01 npm run check, T02 npm test, T03 npm run test:concurrency, T04 npm run test:queue, T05 npm run test:retry, and T06 npm run test:operations on Backend SHA 21112a5a42c141529b4cf44024f6c2f79195bdf3 only, in an isolated clean clone/worktree.
+- Restrictions: no npm install/ci; no GitHub Actions/CircleCI; no source edits or mid-run repairs; no commit/push/merge/deploy; no production D1/Worker operations; no Cron activation; no real WhatsApp sends.
+- Reported outcome: PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0; each command exit code 0; T02 reports 100/100 passing tests. Exact SHA and clean working tree reportedly unchanged before/after.
+- Evidence boundary: operator supplied a detailed execution report and listed a local evidence directory with raw logs/metadata. The raw files have not yet been uploaded or independently inspected. Test status is therefore PASS — OPERATOR-REPORTED, not independently audited.
+- No merge, production, staging activation, or deployment approval is granted.
+
