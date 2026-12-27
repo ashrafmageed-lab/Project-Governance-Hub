@@ -61,3 +61,11 @@
 - يجب الحفاظ على اختبار الطلب غير الموثق الذي يتوقع HTTP 401.
 - مكان التنفيذ: فرع PR #7 الحالي فقط؛ دون إنشاء فرع جديد.
 - لا تشمل الموافقة تعديل كود الإنتاج أو تشغيل الاختبارات أو تثبيت الحزم أو CI أو الدمج أو النشر أو D1 أو Cron أو إرسال WhatsApp حقيقي.
+
+
+## APR-0011 — PR #7 exact-SHA six-test batch
+- Date: 2026-12-27.
+- الحالة: APPROVED (test execution only).
+- النطاق: T01 npm run check؛ T02 npm test؛ T03 npm run test:concurrency؛ T04 npm run test:queue؛ T05 npm run test:retry؛ T06 npm run test:operations على SHA 2d66d329516f20a7df0492217629472955b7e865 فقط.
+- القيود: بيئة عمل مستقلة وHEAD مطابق قبل/بعد؛ لا تعديل أثناء الجولة؛ لا npm install/ci؛ لا GitHub Actions أو CircleCI؛ لا Commit/Push/Merge/Deploy؛ لا D1 أو Cron أو رسائل WhatsApp حقيقية.
+- حالة التنفيذ: BLOCKED / NOT RUN في جلسة ChatGPT الحالية لعدم توفر checkout أو جسر تنفيذ للأوامر على جهاز Windows. يلزم تنفيذها محليًا وتقديم سجل النتائج والأدلة.
