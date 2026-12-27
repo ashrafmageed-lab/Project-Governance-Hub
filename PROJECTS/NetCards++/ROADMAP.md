@@ -107,3 +107,11 @@
 - Next: design a version-compatible streaming encrypted export/restore path with bounded cursor paging and atomic restore; do not call the current path streaming.
 
 - TASK-0037: BackupManager now checks UTF-8 byte limits without first allocating duplicate full-size byte arrays on export/restore; malformed surrogate sequences reject. Added NC-AND-BACKUP-IO-003. Source only / NOT RUN; full streaming remains open.
+
+### TASK-0038 — Android ↔ Backend inventory sync compatibility audit
+- Source-reviewed Android Room v3 entities/database and Backend D1 schema, order, card delivery and cipher modules.
+- Confirmed stable UUID mapping is available, but Android Keystore BLOB ciphertext is incompatible with Backend server-key AES-GCM ciphertext; local and Backend status domains also have different ownership.
+- Documented a candidate stable-ID/idempotent sync contract and explicit blockers in ARCHITECTURE.md and RISKS.md.
+- No sync implementation until device enrollment/revocation, field ownership, credential transport, tombstone and conflict policies are approved. Do not embed ADMIN_API_SECRET in Android.
+- Source-only audit. No code, tests, build, CI, PowerShell, device, or D1 operations.
+- Next: close the security/ownership design gates; then review Backend Al-Bahr plan selection and image delivery separately without activating outbound sends.
