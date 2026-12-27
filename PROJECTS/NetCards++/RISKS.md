@@ -1024,3 +1024,8 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Added transactional COUNT(*) preflight before materializing all card/category rows, plus compact JSON serialization. Existing version 3 payload semantics and encryption envelope are retained.
 - NC-AND-BACKUP-IO-002 added; NOT RUN. Android SHA: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb.
 - Residual: inventories below count caps still materialize all entities, JSONObject arrays/tree, plaintext JSON, UTF-8 bytes, ciphertext and Base64 envelope. Restore still materializes the full encrypted envelope, decrypted JSON, JSONObject tree and parsed import lists. This is not streaming; large-but-under-count inventories may still pressure memory.
+
+## TASK-0037 — backup UTF-8 preflight mitigation
+- Removed pre-validation full-size UTF-8 byte-array copies from BackupManager export and restore size guards; byte counts are computed with a bounded UTF-8 scan, rejecting malformed surrogate sequences.
+- NC-AND-BACKUP-IO-003 added; NOT RUN. Android SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d.
+- This reduces duplicate allocation only; BackupCrypto and JSONObject still materialize full plaintext/ciphertext/envelope representations. Streaming export/restore remains open.
