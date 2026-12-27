@@ -82,7 +82,7 @@
 
 ## RISK-0012 — Delivery status can regress from FAILED to SENT
 - Component: NC-BACKEND / WhatsApp Webhooks.
-- Status: **CODE CHANGED / REGRESSION ADDED / NOT RUN — OPEN**.
+- Status: **SOURCE FIXED / 3 TARGETED TESTS PASS — OPERATOR-REPORTED / RAW EVIDENCE REVIEW PENDING — OPEN**.
 - Confirmed root cause: both `applyDeliveryStatus` in `backend/src/delivery_status.js` and admin reconciliation in `backend/src/index.js` allowed a late SENT event to overwrite FAILED.
 - Bounded source correction on PR #7: both SENT transition guards now exclude FAILED, DELIVERED, and READ. FAILED remains unchanged when a stale SENT arrives; the status event itself can still be processed/reconciled without resending.
 - Regression coverage: TEST-0019 / `NC-BE-DELIVERY-STATUS-MONOTONIC-001` adds a unit SQL guard plus normal webhook and admin-reconciliation integration cases.
@@ -130,3 +130,12 @@
 - The previous six-command batch PASS applies only to SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`; it is not evidence for this SHA.
 - Keep RISK-0012 OPEN until the three-test raw evidence is reviewed and an independent code review is complete. Even then, live D1 concurrency and production Worker behavior remain separate validation gates.
 - No repeat run is requested on the same unchanged SHA; no new test authorization is granted here.
+
+
+### RISK-0012 evidence status addendum — 2026-12-27
+- Reconciled against TASK-0024 and TEST-0020: the three targeted regressions were reported executed once on exact PR #7 HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60`, with 3 PASS / 0 FAIL and exit code 0.
+- This supersedes the earlier "NOT RUN" snapshot above for execution status only; it does not change the source-fix history.
+- Raw stdout/stderr, metadata, and portable archive remain unavailable for independent review. Therefore the result is **PASS — OPERATOR-REPORTED**, not evidence-corroborated.
+- Keep this risk OPEN pending raw evidence inspection and independent review. Do not rerun the same three tests on the unchanged SHA solely to recreate the report.
+- No exact-SHA test execution approval was found in APPROVALS.md. No new execution is authorized by this documentation correction.
+- Live D1 concurrency, production Worker behavior, provider delivery, merge, and deployment remain unproven / unauthorized.
