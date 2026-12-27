@@ -1644,3 +1644,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - TEST_REGISTER.md marks the five authorized IDs BLOCKED / NOT RUN and records the environmental evidence.
 - No Android source, branch, PR state, user data, app installation or device was modified.
 - Retry gate: provide an execution environment with a clean checkout at the exact SHA, compatible Gradle/Android SDK and network/dependency access for NC-AND-AUTH-013..016; provide an attached Android device/emulator for NC-AND-AUTH-017. Reconfirm SHA before any retry.
+
+
+## TASK-0050 — PR baseline reconciliation and Android gate status (2026-12-27)
+- Live-fetched Android PR #3 and Backend PR #7 metadata. Android PR #3 remains OPEN / DRAFT / UNMERGED at head `f384d7310b3f9ad43eb4f8cba21e1262532899a0`, base `security/encrypted-portable-backups` at `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
+- Backend PR #7 remains OPEN / DRAFT / UNMERGED on `feat/backend-reconcile-gravity-2026-12-26`, head `1348d80479b7d62ef1014f73d7bce9a58bff6e60`, base `integration/reconcile-pr1-pr2-pr3-2026-12-26` at `7651def287e6d3d41fdab966d69f441c54a66dec`. The previously recorded Backend head `fc6b0078529ee13f07e7ab377212afa727d0d8f9` was stale; this checkpoint reconciles the live pin without changing either PR or branch.
+- Updated the current-source pins in PROJECT_MASTER.md and RISKS.md. Historical evidence below older SHAs remains historical and was not rewritten.
+- The Al-Bahri feature gate remains OPEN: no exact-SHA Android backup/restore execution evidence, Room schema verification artifact, or physical Android SAF/Google Drive save→restore evidence was available. APR-0017 only authorizes NC-AND-AUTH-013..017; APR-0012 continues to prohibit general tests/build/CI/runtime verification. No authority was inferred to run backup/restore checks.
+- Consequently, no Backend source change was made. No tests/build/CI/PowerShell/device/D1/WhatsApp operation was run. No PR state, base, branch, commit history, or production configuration was changed.
+- Classification: baseline reconciliation DOCUMENTATION COMPLETE; Android gate BLOCKED / NOT VERIFIED; Backend Al-Bahri implementation NOT STARTED pending the existing gate and secure inventory-sync prerequisites.
