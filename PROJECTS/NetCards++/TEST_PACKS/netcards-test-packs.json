@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "5ebc35c5d3680295511a6455f82dcc6f66c983b6"
+      "commit": "4d6854fee2386cfb40279cee5f625a81a891e3cd"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
@@ -339,9 +339,9 @@
   },
   "lastSourceReview": {
     "date": "2026-12-27",
-    "androidHead": "5ebc35c5d3680295511a6455f82dcc6f66c983b6",
+    "androidHead": "4d6854fee2386cfb40279cee5f625a81a891e3cd",
     "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "Android category statistics use a lightweight Room aggregate projection; Android issued-history category filtering now runs in the Room query with source test added but not run. Backend auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher remain reviewed at their pinned heads. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
+    "note": "Android category statistics use a lightweight Room aggregate projection; issued-history category filtering runs in Room SQL with source test added but not run; Compose lazy lists now use stable database IDs as item keys. Backend auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher remain reviewed at their pinned heads. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
   }
 }
