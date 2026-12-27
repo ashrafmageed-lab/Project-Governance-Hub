@@ -8,8 +8,9 @@
 
 ## RISK-0002 — Stuck webhook PROCESSING
 - Component: NC-BACKEND
-- Status: OPEN (reported)
-- الوصف: قد يبقى الحدث PROCESSING بعد توقف العامل. يلزم lease/ownership آمن يمنع تداخل العمال.
+- Status: OPEN (partially addressed in later source; verification pending).
+- الوصف: يجب ألا يؤدي استرداد حدث PROCESSING بعد توقف Worker إلى تداخل عامل قديم وجديد أو تكرار side effects.
+- Read-only review: the older branch path returns duplicate/inProgress for an existing PROCESSING event, preventing replay but potentially leaving it stuck. PR #7 documents newer fenced recovery work; exact-head behavioral tests and crash/recovery evidence remain pending.
 
 ## RISK-0003 — Ambiguous WhatsApp send
 - Component: NC-BACKEND
