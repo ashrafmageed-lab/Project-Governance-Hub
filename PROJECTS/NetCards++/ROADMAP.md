@@ -137,3 +137,9 @@
 - Source-only. No PowerShell/Gradle/KSP/tests/build/device/CI run.
 - Next remains owner-authorized exact-SHA Android verification, then physical-device SAF/Drive backup/restore validation. Do not start Al-Bahri implementation until its documented Android gate closes.
 
+ 
+### TASK-0042 — Make Room schema evidence truthful
+- Updated the Android helper so schema files are only associated with a successful KSP result when the KSP exit code is zero; otherwise copied files are marked UNVERIFIED.
+- Source-only. No PowerShell, KSP, tests, build, CI, or device checks.
+- Next: owner-authorized exact-SHA Android verification and manual physical-device Drive backup/restore gate.
+
