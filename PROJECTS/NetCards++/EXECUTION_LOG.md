@@ -148,3 +148,17 @@
 - Execution controls reported: no npm install/ci, Actions, CircleCI, source edits, commit, push, merge, deploy, D1, Cron, or real WhatsApp messages.
 - Classification: PASS — OPERATOR-REPORTED for the six authorized checks at this exact SHA. Independent evidence review remains pending; this does not imply production readiness, PR approval, merge/deploy authorization, Android validation, or closure of Backend risks.
 - Follow-up: obtain the evidence files for independent review before upgrading the classification from reported to independently verified.
+
+
+## TASK-0015 — Independent inspection of PR #7 test evidence archive
+- Date: 2026-12-27.
+- Component: NC-BACKEND test evidence; related exact SHA `2d66d329516f20a7df0492217629472955b7e865`.
+- Uploaded archive inspected directly: `NetCards-Backend-Test-Evidence-2d66d32.zip` (26,197 bytes).
+- Independently computed archive SHA-256: `c789f2d23e38c9db8455400388ce11ca3548637a21947f63132947678b02c640`; matches the value reported by the operator.
+- ZIP inspection: 28 entries (27 evidence files + checksum manifest); all six test raw stdout/stderr/metadata triplets present; no duplicate paths.
+- Checksum manifest independently checked against all 27 evidence files: zero missing entries, zero extra entries, zero mismatches.
+- All six metadata JSON files parse and consistently record the exact SHA before/after, exit code 0, and clean status before/after. Combined logs contain the matching raw stdout/stderr. T02 TAP summary reports 99 pass / 0 fail / 0 skipped / 0 cancelled; T03-T06 contain their expected success markers. Pre/post snapshots both show the same HEAD and clean detached worktree.
+- Classification: evidence archive integrity and internal consistency independently verified. Execution remains operator-reported and evidence-corroborated; the commands were not rerun and the Windows host/worktree were not independently observed. Checksums validate supplied bytes, not the provenance of execution.
+- Governance records updated: TEST_REGISTER.md and this EXECUTION_LOG.md. No application repository files or PR state changed.
+- No tests were rerun, no install/CI used, and no D1/Cron/production/WhatsApp operation, merge, or deployment performed.
+- No merge or production approval is implied; PR #7 remains subject to the separate engineering/security review and owner approval gates.
