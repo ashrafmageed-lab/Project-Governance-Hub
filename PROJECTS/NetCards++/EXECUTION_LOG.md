@@ -1611,3 +1611,36 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - RISKS.md updated with the partial mitigation and explicit anti-rollback/root/key-loss limitations.
 - ROADMAP.md, PROJECT_MASTER.md and test-pack manifest updated to the final Android SHA.
 - This log entry is part of the post-execution record; all changed governance files must be re-fetched and SHA-verified before the task is considered documented.
+
+
+## TASK-0049 — APR-0017 scoped test execution attempt (2026-12-27)
+### Authorization and pinned source
+- Owner response: `موافق` to the explicit request for PIN-specific tests and Android Keystore instrumentation.
+- Recorded authorization: APR-0017 in APPROVALS.md.
+- Android repository/PR: `ashrafmageed-lab/NetCards`, PR #3, branch `android/room-v2-backup-v3`.
+- Exact authorized HEAD: `f384d7310b3f9ad43eb4f8cba21e1262532899a0`.
+- Compare from TASK-0048 baseline `f1879b8a9c546558656cc0192185dd039d42e8ae`: ahead 11 / behind 0; exactly four source/test files changed.
+
+### Exact permitted test scope
+- NC-AND-AUTH-013 — `tamperedAttemptStateMacFailsClosed`
+- NC-AND-AUTH-014 — `missingAuthenticatedAttemptRecordWhileKeyExistsFailsClosed`
+- NC-AND-AUTH-015 — `missingKeystoreKeyWithPersistedRecordFailsClosedAndRekeys`
+- NC-AND-AUTH-016 — `legacyUnsignedAttemptStateMigratesWithConservativeCooldown`
+- NC-AND-AUTH-017 — Android Keystore instrumentation `keystoreHmac_roundTripsAndRejectsModifiedPayloadAndSignature` on a device/emulator.
+- No other tests, full test packs, CI, GitHub Actions, CircleCI, PowerShell, backup/restore, performance, merge or deployment were authorized or attempted.
+
+### Environment preflight and result
+- Container inspection: Java 21 and Git are present.
+- No Gradle executable is installed.
+- No `gradlew` wrapper script is present at repository root (GitHub contents lookup returned 404).
+- No Android SDK / `android.jar`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or `adb` executable/device is available.
+- A read-only `git ls-remote` attempt failed because DNS could not resolve `github.com`; therefore a clean local checkout at the pinned SHA and toolchain acquisition are unavailable in this runtime.
+- Result: NC-AND-AUTH-013..017 = **BLOCKED / NOT RUN**. No Gradle test command was launched, no build occurred, and no test assertion passed or failed. This is an environment block, not a code/test failure.
+- Android Keystore instrumentation cannot be substituted with Robolectric or source inspection; it requires a real Android Keystore provider on an attached device/emulator.
+
+### Governance state
+- APPROVALS.md records APR-0017 as a narrow exception.
+- Test-pack manifest records the scoped IDs and SHA; global `executionPolicy.testsAuthorized=false` remains unchanged, so no general test execution is enabled.
+- TEST_REGISTER.md marks the five authorized IDs BLOCKED / NOT RUN and records the environmental evidence.
+- No Android source, branch, PR state, user data, app installation or device was modified.
+- Retry gate: provide an execution environment with a clean checkout at the exact SHA, compatible Gradle/Android SDK and network/dependency access for NC-AND-AUTH-013..016; provide an attached Android device/emulator for NC-AND-AUTH-017. Reconfirm SHA before any retry.
