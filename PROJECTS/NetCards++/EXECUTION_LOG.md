@@ -1365,3 +1365,11 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Returns event ID, payload hash, event type, status, timestamps, processing attempts/lease expiry and conversation commit flags. It deliberately never returns `payload_json`, raw customer text, card credentials or tokens.
 - Added a Node test source case for authentication, status filtering, bounded limit and payload redaction. Test source was added but NOT RUN.
 - This is inspection only: no replay/retry/recovery action, no D1 writes, no production activation, no real sends.
+
+### TASK-0030 — Test source placement and pack attribution (source/documentation only; NOT RUN)
+- Android branch `android/room-v2-backup-v3`, SHA `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`: added `pastedBackupClassification_rejectsOversizedEnvelopeBeforeJsonParsing` to existing `BackupManagerRobolectricTest.kt`. It asserts that input above `MAX_ENVELOPE_CHARS` is rejected before JSON parsing and malformed encrypted-envelope markers remain classified as encrypted-format content rather than legacy plaintext.
+- Backend branch `feat/backend-reconcile-gravity-2026-12-26`, SHA `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`: added `admin webhook event inspection is authenticated, bounded, and redacts raw payload` to existing `webhook_idempotency_integration.test.js`. It covers unauthenticated 401, allowed status, maximum limit clamp, event metadata/hash and raw payload/customer text omission.
+- Canonical IDs registered: `NC-AND-BACKUP-UI-001` and `NC-BE-WEBHOOK-INSPECT-001` in `TEST_REGISTER.md`.
+- Pack mapping: PACK-ANDROID and PACK-DATABASE already select Android backup IDs; PACK-BACKEND and PACK-CONTRACT already select Webhook IDs; explicitly added `NC-BE-WEBHOOK-INSPECT-001` to PACK-CRITICAL. Manifest audited SHAs updated to exact source heads.
+- `TEST_PACKS/README.md` updated with file locations and status. No duplicated test definitions were added to the manifest; TEST_REGISTER remains the canonical source.
+- No test, build, KSP, CI, PowerShell, runtime, device or performance command was executed. Both tests are ACTIVE / NOT RUN; `testsAuthorized=false` remains unchanged.
