@@ -102,3 +102,13 @@
 - Regression: the existing stable test ID `NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001` now seeds an existing customer, a prior PROCESSED event, and a session with non-NULL `last_event_id`; it asserts successful auto-issuance, whole-row card linkage, session revision increment, and replacement of `last_event_id` with the current event ID.
 - Final implementation branch head: `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
 - Test remains NOT RUN. Do not infer runtime correctness from source inspection. A separate exact-SHA test authorization is required; local SQLite regression does not prove live D1 concurrency safety.
+
+## RISK-0015 — Exact-SHA local Backend batch evidence not yet independently inspected
+- Component: NC-BACKEND / QA / Governance.
+- Status: OPEN / OPERATOR-REPORTED PASS / RAW EVIDENCE REVIEW PENDING.
+- Owner/operator reports NC-BE-BATCH-PR7-001 ran six commands on exact SHA 21112a5a42c141529b4cf44024f6c2f79195bdf3 with PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0; all exit codes reported as 0.
+- Reported pre/post HEAD is unchanged and working tree clean; environment and execution restrictions are recorded in TEST-0017 and TASK-0021.
+- The evidence directory and its raw stdout/stderr/meta files are listed in the report but have not yet been uploaded to Governance Hub or this conversation. Therefore integrity, metadata consistency, and detailed test output remain unverified independently.
+- Do not describe this batch as independently audited or evidence-corroborated until the archive is supplied and checksum/content checks are completed.
+- Even after evidence review, local harness success does not prove production D1 concurrency, full WhatsApp delivery, Android synchronization, or production readiness. Keep related risks open until their own gates are satisfied.
+
