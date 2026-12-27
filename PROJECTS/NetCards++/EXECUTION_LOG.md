@@ -1418,3 +1418,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - BackupManager now counts UTF-8 bytes without allocating a duplicate full-size ByteArray before enforcing the encrypted envelope and decrypted payload caps. Export payload size validation uses the same bounded counter.
 - The counter rejects malformed surrogate sequences and stops as soon as the configured byte cap is exceeded.
 - Added NC-AND-BACKUP-IO-003 for oversized restore envelope rejection before JSON parsing. Android SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d. No tests/build/KSP/device checks.
+
+### TASK-0038 — Android ↔ Backend inventory sync compatibility audit (2026-12-27; source-only review)
+- Inspected Android Entities.kt and CardsDatabase.kt on android/room-v2-backup-v3, plus Backend 0001_initial.sql, orders.js, card_delivery.js, and card_cipher.js on feat/backend-reconcile-gravity-2026-12-26.
+- Confirmed Android stable UUIDs exist for categories/cards, while Room Long IDs remain local. Backend category/card IDs are TEXT, so UUID mapping is technically possible without exporting Room numeric IDs.
+- Confirmed password envelopes are incompatible: Android uses a per-install Keystore BLOB bound to card stable UUID; Backend expects v1:keyId:iv:ciphertext AES-GCM bound to Backend card ID and server key ring. Direct ciphertext copying is rejected as an unsafe design.
+- Confirmed state ownership mismatch: Android statuses are AVAILABLE/ISSUED/TRASH; Backend adds RESERVED and delivery lifecycle states. Android status must never overwrite Backend reservation/issuance/delivery state.
+- No device enrollment or inventory-ingest route was established in the reviewed Backend source. Embedding ADMIN_API_SECRET in the APK is explicitly rejected.
+- Recorded candidate contract and implementation blockers in ARCHITECTURE.md. No Android/Backend source was changed; no test, build, CI, PowerShell, device, D1 or live operation was run.
+- Result: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED pending owner/security decisions on device enrollment, field ownership, credential transport, tombstones, and conflict policy.
