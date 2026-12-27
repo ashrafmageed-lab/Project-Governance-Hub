@@ -1461,3 +1461,11 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Android head: 34c7577c5f55f4940f9ef26159c34b1c6d15d2f4.
 - No PowerShell/Gradle/KSP/tests/build/CI/device execution. NOT RUN / NOT AUTHORIZED.
 
+### TASK-0043 — Android backup decrypt strict UTF-8 integrity (2026-12-27; source-only)
+- Reviewed the full Android backup export/restore path: SettingsScreen SAF CreateDocument/OpenDocument callbacks, SettingsViewModel dispatchers, BackupDocumentIO bounded file I/O, BackupManager validation/Room transactions, BackupCrypto, and Room migrations.
+- Confirmed restore v3 and legacy v2 writes are enclosed in Room @Transaction methods and merge-only; malformed/conflicting imports roll back rather than replacing current inventory. SAF file access is user-selected and immediate; no persisted URI permission or background Drive sync is claimed.
+- Found one confirmed integrity weakness: BackupCrypto.decrypt used String(bytes, UTF_8), whose default decoder replaces malformed byte sequences. An authenticated but malformed UTF-8 plaintext could therefore be silently transformed before JSON validation/import.
+- Fixed decrypt to use a strict UTF-8 decoder with REPORT behavior, reject malformed/unmappable bytes as SecurityException, and clear the decrypted plaintext byte buffer after decoding.
+- Added source regression NC-AND-BACKUP-CRYPTO-001 using an authenticated AES-GCM envelope containing malformed UTF-8 bytes. Test is WRITTEN / NOT RUN.
+- Android PR #3 head: 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. No Android build, KSP, tests, PowerShell, CI, device, SAF/Drive runtime, or performance checks were run. testsAuthorized remains false.
+- Residual: backup JSON and cryptographic representations remain fully materialized in memory; physical-device SAF/Drive save→restore remains a mandatory gate. No confirmed issue found in the inspected Room restore transaction boundaries, but they remain runtime-unverified.
