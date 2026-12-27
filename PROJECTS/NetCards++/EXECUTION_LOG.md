@@ -276,3 +276,26 @@
 - Verification: source readback only. No test, syntax check, build, package installation, CI, D1/Worker runtime, Cron, real WhatsApp send, merge, or deployment was run.
 - Classification: CODE CHANGED / REGRESSION ADDED / NOT RUN. The prior test approval on SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3` does not carry forward.
 - Related governance: TEST-0019 added; RISK-0012 remains OPEN until exact-SHA tests and independent review pass. PR #7 remains Draft/open/unmerged.
+## TASK-0024 — PR #7 monotonic delivery-status targeted regression run (owner/operator reported)
+- Date: 2026-12-27.
+- Component: NC-BACKEND / WhatsApp delivery status / QA.
+- Scope: targeted regression execution only on the existing PR #7 branch; no source changes were made as part of this run.
+- Exact repository: `ashrafmageed-lab/netcards-whatsapp-automation`.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Exact tested SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Reported worktree: `C:\Users\ashra\OneDrive\المستندات\opencode\netcards-whatsapp-automation-worktree-1348d80`.
+- Reported Git state: detached HEAD; clean worktree before and after.
+- Reported command (run from `backend`):
+  `node --test --test-name-pattern="applies delivery status by provider message id and preserves monotonic guards|stale SENT webhook cannot downgrade a FAILED outbound message|admin reconciliation of a stale SENT event preserves FAILED outbound status" test/delivery_status.test.js test/webhook_idempotency_integration.test.js`
+- Reported result: 3 tests executed, 3 PASS, 0 FAIL; TAP `1..3`, `# pass 3`; exit code 0; duration 7.370 seconds; stderr empty. Operator report says the command was run once; do not repeat it on this unchanged SHA merely to recreate the same result.
+- Test cases:
+  1. `applies delivery status by provider message id and preserves monotonic guards`.
+  2. `stale SENT webhook cannot downgrade a FAILED outbound message`.
+  3. `admin reconciliation of a stale SENT event preserves FAILED outbound status`.
+- Authorization audit: no matching exact-SHA execution authorization was found in APPROVALS.md during this documentation pass. Do not infer that a prior approval covered this SHA.
+- Evidence boundary: the result is recorded as PASS — OPERATOR-REPORTED. Raw stdout/stderr, metadata, and a portable evidence archive were not located in the currently available project files or Library search. Exit code, duration, stderr state, worktree path, and pre/post Git state are operator-reported and have not been independently inspected from raw artifacts.
+- Source/PR readback: GitHub branch and PR #7 both currently report this exact head SHA. PR #7 is OPEN / DRAFT / NOT MERGED; base branch is `integration/reconcile-pr1-pr2-pr3-2026-12-26` at `7651def287e6d3d41fdab966d69f441c54a66dec`. Current PR metadata reports 70 commits and 31 changed files.
+- Documentation drift found: the PR description still cites old head `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c` and old comparison counts (26 commits / 23 files). This does not override the live branch/PR metadata; correct the PR description only as a separately authorized documentation action.
+- Scope exclusions: no tests rerun by this documentation pass; no GitHub Actions or CircleCI; no D1/Worker runtime, Cron activation, real WhatsApp send, merge, or deployment.
+- Classification: **TESTS REPORTED PASS / RAW EVIDENCE REVIEW PENDING**. This is not an independently evidence-corroborated result and does not prove live D1 concurrency or production delivery.
+- Next checkpoint: obtain the original three-test logs/metadata (or a verifiable archive) if available, review them without rerunning the tests, then record the evidence review. Until then keep RISK-0012 OPEN. No new test execution is authorized by this record.
