@@ -1072,6 +1072,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Existing Android seeded floor categories must remain intact; do not replace them with a guessed interpretation of المبنى البحري. The approved model is one category plus 5 GB/10 GB plan values.
 - Automatic issue on allowed payment-method declaration is approved by DEC-0009 / APR-0014; this declaration must never be treated as payment settlement evidence.
 - Status: SPECIFICATION APPROVED / SOURCE GAP CONFIRMED / IMPLEMENTATION BLOCKED BY DOCUMENTED GATES. PLAN-001..015 are acceptance requirements, not individual Test IDs.
+- Current-head revalidation on 2026-12-27 at Backend PR #7 HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60`: `backend/src/orders.js` blob `7a04e24913808c66c0f2a849a4a056a3685465ea` still filters only `category_id` + `status='AVAILABLE'` and uses `ORDER BY RANDOM()`; `validateReservationInput` and the existing-order idempotency comparison have no plan field. `backend/src/conversation_transaction.js` blob `feee668aef8d5966ab1656731a271caf8a6fd1cb` independently repeats category-only `ORDER BY RANDOM()` in the WhatsApp auto-issue batch; the conversation state has no plan-selection step. These are confirmed source gaps at the current head, not runtime/test findings.
+- The existing conditional status claim and D1 batch are useful protections, but they do not satisfy the approved CSPRNG/rejection-sampling rule or category+canonical-plan isolation. Do not describe `ORDER BY RANDOM()` as cryptographically secure or uniformly sampled under the approved specification.
+
 
  
 ## TASK-0041 — Verification helper fixed in source; runtime still unverified
