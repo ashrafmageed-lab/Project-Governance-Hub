@@ -1454,3 +1454,10 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Source inspection confirms one parameter block, one ExpectedCommitSha assignment from the required parameter, no stale hard-coded SHA, one terminal exit 0, and the corrected path guard.
 - No PowerShell execution, parser check, Gradle/KSP, Android tests, build, device check, CI, or runtime validation. All remain NOT RUN / NOT AUTHORIZED.
 
+ 
+### TASK-0042 — Correct Room schema evidence classification (2026-12-27; source-only)
+- Found a false-positive evidence label in scripts/verify-room-v2-backup-v3.ps1: existing app/schemas JSON files were labelled GENERATED even when kspDebugKotlin failed.
+- Changed reporting so a successful KSP exit is required before reporting KSP SUCCEEDED; on KSP failure any copied schema files are labelled UNVERIFIED, and absent files/directories are reported as not verified.
+- Android head: 34c7577c5f55f4940f9ef26159c34b1c6d15d2f4.
+- No PowerShell/Gradle/KSP/tests/build/CI/device execution. NOT RUN / NOT AUTHORIZED.
+
