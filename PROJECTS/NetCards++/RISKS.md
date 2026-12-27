@@ -1039,3 +1039,5 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Conflict semantics for same stable UUID with changed category, username, plan, or category metadata remain to be approved.
 - No tests/build/CI/D1/device verification is authorized or performed for this audit. No sync code has been added.
 - Mitigation: keep Android local/offline behavior independent; treat this as a hard blocker. Complete enrollment, field ownership, encryption, tombstone, conflict, bounded batch and acknowledgement design before creating any endpoint or uploader.
+
+- TASK-0038 route-scope clarification: Backend already exposes authenticated GET /api/admin/inventory, but it returns aggregate category counts only. It is not an ingest/sync API. No card-write sync route was found in the inspected router; retain the authorization and ingest gap.
