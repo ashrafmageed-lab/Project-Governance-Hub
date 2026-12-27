@@ -25,7 +25,7 @@
 
 ### Android — PR #3
 الفرع: `android/room-v2-backup-v3`  
-آخر SHA: `dfe34481a2568026264f25c3f63255db8dde326c`
+آخر SHA: `4542c4db8fa3a7681c1ae0ba3b48c0eade294036`
 
 - حماية حالة الكارت عند الاستعادة من Trash، وحراسة التراجع المحلي، والتنبيه قبل التصدير/المشاركة.
 - PIN قبل تصدير بيانات الكروت وفق APR-0010.
@@ -39,7 +39,7 @@
 
 ### Backend — PR #7
 الفرع: `feat/backend-reconcile-gravity-2026-12-26`  
-آخر SHA: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`
+آخر SHA: `fc6b0078529ee13f07e7ab377212afa727d0d8f9`
 
 - إصلاح إسقاط `last_event_id` في قراءة جلسة المحادثة.
 - ربط التحقق من إعدادات التشغيل الآمن بمدخل Worker، وجعل `APP_ENV` الافتراضي production.
@@ -143,3 +143,9 @@
 - Source-only. No PowerShell, KSP, tests, build, CI, or device checks.
 - Next: owner-authorized exact-SHA Android verification and manual physical-device Drive backup/restore gate.
 
+
+### TASK-0043 — Android backup integrity follow-up
+- Reviewed SAF file-picker call sites, SettingsViewModel dispatchers, BackupDocumentIO bounds, BackupManager validation/Room transactions, BackupCrypto and Room migrations.
+- Fixed lossy UTF-8 decoding after authenticated decryption: malformed UTF-8 now rejects instead of silently substituting characters; decrypted plaintext byte buffer is cleared. NC-AND-BACKUP-CRYPTO-001 added to the critical test pack, NOT RUN.
+- Android PR #3 head: 4542c4db8fa3a7681c1ae0ba3b48c0eade294036. Source-only; no tests/build/KSP/PowerShell/CI/device checks.
+- Remaining gate: authorized exact-SHA verification plus physical-device SAF/Google Drive save→restore. Full backup JSON and crypto representations remain in-memory, not streaming.
