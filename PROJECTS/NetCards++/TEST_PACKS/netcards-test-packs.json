@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "4d6854fee2386cfb40279cee5f625a81a891e3cd"
+      "commit": "dfe34481a2568026264f25c3f63255db8dde326c"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
@@ -339,9 +339,9 @@
   },
   "lastSourceReview": {
     "date": "2026-12-27",
-    "androidHead": "4d6854fee2386cfb40279cee5f625a81a891e3cd",
+    "androidHead": "dfe34481a2568026264f25c3f63255db8dde326c",
     "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "Android category statistics use a lightweight Room aggregate projection; issued-history category filtering runs in Room SQL with source test added but not run; Compose lazy lists now use stable database IDs as item keys. Backend auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher remain reviewed at their pinned heads. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
+    "note": "Android category stats use a lightweight Room projection; issued-history filtering is database-side; Compose lazy lists use stable IDs; category-card, Trash and issued-history queries now use initial LIMIT 100 with explicit +100 progressive expansion and independent full counts. DAO test source added but not run. Export and bulk Trash operations remain full-set. Backend source pins unchanged. No tests/build/CI/runtime checks run; manifest testsAuthorized remains false."
   }
 }
