@@ -64,9 +64,10 @@
 المعرفات `TEST-0001` إلى `TEST-0005` أدناه كانت تصنيفات تجميع أولية (Android build، Android Robolectric، Backend suite، backup/restore، concurrency). لا تحل محل معرفات `NC-AND-*` و`NC-BE-*` التفصيلية، ولا تحمل PASS بذاتها.
 
 ## سجل الحالة عند APR-0012
-- Android PR #3 head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
+- Android PR #3 head: `7ed774641255392e538088b20db8de3b8725b483`.
 - Backend PR #7 head: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - تغيّر مصدر Backend في TASK-0018 وTASK-0019 لمسار auto-issue الذري وScheduled Outbound Dispatcher المعطّل افتراضيًا؛ اختبارات التزامن وno-stock وduplicate webhook والجدولة والنافذة والـleases تظل NOT RUN / DEFERRED حتى تفويض منفصل.
+- تغيّر مصدر Android في TASK-0021 لمسار إحصائيات الفئات: يلزم التحقق من Room/KSP projection query، فئات بلا كروت، أعداد AVAILABLE/ISSUED/TRASH، تعدد الفئات، reactive invalidation بعد insert/status/soft-delete/restore، ومطابقة النتائج مع السلوك السابق. جميعها NOT RUN / DEFERRED.
 - لا Build ولا KSP/Room schema generation ولا PowerShell parse/run ولا device validation ولا CI.
 - فشل أو غياب البيئة لا يُسجل فشلًا للكود؛ يسجل BLOCKED فقط عند وجود محاولة فعلية وسبب موثق.
 
