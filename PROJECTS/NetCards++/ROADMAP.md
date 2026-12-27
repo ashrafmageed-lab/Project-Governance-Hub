@@ -77,3 +77,7 @@
 **قاعدة هذا الملف:** خارطة الطريق والأولويات والاعتماديات فقط؛ لا يُستخدم كسجل تنفيذ أو سجل مخاطر موازٍ.
 
 - TASK-0027: أضيف حد 14 MiB للنص الملصوق قبل تصنيف غلاف النسخة، ونُقل trim وتصنيف JSON إلى Dispatchers.Default بدل Main. هذا يحسن الاستجابة فقط؛ معالجة JSON والتشفير ما زالت كاملة في الذاكرة، ومخاطر النسخ/الاستعادة الكبيرة لم تُغلق. التحقق غير منفذ.
+
+### Backend PR #7 — priority audit follow-up
+- TASK-0028 revalidated the Webhook quarantine path at `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`: expired PROCESSING claims have token/expiry CAS, but FAILED and legacy RECEIVED events are quarantined with no operator inspection/recovery route. Conversation commits are token-fenced; non-text delivery status processing is not one atomic operation with event completion. Keep this as a HIGH operational blocker.
+- Next source priority: read-only redacted event inspection, then event-type-specific audited recovery only after proving side-effect state. No automatic replay and no replay of ambiguous outbound sends.
