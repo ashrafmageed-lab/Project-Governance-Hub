@@ -340,8 +340,8 @@
   "lastSourceReview": {
     "date": "2026-12-27",
     "androidHead": "d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd",
-    "backendHead": "4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c",
+    "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "These are source pins for future planning only. The manifest authorization flag is false; the runner must stop before executing any command."
+    "note": "Backend customer auto-issuance and disabled scheduled CUSTOMER_TEXT dispatcher were reviewed at this exact source head. Source-only; no tests/build/CI/runtime checks run. Manifest authorization remains false."
   }
 }
