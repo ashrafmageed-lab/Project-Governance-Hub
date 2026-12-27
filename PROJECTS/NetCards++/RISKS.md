@@ -1041,3 +1041,10 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Mitigation: keep Android local/offline behavior independent; treat this as a hard blocker. Complete enrollment, field ownership, encryption, tombstone, conflict, bounded batch and acknowledgement design before creating any endpoint or uploader.
 
 - TASK-0038 route-scope clarification: Backend already exposes authenticated GET /api/admin/inventory, but it returns aggregate category counts only. It is not an ingest/sync API. No card-write sync route was found in the inspected router; retain the authorization and ingest gap.
+
+## TASK-0039 — WhatsApp image and admin notification are not end-to-end
+- CUSTOMER_IMAGE rows are created, and sendImage/buildImagePayload primitives exist, but scheduled due-message selection only returns CUSTOMER_TEXT. Image rows can remain PENDING indefinitely.
+- The scheduled content composer only builds card text; there is no configured image asset resolver returning Meta media id or HTTPS link. Sending a guessed/unstable URL is prohibited.
+- No approved image asset, upload/refresh lifecycle, ordering rule, or image-specific operational reconciliation is documented. A partially enabled image queue could accumulate pending rows without operator visibility.
+- ADMIN_NOTIFICATION content composition exists, but enqueueOutboundMessages creates no admin notification row and no recipient is configured. Do not infer a recipient from customer data or embed an unapproved number.
+- No real send, media upload, Cron activation, D1, or tests were performed. Keep outbound flags and Cron disabled pending owner approval and a tested staging path.
