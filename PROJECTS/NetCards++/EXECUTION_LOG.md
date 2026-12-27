@@ -1159,3 +1159,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - القيود المتبقية: لا image media resolver؛ لا template dispatch خارج 24 ساعة؛ card ingestion/encrypt-before-persist/key lineage غير مكتمل؛ لا إثبات D1 concurrency أو Worker runtime.
 - Governance: تحديث RISKS وROADMAP وTEST_REGISTER وTEST_PACKS README والـmanifest. الاختبارات تظل NOT AUTHORIZED.
 - لا تغيير في Android. لا D1 حي، لا WhatsApp sends، لا نشر أو دمج أو خدمة مدفوعة.
+
+
+### TASK-0019 follow-up — order of customer issuance messages
+
+- Adjusted due-message ordering so the card CUSTOMER_TEXT row is processed before the linked conversation acknowledgement.
+- A linked issuance acknowledgement is now eligible only after the card text row has a durable SENT/DELIVERED/READ state. If card text is not sent or its outcome is UNKNOWN, the acknowledgement remains queued; this avoids telling the customer the card is ready before the credential text has been accepted.
+- The card text row itself remains eligible only when an active encryption key is configured and the customer is inside the 24-hour service window.
+- Final Backend commit after this guard: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- This is source inspection only. No tests/build/static checks/CI/PowerShell/runtime/D1/device checks were run; cron and both send/dispatch flags remain disabled.
+- Governance exact-SHA pins updated; manifest remains NOT_AUTHORIZED.
