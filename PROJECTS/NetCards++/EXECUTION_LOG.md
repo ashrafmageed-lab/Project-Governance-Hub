@@ -1574,7 +1574,7 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Existing 4-digit PIN, PBKDF2 parameters, progressive tiers, app unlock/export/PIN-change call sites, and UI behavior remain. No Room/schema/migration/backup payload/Backend/UI/WhatsApp change.
 
 ### Files and source evidence
-1. `app/src/main/java/com/example/cardsmanager/data/PinAttemptStateMac.kt` — final blob `f2db209629e95353430e81d15002230bae29a2c7`.
+1. `app/src/main/java/com/example/cardsmanager/data/PinAttemptStateMac.kt` — final blob `9bb3550129cb19f4dcc6cb21aacedf4c1a06c43d`.
 2. `app/src/main/java/com/example/cardsmanager/data/SettingsRepository.kt` — final blob `bf8d0a7113bb19d8b31f3ab8f1b60cc48d282e31`.
 3. `app/src/test/java/com/example/cardsmanager/data/SettingsRepositoryRobolectricTest.kt` — final blob `25198bef9274d207b3206d08698e14bf24d7f17a`.
 
@@ -1585,7 +1585,9 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - `ae82a25761d2aa82bb05599d9edd955fbda53da8` — conservative legacy migration and fallback correction.
 - `3c1db2a23ee0f57664182b7fc148d1985aee6eca` — serialize Keystore key initialization.
 - `4dfba772d4f8e4d75ce18c25d24b22568217c286` — add Android instrumentation source for Keystore HMAC round-trip, tamper rejection and non-exportability.
-- Compare from starting SHA to final SHA: ahead 6 / behind 0; exactly four application/test files changed (protector added, repository modified, Robolectric test updated, Android instrumentation test added).
+- `0d01e6ea15bcc9ca171255bbaa1f39669592b028` — recover by replacing a permanently invalidated HMAC key only while persisting the fail-closed state.
+- `d8c27d9581060e8cfe7e530ef6d02e196ba4db81` — extend Android instrumentation source to exercise missing-key re-creation.
+- Compare from starting SHA to final SHA: ahead 8 / behind 0; exactly four application/test files changed (protector added, repository modified, Robolectric test updated, Android instrumentation test added).
 
 ### Tests and verification
 - Added four local test methods and canonical IDs NC-AND-AUTH-013..016, plus instrumentation ID NC-AND-AUTH-017 for the real Android Keystore provider. The existing corrupted-record case NC-AND-AUTH-011 now mutates the authenticated record rather than the old unsigned deadline field.
