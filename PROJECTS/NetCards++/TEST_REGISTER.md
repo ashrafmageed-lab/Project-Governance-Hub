@@ -69,3 +69,26 @@
 - Source changes include random whole-card selection, updated Node test contracts, schema v6 assertions, and Windows SQLite temporary-directory repairs.
 - No tests or static checks were executed after these changes. TEST-0006 and TEST-0007 do not validate this SHA.
 - Next gate: separate owner authorization for an exact-SHA test batch, with independent evidence directory and no CI.
+
+
+## TEST-0009 — PR #7 regression batch before follow-up fixes
+- Component: NC-BACKEND.
+- PR: [#7](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`.
+- Tested commit SHA: `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`.
+- Environment: Windows; Node.js and Python/SQLite as reported by operator.
+- Evidence directory: `C:\\Users\\ashra\\OneDrive\\المستندات\\opencode\\NetCards-Test-Evidence\\batch-3226928\\`.
+- Results: T01 `npm run check` PASS; T02 `npm test` FAIL (87/99 passed, 12 failed); T03 `npm run test:concurrency` PASS; T04 `npm run test:queue` PASS; T05 `npm run test:retry` PASS; T06 `npm run test:operations` FAIL before assertions due duplicate `(order_id, kind)` seed rows.
+- Summary: PASS 4 / FAIL 2 / BLOCKED 0 / NOT RUN 0.
+- T02 failure groups: eight failures due D1 harness lacking unbound `.all()`; two unhandled `delivery_status_target_not_found` promise rejections instead of HTTP 500; two recovery-route failures caused by the same missing unbound `.all()`.
+- T06: duplicate `CUSTOMER_TEXT` row for the same order violated `idx_outbound_order_kind`; a secondary Windows connection cleanup error followed the seed exception.
+- Exact SHA remained unchanged and the isolated clone was clean after execution. No source edits, install, CI, production operation, or external message send occurred during the test batch.
+- Classification: FAIL; no test assertions for T06 were reached. This result applies only to the exact SHA and environment above.
+
+## TEST-0010 — PR #7 follow-up fixes candidate
+- Component: NC-BACKEND.
+- PR: [#7](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`.
+- Candidate SHA: `a6903897ff1c7fc6806af4c818b565e2796e2701`.
+- Status: NOT RUN / VERIFICATION PENDING.
+- Follow-up source changes: D1 harness supports bound and unbound prepared-statement methods; Worker awaits the asynchronous webhook route within its error boundary; T06 uses a distinct order for its second CUSTOMER_TEXT fixture.
+- No tests or syntax checks have been executed on this candidate. TEST-0009 does not validate this SHA.
+- Next gate: separate owner authorization for an exact-SHA test batch, with independent evidence directory and no CI.
