@@ -3,8 +3,8 @@
 
 
 ## Evidence freshness and current source pins — 2026-12-27
-- Current Android PR #3 source head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
-- Current Backend PR #7 source head: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- Current Android PR #3 source head: `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`.
+- Current Backend PR #7 source head: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
 - Several older findings below cite earlier source SHAs. Those references are historical evidence, not proof that the finding was rechecked against the current head. The APR-0012 execution record identifies the two latest source corrections; every other finding remains open until re-reviewed or supported by a current exact-SHA observation.
 - All code mitigations remain CODED / VERIFICATION PENDING unless an explicit test/device artifact is recorded. No tests/build/CI/device/runtime checks were run under APR-0012.
 
@@ -981,7 +981,13 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Residual: this does not make backup/restore streaming and does not reduce peak memory for accepted large files. Keep RISK-AND-IMPORT-EXPORT-RESOURCE-001 open until bounded-memory format/implementation and exact-SHA restore evidence exist.
 - Required verification: `NC-AND-BACKUP-UI-001` plus responsiveness/oversize behavior on the exact Android SHA. No tests/build/device checks were run.
 
-#### Current PR #7 revalidation (2026-12-27)
+#### Current PR #7 revalidation after TASK-0029–0031
+- Current Backend source head: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
+- TASK-0029 adds authenticated, bounded, read-only `GET /api/admin/webhooks/events`; raw payload/customer text is omitted. This partially closes observability only; no replay/recovery action exists.
+- TASK-0031 changes unmatched delivery-status behavior: `applyDeliveryStatus(...)=not_found` now enters FAILED quarantine rather than PROCESSED. `NC-BE-STATUS-006` covers the behavior, but is NOT RUN.
+- Earlier notes in this register stating that no admin inspection route exists are historical and superseded by TASK-0029. Safe operator recovery and delivery-status reconciliation remain OPEN.
+- All current source mitigations remain CODED / VERIFICATION PENDING; no tests/build/CI/D1/Worker/device checks were run.
+
 - Follow-up TASK-0029 at Backend PR #7 SHA `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`: added an authenticated read-only `GET /api/admin/webhooks/events` route. It returns bounded, allow-listed status metadata and payload hashes only; it omits raw `payload_json`. Test source for auth/limit/redaction was added but not run.
 - This partially mitigates the observability gap only. FAILED/RECEIVED events still have no replay/recovery operation; no event is automatically replayed. Recovery risk remains OPEN.
 
