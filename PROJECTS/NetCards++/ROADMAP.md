@@ -25,7 +25,7 @@
 
 ### Android — PR #3
 الفرع: `android/room-v2-backup-v3`  
-آخر SHA: `4542c4db8fa3a7681c1ae0ba3b48c0eade294036`
+آخر SHA: `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`
 
 - حماية حالة الكارت عند الاستعادة من Trash، وحراسة التراجع المحلي، والتنبيه قبل التصدير/المشاركة.
 - PIN قبل تصدير بيانات الكروت وفق APR-0010.
@@ -170,3 +170,10 @@
 8. **Staging ثم الإنتاج:** بيئة اختبار معزولة أولًا، ثم تقرير Go/No-Go؛ الإنتاج والرسائل الحقيقية والنشر تتطلب موافقات مستقلة صريحة.
 
 لا تعني إضافة هذا التسلسل تغيير حالة أي مرحلة إلى مكتملة، ولا تمنح تفويضًا جديدًا للاختبارات أو النشر أو الدمج.
+
+
+### TASK-0046 — Android PR chain reconciliation
+- PR #1→#2 historical divergence is isolated to separate commits deleting the same prohibited Android GitHub Actions workflow; the PR #1-only commit does not change application source.
+- PR #2→#3 is a direct 145-commit descendant chain. All Android PRs remain Draft/open/unmerged; targets and history were not changed.
+- Android source baseline: PR #3 head `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`. Verification remains NOT RUN / NOT AUTHORIZED.
+- Next: continue the source-only Android audit on the current PR #3 head, beginning with the highest-priority unresolved backup/restore and PIN-hardening findings. Do not repeat already documented source checks without a new SHA or a specific defect trigger.
