@@ -1,5 +1,18 @@
 # NetCards++ Risk Register
 
+
+## Canonical ID cleanup and legacy aliases — 2026-12-27
+The following duplicate historical headings were consolidated without deleting their evidence. Use the canonical ID on the right for new references:
+| Legacy / duplicate label | Canonical record | Treatment |
+|---|---|---|
+| Second historical occurrence of RISK-0026 (Android↔D1 sync) | RISK-0042 | Renumbered to preserve uniqueness; sync risk remains open. |
+| Second historical occurrence of RISK-0027 (Offline issuance conflict) | RISK-0043 | Renumbered; DEC-0008 remains the governing decision. |
+| Second historical occurrence of RISK-0028 (stale payment reminder) | RISK-0044 | Renumbered; reminder freshness risk remains open. |
+| RISK-0030 | RISK-0021 | Same SQLite single-connection/D1 concurrency limitation; additional evidence moved under RISK-0021. |
+| RISK-0040 and RISK-BE-PAYMENT-SETTLEMENT-0001 | RISK-0033 | Same unresolved payment-settlement policy; evidence consolidated under RISK-0033. |
+| Follow-up headings for RISK-0007 and RISK-0022 | Their parent records | Moved under the original risk as dated mitigation subsections. |
+| Second RISK-TESTPACK-0002 | First RISK-TESTPACK-0002 | Merged as a mitigation update; source-level fix is not runtime-verified. |
+
 ## RISK-0001 — Room card passwords at rest
 - Component: NC-ANDROID
 - Status: OPEN (reported)
@@ -32,13 +45,19 @@
 - Status: OPEN
 - الوصف: بيانات التنفيذ السابقة منقولة من ملخص محادثة وتحتاج مراجعة GitHub.
 
-
 ## RISK-0007 — Destructive Room migration fallback
 - Component: NC-ANDROID
 - Status: OPEN — confirmed by source inspection, not a runtime migration test.
 - Evidence: `CardsDatabase.kt` at Android main commit `1a73065e1c480bf416fd1041f95e023f4c814473`; Room version 1, `exportSchema=false`, and `fallbackToDestructiveMigration(dropAllTables = true)`.
 - Impact: an unsupported schema upgrade can drop user tables and card inventory.
 - Required action: review migration policy and introduce non-destructive migration coverage before any schema upgrade; preserve old database fixtures and prove restore. No code change made in this inventory step.
+
+
+### Android PR #1/#2 mitigation review (2026-12-26)
+
+- PR #1 and its child PR #2 remove `fallbackToDestructiveMigration(dropAllTables=true)` from the proposed Android branch chain. This is a CODE CHANGE IN OPEN DRAFT PRs, not merged or runtime-verified; the main branch still contains the fallback.
+- Room remains version 1 with `exportSchema=false`; adding sync UUID/outbox fields will require an explicit forward migration and tested upgrade/restore fixtures.
+- Status: PARTIALLY MITIGATED IN PROPOSED CODE; not closed until approved integration and migration tests.
 
 ## RISK-0008 — Backup encryption path not verified end-to-end
 - Component: NC-ANDROID
@@ -51,7 +70,6 @@
 - Status: OPEN.
 - Evidence: current Android tree has wrapper properties but no wrapper scripts/JAR and no `.github/workflows/` paths; current execution container has no Gradle installation and cannot resolve GitHub network access. Owner previously reported exhausted GitHub Actions credits.
 - Required action: select and verify a no-cost execution environment before treating any test result as PASS. Keep environment blockage separate from code failure.
-
 
 ## RISK-0010 — Prohibited GitHub Actions workflow reintroduced
 - Component: NC-BACKEND / Governance.
@@ -88,14 +106,12 @@
 - Impact: future agents may work from false status or create a duplicate Android implementation, violating the project constitution.
 - Required action: replace with a prompt grounded in live repository state and canonical governance documents; Android work must remain in the original Android repository.
 
-
 ## RISK-0015 — Backend PR #6 diverges from existing PR/integration chain
 - Component: NC-BACKEND / Governance.
 - Status: OPEN — confirmed by GitHub compare.
 - Evidence: PR #6 head b9882904c3f20b99f4406e237c186186d880e720 is 4 commits ahead of master, 45 commits behind the PR #3 branch tip, and 8 commits behind integration/reconcile-pr1-pr2-pr3-2026-12-26; the integration branch itself is 8 commits ahead of master. Shared modified files include index.js, outbound.js, outbound_dispatcher.js, whatsapp_cloud_api.js, and tests.
 - Impact: direct merge can overwrite or duplicate webhook/idempotency/UNKNOWN/lease fixes and create competing implementations, violating the linear branch-chain protocol.
 - Required action: choose one canonical integration head, reconcile PR #6 changes onto that head with a reviewed diff, and preserve existing UNKNOWN/lease behavior. Do not rebase, force-push, close, delete, or merge branches without owner approval.
-
 
 ## RISK-0016 — Webhook PROCESSING duplicate can repeat side effects
 - Component: NC-BACKEND.
@@ -104,14 +120,12 @@
 - Impact: two concurrent deliveries of the same providerEventId can both process the event and may duplicate order/session/outbound side effects.
 - Required action: preserve the atomic claim/CAS/lease logic from the existing PR #1→#2→#3 chain; add worker.fetch() concurrency and worker-crash/reclaim tests proving one processor only. This is a P0 merge blocker.
 
-
 ## RISK-0017 — Loss of high-value Gravity-generated integration work
 - Component: NC-BACKEND / Governance.
 - Status: OPEN — preservation control required.
 - Evidence: owner states `integration/reconcile-pr1-pr2-pr3-2026-12-26` was produced using a full month of Gravity quota. Live comparison shows it is 8 commits ahead of master with 20 changed paths, including integration/production-path tests; it diverges from PR #3 and therefore requires review before becoming canonical.
 - Impact: deleting, overwriting, or casually replacing the branch would waste substantial engineering work and may lose unique fixes/tests.
 - Required action: preserve the branch and its history intact; record its current SHA; audit commits and diffs; retain all original commits; cherry-pick/reapply only reviewed compatible changes to a canonical linear chain. No deletion, force push, rebase, or merge without owner approval.
-
 
 ## RISK-0018 — Conflicting schema version 4 migrations across Gravity and PR #6
 - Component: NC-BACKEND / DB / Governance.
@@ -141,6 +155,13 @@
 - Impact: passing local concurrency tests could be mistaken for proof of independent concurrent Cloudflare D1 requests.
 - Required action: keep local tests as regression evidence, add a separately approved D1-compatible integration/concurrency test or a faithful multi-connection simulation, and label evidence by environment.
 
+
+### D1 transactional-concurrency limitation — additional evidence
+
+- Component: NC-BACKEND / DB / QA.
+- Local SQLite harness models DB.batch with one connection and BEGIN IMMEDIATE. The new atomicity/lease tests have not been executed, and even passing SQLite tests would not prove independent Cloudflare D1 request concurrency or production Worker behavior.
+- Status: OPEN / NOT PROVEN. Requires approved exact-SHA test execution and, where possible, a controlled D1 integration test without real customer data or sends.
+
 ## RISK-0022 — Card ciphertext is not bound to card identity in PR #6 delivery caller
 - Component: NC-BACKEND / Security.
 - Status: OPEN — confirmed by source inspection; reconciliation blocker.
@@ -148,6 +169,13 @@
 - Impact: the intended per-card binding is not enforced by the production caller; ciphertext could be substituted between records encrypted under the same key without this additional binding check.
 - Required action: pass stable card ID as AAD on both encryption and decryption paths, define key rotation/migration behavior, and test cross-card ciphertext substitution. Never log plaintext.
 
+
+
+### Mitigation progress — PR #7 card-ID AAD
+
+- Status: PARTIALLY MITIGATED IN CODE / NOT VERIFIED.
+- PR #7 adds a card-bound AES-GCM helper with mandatory `cardId` AAD and updates customer/admin composers to read the stable card ID from the joined card row and pass it to decryption. Tests were added but not run.
+- Keep this risk open until all card encryption/import paths use the same stable card ID, existing ciphertext/key lineage is inventoried, migration/rotation behavior is verified, and exact-SHA tests pass.
 
 ## RISK-0023 — PR #6 may automatically retry an ambiguous WhatsApp send
 - Component: NC-BACKEND / WhatsApp API / Safety.
@@ -163,8 +191,6 @@
 - Impact: outbound message status and immutable attempt ledger can diverge, weakening auditability and retry safety.
 - Required action: restore Gravity's matching-attempt EXISTS guard in the message transition and preserve tests proving both records remain unchanged when the attempt is missing or mismatched.
 
-
-
 ## RISK-0025 — Outbound retry metadata is not yet serviced by an autonomous Dispatcher
 - Component: NC-BACKEND / Reliability / WhatsApp.
 - Status: OPEN — not yet implemented.
@@ -172,20 +198,13 @@
 - Impact: due retries and pending outbound messages will remain unprocessed unless an external/manual caller invokes the Dispatcher. This is not an end-to-end working delivery system.
 - Required action: implement a bounded scheduled or Queue consumer with safe leases, bounded batch size, per-message result persistence, and send disabled by default. Add worker-level tests. No real sends before owner approval.
 
-
-
-## RISK-0022 follow-up — Card-ID AAD mitigation drafted on PR #7
-- Status: PARTIALLY MITIGATED IN CODE / NOT VERIFIED.
-- PR #7 adds a card-bound AES-GCM helper with mandatory `cardId` AAD and updates customer/admin composers to read the stable card ID from the joined card row and pass it to decryption. Tests were added but not run.
-- Keep this risk open until all card encryption/import paths use the same stable card ID, existing ciphertext/key lineage is inventoried, migration/rotation behavior is verified, and exact-SHA tests pass.
-
-
 ## RISK-0026 — Existing card ciphertext format and key lineage are not yet inventoried
 - Component: NC-BACKEND / Security / Data migration.
 - Status: OPEN — required before enabling decryption or real sending.
 - Evidence: the schema stores `password_ciphertext`, but no authoritative import/encryption workflow or inventory of existing ciphertext versions/key IDs has been verified in this stage. PR #7 adds a new `v1:keyId:iv:ciphertext` AES-GCM format with mandatory card-ID AAD.
 - Impact: enabling the new decryptor against legacy rows with another format/key/AAD convention could make cards unreadable; a naive conversion could lose credentials.
 - Required action: inventory formats and key sources without exposing plaintext; verify protected backup and restore; define a reversible/forward-only conversion with per-card verification and rollback plan; do not enable real sending until owner approval.
+
 ## RISK-0027 — Fenced Webhook recovery has bounded liveness
 - Component: NC-BACKEND / Webhook.
 - Mitigation added in Draft PR #7 migration v6: processing token, 2-minute lease, attempt count, compare-and-set reclaim, and token-guarded side effects. Stale workers cannot commit conversation effects after token replacement.
@@ -205,10 +224,6 @@
 - Residual: all future or unreviewed conversation_sessions writers must preserve the revision fence. A full writer inventory and tests are still required before approval.
 - Status: MITIGATED FOR REVIEWED WRITERS; OPEN pending full audit and tests.
 
-## RISK-0030 — SQLite harness does not prove D1 transactional concurrency
-- Component: NC-BACKEND / DB / QA.
-- Local SQLite harness models DB.batch with one connection and BEGIN IMMEDIATE. The new atomicity/lease tests have not been executed, and even passing SQLite tests would not prove independent Cloudflare D1 request concurrency or production Worker behavior.
-- Status: OPEN / NOT PROVEN. Requires approved exact-SHA test execution and, where possible, a controlled D1 integration test without real customer data or sends.
 ## RISK-0031 — No verified production card-ingestion/encryption path
 - Component: NC-BACKEND / Inventory / Security.
 - Evidence: PR #7 branch tree contains `card_cipher.js` and delivery composers, but no production card import/seed endpoint or service invoking `encryptCardPassword`. Existing test fixtures insert placeholder ciphertext. The format and key lineage of any preloaded card inventory are unknown.
@@ -230,21 +245,33 @@
 - Status: OPEN / OWNER DECISION REQUIRED.
 
 
-## RISK-0026 — Android inventory cannot yet be safely synchronized to D1
+
+### Duplicate payment-policy statement (legacy RISK-0040 alias)
+
+- Component: NC-WHATSAPP / Orders / Payment policy.
+- Status: OPEN — OWNER POLICY DECISION REQUIRED BEFORE ISSUANCE.
+- Risk: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY only declares a method; it does not prove receipt or settlement. Treating it as proof may issue stock without payment.
+- Required mitigation: owner must explicitly define whether the declaration is sufficient for reservation/issuance or whether separate admin/provider verification is required. Do not infer this policy from the feature request.
+
+
+
+### Backend-specific evidence (legacy RISK-BE-PAYMENT-SETTLEMENT-0001 alias)
+
+
+- Severity: High / business-policy decision before real customer dispensing.
+- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `validateReservationInput` validates allowed method names and `reserveCard` stores `payment_method_claim`; no settlement proof/verification is part of this function.
+- Impact: if customer confirmation is treated as paid status, a card may be issued without confirmed receipt of funds.
+- Required action: owner must decide whether the system is intentionally trust-based/manual-review or requires verified payment integration/admin approval before issuance. Do not infer payment success from the selected method. No paid provider or payment integration without explicit owner approval.
+- Status: OPEN / OWNER DECISION REQUIRED / NO IMPLEMENTATION.
+
+## RISK-0042 — Android inventory cannot yet be safely synchronized to D1
 - Components: NC-ANDROID / NC-BACKEND / DB / Security.
 - Status: OPEN — confirmed by source inspection on 2026-12-26; no runtime migration test performed.
 - Evidence: Android main uses local auto-generated Long IDs for categories/cards, Room version 1 with destructive migration fallback, and no INTERNET permission. Backup restore remaps local IDs. Backend PR #7 expects TEXT IDs and ciphertext but has no production inventory ingestion/encryption path.
 - Impact: naive sync can duplicate cards across reinstalls/restores, map cards to the wrong category, lose or overwrite local stock during migration/conflicts, or store plaintext passwords in D1.
 - Required action: introduce immutable UUID identity with a non-destructive Room migration; define backward-compatible backup/restore semantics; implement authenticated versioned idempotent sync with revisions/outbox and conflict/tombstone rules; encrypt passwords server-side before D1 persistence using card UUID as AES-GCM AAD; only then mark validated records centrally eligible. No sync or schema change is approved by this risk entry itself.
 
-
-## RISK-0007 follow-up — Android PR #1/#2 mitigation reviewed (2026-12-26)
-- PR #1 and its child PR #2 remove `fallbackToDestructiveMigration(dropAllTables=true)` from the proposed Android branch chain. This is a CODE CHANGE IN OPEN DRAFT PRs, not merged or runtime-verified; the main branch still contains the fallback.
-- Room remains version 1 with `exportSchema=false`; adding sync UUID/outbox fields will require an explicit forward migration and tested upgrade/restore fixtures.
-- Status: PARTIALLY MITIGATED IN PROPOSED CODE; not closed until approved integration and migration tests.
-
-
-## RISK-0027 — تعارض الصرف المحلي Offline مع الصرف المركزي عبر WhatsApp
+## RISK-0043 — تعارض الصرف المحلي Offline مع الصرف المركزي عبر WhatsApp
 - Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
 - Status: OWNER POLICY RESOLVED; IMPLEMENTATION ENFORCEMENT OPEN.
 - Owner decision DEC-0008 (2026-12-26): all customer fulfillment is WhatsApp-only; Android does not dispense cards to customers, online or offline.
@@ -253,14 +280,12 @@
 - Required verification: no reachable Android customer-issuance path; all WhatsApp customer issuance is atomic; concurrent customers cannot receive the same card; stale sync cannot reopen a centrally reserved/issued card.
 - No source implementation or tests are claimed by this status update.
 
-
-## RISK-0028 — تذكير مالي خاطئ بسبب تحصيل محلي غير متزامن
+## RISK-0044 — تذكير مالي خاطئ بسبب تحصيل محلي غير متزامن
 - Components: NC-ANDROID / NC-BACKEND / Payments / WhatsApp / Sync.
 - Status: OPEN — design and test required.
 - If an administrator records payment in Android while offline, D1 may still show an outstanding balance when the 72-hour reminder becomes due.
 - Impact: an automated reminder could be sent after the customer has already paid, creating a false or confusing notification.
 - Mitigation requirement: pending local payment entries must be durable and visibly unconfirmed; reminder dispatch must have a freshness/lease gate and re-check balance immediately before enqueue/send. If current payment state cannot be proven, hold the reminder for manual review. Do not claim a freshness mechanism is safe until race tests cover offline edits, disconnect timing, reconnect, and provider dispatch.
-
 
 ## RISK-0034 — Android backup restore can duplicate stock on repeated import
 - Component: NC-ANDROID / DB / Backup & Restore / Sync.
@@ -270,7 +295,6 @@
 - Required action: run the migration, replay, altered-content conflict, NOCASE conflict, and legacy receipt tests on the exact implementation SHA; generate/review Room schema v2; add remaining duplicate-source and cross-device/mixed-record fixtures; obtain independent DB/Security review.
 - Guardrail: do not deduplicate legacy v2 records by category name or username alone; that could merge legitimate distinct inventory. Do not clear/replace current stock as a shortcut.
 
-
 ## RISK-0035 — Replace-mode inventory import can delete stock before complete import
 - Component: NC-ANDROID / DB / Inventory Import.
 - Status: MITIGATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN.
@@ -278,7 +302,6 @@
 - Impact: a crash or insert failure after deletion can leave partial stock; even without a crash, replace mode can delete all previous AVAILABLE cards and replace them with only the valid subset while invalid input lines are merely reported afterward.
 - Required action: run the injected-failure rollback, invalid-row, empty-source, and non-replace append tests on the exact implementation SHA; verify both HomeScreen and CategoriesScreen file/text paths. Never silently broaden deletion to ISSUED/TRASH cards.
 - This risk is separate from portable backup restore RISK-0034.
-
 
 ## RISK-0036 — Room UUID migration and backup v3 compatibility not yet implemented
 - Component: NC-ANDROID / DB / Backup / Sync foundation.
@@ -339,20 +362,12 @@
 - Mitigation: save only encrypted AES-GCM envelope; user explicitly selects provider and destination; bound file reads/writes to 14 MiB; preserve manual paste and generic share alternatives. Verify actual save and subsequent restore on device with Google Drive installed and signed in, including cancel/offline/failure behavior.
 - No automatic cloud sync, OAuth token, direct Drive SDK, or additional cloud cost introduced. Android tests/build and real-device validation NOT RUN.
 
-
 ## RISK-0039 — plan-isolation and random-selection correctness not implemented
 - Component: NC-BACKEND / D1 / WhatsApp issuance.
 - Status: OPEN — REQUIREMENT SPECIFIED, SOURCE NOT IMPLEMENTED.
 - Risk: current reservation source selects the oldest AVAILABLE card by `created_at, id` and does not filter by `plan`. Without plan-aware filtering, a 5 GB request could receive a 10 GB card; deterministic FIFO also exposes inventory order. A naive random offset can introduce modulo bias, and a non-conditional update can double-reserve under concurrency.
 - Required mitigation: canonical allow-listed plan values; category+plan+AVAILABLE filtering; Web Crypto CSPRNG with rejection sampling; conditional atomic claim and bounded collision retry; idempotency comparison includes plan; concurrency and replay tests.
 - Gate: do not implement until Android backup/restore verification gate and approved inventory ingestion/sync contract are closed. No customer sends or production activation.
-
-## RISK-0040 — payment-method declaration is not payment settlement evidence
-- Component: NC-WHATSAPP / Orders / Payment policy.
-- Status: OPEN — OWNER POLICY DECISION REQUIRED BEFORE ISSUANCE.
-- Risk: a customer selecting CASH/BANK_TRANSFER/VODAFONE_CASH/INSTAPAY only declares a method; it does not prove receipt or settlement. Treating it as proof may issue stock without payment.
-- Required mitigation: owner must explicitly define whether the declaration is sufficient for reservation/issuance or whether separate admin/provider verification is required. Do not infer this policy from the feature request.
-
 
 ## RISK-0041 — Unified test inventory is not yet executable as a no-overlap system
 - Components: NC-ANDROID / NC-BACKEND / Governance / QA.
@@ -421,16 +436,11 @@
 - Impact: Android evidence is not consolidated under the central evidence root; this complicates one-place archival and review.
 - Mitigation: Governance runner centralizes its own logs and rejects evidence roots inside repositories. Android helper output is explicitly documented as an unresolved exception.
 - Required action: Owner approval for a narrowly scoped change to the Android helper to accept an external evidence directory, followed by exact-SHA review. Do not execute PACK-ANDROID under the central-evidence policy until resolved.
-- Status: OPEN / OWNER APPROVAL REQUIRED.
+- Status: MITIGATED IN SOURCE / RUNTIME VERIFICATION PENDING.
 
-## RISK-TESTPACK-0003 — Heuristic secret scan is not a DLP guarantee
-- Severity: Medium.
-- Evidence: Runner scans text logs using patterns for Bearer tokens, WhatsApp-like access tokens, and credential assignments.
-- Impact: False positives and false negatives are possible; binary, encoded, split, or novel secret formats may evade detection.
-- Mitigation: Any match blocks the pack and writes only a redacted finding; no match is explicitly labeled as not a security certification. Human review remains mandatory before sharing logs.
-- Status: MITIGATED / RESIDUAL RISK OPEN.
 
-## RISK-TESTPACK-0002 — Android helper repository-local evidence path
+### Mitigation update — external evidence root
+
 - Status: CLOSED — source-level correction implemented.
 - The helper now writes by default to `%LOCALAPPDATA%\NetCardsPP\TestEvidence` and rejects a path equal to or inside the Android repository.
 - The Governance runner passes the active pack evidence directory to the helper.
@@ -443,6 +453,16 @@
 - Corrected the fixture only in Backend commit `4a92c0f4b066a68b6a16e009a2f3691b853363bf`.
 - No test rerun has been performed after the correction. Exact-SHA execution evidence is still required; status remains OPEN.
 
+
+
+Source-level correction: the helper now accepts an external EvidenceRoot, defaults outside the Android checkout, rejects evidence roots inside the repository, and the Governance runner passes its pack evidence subdirectory. PowerShell parsing/runtime and Windows execution remain NOT RUN; do not mark runtime acceptance complete.
+
+## RISK-TESTPACK-0003 — Heuristic secret scan is not a DLP guarantee
+- Severity: Medium.
+- Evidence: Runner scans text logs using patterns for Bearer tokens, WhatsApp-like access tokens, and credential assignments.
+- Impact: False positives and false negatives are possible; binary, encoded, split, or novel secret formats may evade detection.
+- Mitigation: Any match blocks the pack and writes only a redacted finding; no match is explicitly labeled as not a security certification. Human review remains mandatory before sharing logs.
+- Status: MITIGATED / RESIDUAL RISK OPEN.
 
 ## RISK-BE-OUTBOUND-TRIGGER-0001 — Outbound dispatcher has no demonstrated Worker trigger
 
@@ -468,7 +488,6 @@
 - Required action: implement a validated card-ingestion path that encrypts before persistence, key configuration/rotation/recovery policy, and explicit dispatcher composition wiring. Ensure no plaintext password enters logs, admin responses, or queue metadata. Add tests for wrong key, wrong card AAD, legacy/plaintext migration, and failure-safe import.
 - Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
 
-
 ## RISK-BE-WHATSAPP-WINDOW-0001 — Service-window/template policy is not wired into outbound dispatch
 
 - Severity: High / release-blocking for compliant outbound delivery.
@@ -477,7 +496,6 @@
 - Required action: integrate last-customer-activity lookup, 24-hour window decision, approved template name/language/parameter contract, and template dispatch into the bounded worker. Test inside-window, boundary, outside-window, missing-template, and retry-after-window-expiry cases. Do not send real messages before owner-approved staging.
 - Status: OPEN / SOURCE REVIEW ONLY.
 
-
 ## RISK-BE-WEBHOOK-RECOVERY-0001 — Quarantined webhook events have no safe operator recovery workflow
 
 - Severity: High / operational reliability blocker.
@@ -485,15 +503,6 @@
 - Impact: a transient internal failure can leave a valid customer message or delivery-status event unapplied. Automatic replay is intentionally disabled to avoid duplicate side effects, but there is no demonstrated safe recovery route.
 - Required action: design a fenced operator recovery workflow with payload-hash verification, prior-side-effect inspection, explicit replay eligibility, lease token ownership, audit trail, and no automatic replay of ambiguous outcomes. Keep duplicate safety as the primary invariant.
 - Status: OPEN / SOURCE REVIEW ONLY.
-
-## RISK-BE-PAYMENT-SETTLEMENT-0001 — Payment method declaration is not payment settlement evidence
-
-- Severity: High / business-policy decision before real customer dispensing.
-- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `validateReservationInput` validates allowed method names and `reserveCard` stores `payment_method_claim`; no settlement proof/verification is part of this function.
-- Impact: if customer confirmation is treated as paid status, a card may be issued without confirmed receipt of funds.
-- Required action: owner must decide whether the system is intentionally trust-based/manual-review or requires verified payment integration/admin approval before issuance. Do not infer payment success from the selected method. No paid provider or payment integration without explicit owner approval.
-- Status: OPEN / OWNER DECISION REQUIRED / NO IMPLEMENTATION.
-
 
 ## RISK-BE-CARD-ENCRYPTION-WIRING-0001 — Card password encryption is not wired into persistence
 
@@ -526,8 +535,6 @@
 - Impact: if wired to an unapproved recipient or weakly protected admin channel, card credentials would be disclosed beyond the customer delivery path.
 - Required action: owner must explicitly approve recipient and whether admin needs full credentials. Prefer order/card identifiers and status only unless credentials are demonstrably required; enforce recipient allowlist and audit access. No real admin notifications before approval.
 - Status: OPEN / NOT WIRED / OWNER APPROVAL REQUIRED.
-
-
 
 ## Status separation policy — 2026-12-26
 
@@ -590,7 +597,6 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Evidence: Android PR #3 description reports head `b25841766ae917a8840995db3d8c672df879ab6e` and 28 commits ahead, while live PR head is `7955e4f404614825311d8173f2d07cc827ab6bdf` and current comparison is 32 ahead. Backend PR #7 description reports 26 commits ahead, while current comparison is 27 ahead.
 - Impact: reviewers may rely on stale summary metadata when assessing the current diff.
 - Required action: refresh PR descriptions only after reviewing the complete current diff and with owner authorization; no PR metadata was edited during Phase 0.
-
 
 ## AUDIT-MASTER-001 — Phase 1 findings and revalidation — 2026-12-26
 
@@ -688,7 +694,6 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 - Acceptance: Android retains approved inventory export; no customer credential delivery can bypass Backend/D1; any allowed admin transfer is explicit, auditable, and does not change central stock state.
 - Tests: deferred; none run. Related risks: RISK-0027 and RISK-0001.
 
-
 ## AUD-AND-004 — Trash restore converts previously ISSUED cards to AVAILABLE
 - Component: NC-ANDROID / inventory integrity.
 - Severity/status: HIGH — DISCOVERED / OPEN; source-level finding, not runtime-tested.
@@ -776,7 +781,6 @@ This is a planning overlay only. It does not change the status of any individual
 - Sync precedes plan-specific selection only insofar as centrally eligible stock must be verified; no card is centrally eligible before server acceptance.
 - Test execution remains separately gated and all current outcomes remain NOT RUN / DEFERRED.
 
-
 ## Phase 4 first Android inventory-integrity wave — remediation status (2026-12-26)
 This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3ae4f7f4ce52b30`; it supersedes no historical evidence and does not classify any item as verified.
 
@@ -852,7 +856,6 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - REV-AND-002: OPEN / RELEASE GATE. Generated Room schema JSON is still absent pending authorized KSP build.
 - REV-AND-004: OPEN. No PowerShell validation, Gradle build, KSP, tests or device restore has been run.
 - Exact-SHA verification batch prepared for Android commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad; no execution authorized/performed.
-
 
 ## 2026-12-27 remediation progress — APR-0012 (source-only, NOT VERIFIED)
 
