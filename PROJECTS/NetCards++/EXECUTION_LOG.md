@@ -1314,3 +1314,22 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Tests: source verification only. No tests, build, KSP, CI, PowerShell, runtime, performance, or device checks were run. Any existing or proposed tests remain NOT RUN.
 - No merge, deployment, D1 access, real WhatsApp send, paid service, or user-data mutation.
 - Status: CODED / VERIFICATION PENDING.
+
+
+## TASK-0026 — bounded lazy text-import parser (2026-12-27)
+
+- Android PR #3 source head: `7ce38914b863890b465471e28e0c982c0ad8c01c`.
+- Further review found that the previous 10 MiB file-read bound did not bound parser object creation: `String.split(Regex)` materialized a list of every line, and a newline-dense file could create a very large number of temporary strings before parsing.
+- Source changes:
+  1. Replace whole-input line-list splitting with lazy `splitToSequence` iteration.
+  2. Cap total imported lines at 100,000.
+  3. Cap an individual line at 64 KiB before delimiter splitting.
+  4. Apply a 10 MiB character-count guard in the parser itself, including pasted text (file imports separately retain the 10 MiB byte cap and strict UTF-8 decoding).
+  5. Catch parser/import exceptions in CategoriesViewModel and surface a failure summary rather than allowing an uncaught coroutine exception.
+  6. Preserve first-line header handling using the explicit 1-based line number.
+- Replace-mode safety: parsing and all bounds checks complete before the repository transaction is invoked; an overflow exception therefore does not reach the replace/delete transaction. This is source-path reasoning, not runtime proof.
+- Existing delimiter detection, first-three-field interpretation, duplicate handling, invalid-line reporting, append/replace semantics and database transaction remain otherwise unchanged.
+- No Room schema/migration/dependency change.
+- Tests/build/KSP/CI/PowerShell/runtime/performance/device checks NOT RUN. Parser boundary and replace-mode preservation cases are registered as NOT RUN.
+- No merge, deployment, D1 access, real WhatsApp send, paid service, or user-data mutation.
+- Status: CODED / VERIFICATION PENDING.
