@@ -1598,7 +1598,7 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Root/process instrumentation can still invoke the app's Keystore key. Full app-data reset/reinstall may remove both preferences and installation key and cannot be distinguished from a fresh install.
 - Keystore hardware backing varies by device. Key loss or temporary Keystore/storage failure can only be handled fail-closed in-process until persistence recovers.
 - BOOT_COUNT fallback behavior remains conservative but cannot measure powered-off time when unavailable.
-- The four-digit PBKDF2 verifier remains vulnerable to offline enumeration if extracted.
+- The four-digit PBKDF2 verifier remains vulnerable to offline enumeration if extracted. The HMAC currently authenticates the attempt-state record only, not the separate `saved_pin` verifier value; replacement/removal of that verifier remains an open integrity/recovery gap. Binding it safely requires an owner-approved recovery path so tampering cannot create an unrecoverable lockout or a reset bypass.
 - The task is SOURCE-CODED / SOURCE-RE-FETCHED / VERIFICATION PENDING, not security-verified or closed.
 
 ### Governance follow-through
