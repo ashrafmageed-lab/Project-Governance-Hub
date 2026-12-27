@@ -1584,12 +1584,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - `1f723043143127a64d7cb00f3b04215780a6d391` — add tamper/key-loss/migration test source.
 - `ae82a25761d2aa82bb05599d9edd955fbda53da8` — conservative legacy migration and fallback correction.
 - `3c1db2a23ee0f57664182b7fc148d1985aee6eca` — serialize Keystore key initialization.
-- Compare from starting SHA to final SHA: ahead 5 / behind 0; exactly three application/test files changed (protector added, repository modified, existing test file modified).
+- `4dfba772d4f8e4d75ce18c25d24b22568217c286` — add Android instrumentation source for Keystore HMAC round-trip, tamper rejection and non-exportability.
+- Compare from starting SHA to final SHA: ahead 6 / behind 0; exactly four application/test files changed (protector added, repository modified, Robolectric test updated, Android instrumentation test added).
 
 ### Tests and verification
-- Added four local test methods and canonical IDs NC-AND-AUTH-013..016. The existing corrupted-record case NC-AND-AUTH-011 now mutates the authenticated record rather than the old unsigned deadline field.
-- Android local JUnit source count: 58 methods plus one instrumentation method, according to the updated register.
-- All new/updated tests are WRITTEN / NOT RUN. No Gradle, Robolectric, Android build, Keystore runtime, emulator/device, PowerShell, CI, backup/restore or performance test was run. APR-0012 remains in force; no PASS is claimed.
+- Added four local test methods and canonical IDs NC-AND-AUTH-013..016, plus instrumentation ID NC-AND-AUTH-017 for the real Android Keystore provider. The existing corrupted-record case NC-AND-AUTH-011 now mutates the authenticated record rather than the old unsigned deadline field.
+- Android local JUnit source count: 58 methods plus two instrumentation methods, according to the updated register.
+- All new/updated tests are WRITTEN / NOT RUN. No Gradle, Robolectric, Android build, Keystore runtime, emulator/device, PowerShell, CI, backup/restore or performance test was run. The new instrumentation test source was not executed. APR-0012 remains in force; no PASS is claimed.
 - Source was re-fetched after changes and compared to the starting SHA. This is source/diff inspection only, not compilation or runtime verification.
 
 ### Residual risks / limits
