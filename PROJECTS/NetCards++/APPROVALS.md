@@ -36,3 +36,11 @@
 - النطاق: دعم D1 prepared statement methods بدون bind في test harness؛ تحويل أخطاء Webhook غير المتزامنة إلى HTTP 500 عبر catch boundary؛ إصلاح بيانات T06 لتتوافق مع unique index الخاص بـ(order_id, kind).
 - التنفيذ: نفس فرع PR #7 الحالي، دون إنشاء فرع جديد.
 - لا تشمل الموافقة تشغيل الاختبارات بعد الإصلاح أو تثبيت الحزم أو CI أو الدمج أو النشر أو عمليات D1 أو تفعيل Cron أو إرسال WhatsApp حقيقي.
+
+## APR-0008 — PR #7 webhook test-fixture corrections
+- Date: 2026-12-27.
+- الحالة: APPROVED (implementation in test file only).
+- النطاق: إصلاح اختبار فحص أحداث Webhook بإضافة Bearer authorization header للطلب الموثق، وتوحيد messages[0].from مع providerUserId في اختبار منع استعادة المحادثة بعد وجود حدث لاحق.
+- مكان التنفيذ: نفس فرع PR #7 الحالي فقط.
+- لا تشمل الموافقة تشغيل الاختبارات بعد التعديل أو تثبيت الحزم أو CI أو الدمج أو النشر أو D1 أو تفعيل Cron أو إرسال WhatsApp حقيقي.
+
