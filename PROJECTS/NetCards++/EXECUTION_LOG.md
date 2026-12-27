@@ -70,3 +70,17 @@
 - Files changed: `backend/src/orders.js`; Node tests `card_delivery.test.js`, `orders_production_paths.test.js`, `outbound_production_paths.test.js`, `runtime_config.test.js`, `webhook.test.js`, `webhook_idempotency_integration.test.js`; Python tests `reservation_concurrency.py`, `outbound_queue.py`, `outbound_retry_failures.py`, `operations_dashboard.py`.
 - Manual source review only. No tests, syntax checks, builds, package installs, CI, PowerShell, D1/Worker operations, deployment, Cron activation, or real WhatsApp sends were run after these commits.
 - Classification: CODE CHANGED / VERIFICATION PENDING. Do not infer test success from the added assertions or the prior TEST-0006 batch.
+
+
+## TASK-0009 — PR #7 D1 harness, webhook error boundary, and operations fixture repairs
+- Date: 2026-12-27.
+- Owner authorization: APR-0007; implementation only.
+- Component: NC-BACKEND. Existing PR #7 branch retained; no new branch created.
+- Starting SHA: `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`.
+- Commits added in sequence:
+  - `d5b83ff49deec2904c15317a1b3dba8dccea6008` — await the asynchronous WhatsApp webhook handler inside the Worker fetch try/catch so rejected delivery-status processing is converted to the established HTTP 500 response instead of escaping as a rejected fetch promise.
+  - `91d184ff2824004e102ada78950cf4e6a075ae18` — make D1 test-harness prepared statements support run/first/all both directly and after bind(), preserving the D1 {results} and meta.changes shapes.
+  - `a6903897ff1c7fc6806af4c818b565e2796e2701` — correct T06 seed data by creating a second valid order and associating the second CUSTOMER_TEXT row with that order, preserving the unique (order_id, kind) index.
+- Files changed: `backend/src/index.js`, `backend/test/helpers/d1_sqlite_harness.js`, `backend/test/operations_dashboard.py`.
+- No tests or syntax checks were executed after these commits. No package install, CI, D1/Worker operation, deployment, Cron activation, WhatsApp send, PR merge, or branch deletion was performed.
+- Classification: CODE CHANGED / VERIFICATION PENDING. The previous test results remain attached only to SHA `32269285d1c1b7351e33bec4f1a0ed1ef11c4831`.
