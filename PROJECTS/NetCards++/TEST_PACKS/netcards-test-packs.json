@@ -7,7 +7,7 @@
     "android": {
       "repository": "ashrafmageed-lab/NetCards",
       "branch": "android/room-v2-backup-v3",
-      "commit": "bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed"
+      "commit": "7ce38914b863890b465471e28e0c982c0ad8c01c"
     },
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
@@ -340,9 +340,9 @@
   },
   "lastSourceReview": {
     "date": "2026-12-27",
-    "androidHead": "bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed",
+    "androidHead": "7ce38914b863890b465471e28e0c982c0ad8c01c",
     "backendHead": "5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca",
     "status": "SOURCE REVIEW ONLY; no tests/build/CI/runtime checks run",
-    "note": "Android category stats use a lightweight Room projection; issued-history filtering is database-side; Compose lists use stable IDs and initial LIMIT 100 with progressive +100 expansion. TASK-0025 moves text import parsing and export formatting off Main, and delays credential export materialization until after successful local PIN verification. Backup and full-set import/export still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false."
+    "note": "Android category stats use a lightweight Room projection; history filtering is database-side; Compose lists use stable IDs and progressive LIMIT 100/+100. TASK-0025 moves import parsing/export formatting off Main and delays credential export materialization until after PIN. TASK-0026 changes text import to lazy line iteration with 100,000-line, 64 KiB/line and 10 MiB character guards, with failures surfaced before repository replace/append transactions. Backup and full-set export/restore still materialize complete data and need bounded/streaming memory design. No tests/build/CI/runtime checks run; testsAuthorized remains false."
   }
 }
