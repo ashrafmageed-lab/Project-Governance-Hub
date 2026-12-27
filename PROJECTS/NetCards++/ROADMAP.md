@@ -128,3 +128,12 @@
 - Android already stores CardEntity.plan, but the feature spec blocks plan work until Android backup/restore exact-SHA tests/schema/physical-device Drive gate closes. Backend implementation also waits for secure inventory-sync prerequisites.
 - Preserve existing seeded categories; the approved Al-Bahri model is one category with 5 GB/10 GB plans, not separate plan categories. PLAN-001..015 are acceptance criteria, not Test IDs.
 - No code/tests/build/CI/device/D1/WhatsApp send operations performed.
+
+ 
+### TASK-0041 — Repair Android verification helper before any authorized run
+- Removed duplicate appended script body and stale hard-coded SHA from scripts/verify-room-v2-backup-v3.ps1.
+- Corrected EvidenceRoot path containment guard using normalized platform separators.
+- Updated exact audited Android head in test-pack manifest.
+- Source-only. No PowerShell/Gradle/KSP/tests/build/device/CI run.
+- Next remains owner-authorized exact-SHA Android verification, then physical-device SAF/Drive backup/restore validation. Do not start Al-Bahri implementation until its documented Android gate closes.
+
