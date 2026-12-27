@@ -1550,3 +1550,58 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - VERIFICATION: source files were re-fetched from GitHub after writes; no tests/build/KSP/Gradle/CI/PowerShell/emulator/device/backup-restore/performance checks were run. No PASS claimed. APR-0012 remains in force.
 - NO OTHER ACTIONS: no Room schema or migration change; no Backend change; no D1, user data, WhatsApp send, deployment, paid service, merge, PR-state change, force-push or branch deletion.
 - RESULT: CODE CHANGED / SOURCE RE-FETCH VERIFIED / SIX TESTS WRITTEN BUT NOT RUN / RISK REMAINS OPEN.
+
+
+## TASK-0049 — Keystore-HMAC protection for PIN attempt state (2026-12-27)
+
+### Scope and authorization
+- Android-only source remediation under continuous source-work authorization APR-0012; APR-0016 pre/post execution documentation gate followed.
+- Starting Android PR #3 HEAD: `f1879b8a9c546558656cc0192185dd039d42e8ae`.
+- Branch: `android/room-v2-backup-v3`; base remains `security/encrypted-portable-backups` at `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
+- Android PR #3 remains OPEN / DRAFT / UNMERGED. No merge, close, deployment, CI, WhatsApp send, or user-data operation.
+
+### Source findings
+- TASK-0048 persisted failed-attempt count/deadline/boot count as separate unsigned SharedPreferences values.
+- Android already had a dedicated Keystore AES-GCM key for card passwords; that key was not reused for PIN attempt integrity.
+- Android Keystore does not provide a general hardware-backed monotonic counter that can be used here to prove that a correctly signed record is the newest record. Therefore HMAC can detect edits but cannot guarantee anti-rollback against replay of a prior valid record.
+
+### Changes
+- Added `app/src/main/java/com/example/cardsmanager/data/PinAttemptStateMac.kt`: a dedicated Android Keystore HMAC-SHA256 key under alias `netcards.pin-attempt-state.hmac.v1`, with SIGN/VERIFY purposes and no key export. Key creation is serialized.
+- Updated `SettingsRepository.kt` to persist a versioned fixed-length authenticated state containing failure count, monotonic deadline, boot count and sequence. Record and MAC are committed atomically; the unsigned TASK-0048 keys are removed in that same commit.
+- Missing/modified record or MAC, and a missing Keystore key while a signed record remains, now enter a bounded 600-second fail-closed recovery state instead of silently resetting attempts.
+- Legacy unsigned state is migrated conservatively: a count at/above the lockout threshold or any non-zero legacy deadline results in a 600-second wait. Legacy keys are removed only with successful authenticated persistence.
+- Persistence failure arms a 600-second process-local fallback even for pre-threshold failed attempts; this cannot guarantee persistence across process death while storage/Keystore is unavailable.
+- Existing 4-digit PIN, PBKDF2 parameters, progressive tiers, app unlock/export/PIN-change call sites, and UI behavior remain. No Room/schema/migration/backup payload/Backend/UI/WhatsApp change.
+
+### Files and source evidence
+1. `app/src/main/java/com/example/cardsmanager/data/PinAttemptStateMac.kt` — final blob `f2db209629e95353430e81d15002230bae29a2c7`.
+2. `app/src/main/java/com/example/cardsmanager/data/SettingsRepository.kt` — final blob `bf8d0a7113bb19d8b31f3ab8f1b60cc48d282e31`.
+3. `app/src/test/java/com/example/cardsmanager/data/SettingsRepositoryRobolectricTest.kt` — final blob `25198bef9274d207b3206d08698e14bf24d7f17a`.
+
+### Commits and diff
+- `6dd8b26b08ad8e2edfde06fc5e4a5d55c742dd06` — add Keystore HMAC protector.
+- `211945f0b480a7f4df268a28f5a59adf31b2b310` — authenticate persisted attempt state.
+- `1f723043143127a64d7cb00f3b04215780a6d391` — add tamper/key-loss/migration test source.
+- `ae82a25761d2aa82bb05599d9edd955fbda53da8` — conservative legacy migration and fallback correction.
+- `3c1db2a23ee0f57664182b7fc148d1985aee6eca` — serialize Keystore key initialization.
+- Compare from starting SHA to final SHA: ahead 5 / behind 0; exactly three application/test files changed (protector added, repository modified, existing test file modified).
+
+### Tests and verification
+- Added four local test methods and canonical IDs NC-AND-AUTH-013..016. The existing corrupted-record case NC-AND-AUTH-011 now mutates the authenticated record rather than the old unsigned deadline field.
+- Android local JUnit source count: 58 methods plus one instrumentation method, according to the updated register.
+- All new/updated tests are WRITTEN / NOT RUN. No Gradle, Robolectric, Android build, Keystore runtime, emulator/device, PowerShell, CI, backup/restore or performance test was run. APR-0012 remains in force; no PASS is claimed.
+- Source was re-fetched after changes and compared to the starting SHA. This is source/diff inspection only, not compilation or runtime verification.
+
+### Residual risks / limits
+- HMAC prevents undetected direct edits to the authenticated record when the per-install key remains protected; it does not prevent replay of an older valid record. The authenticated sequence has no independent monotonic anchor.
+- Root/process instrumentation can still invoke the app's Keystore key. Full app-data reset/reinstall may remove both preferences and installation key and cannot be distinguished from a fresh install.
+- Keystore hardware backing varies by device. Key loss or temporary Keystore/storage failure can only be handled fail-closed in-process until persistence recovers.
+- BOOT_COUNT fallback behavior remains conservative but cannot measure powered-off time when unavailable.
+- The four-digit PBKDF2 verifier remains vulnerable to offline enumeration if extracted.
+- The task is SOURCE-CODED / SOURCE-RE-FETCHED / VERIFICATION PENDING, not security-verified or closed.
+
+### Governance follow-through
+- TEST_REGISTER.md updated with NC-AND-AUTH-013..016, existing test blob pins, and count 58.
+- RISKS.md updated with the partial mitigation and explicit anti-rollback/root/key-loss limitations.
+- ROADMAP.md, PROJECT_MASTER.md and test-pack manifest updated to the final Android SHA.
+- This log entry is part of the post-execution record; all changed governance files must be re-fetched and SHA-verified before the task is considered documented.
