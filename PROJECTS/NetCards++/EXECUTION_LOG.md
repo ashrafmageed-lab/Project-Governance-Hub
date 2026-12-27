@@ -1663,3 +1663,14 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - No source files changed. No tests/build/CI/PowerShell/device/D1/WhatsApp operations were run. No runtime concurrency or transaction guarantee is claimed from source inspection alone.
 - Implementation remains blocked by the explicit Android backup/restore/schema/physical-device gate in the approved feature specification and by secure inventory-sync prerequisites. APR-0012 still excludes general tests/build/CI/runtime verification; APR-0017 is limited to PIN tests only.
 - Status: SOURCE DEFECT CONFIRMED AT CURRENT SHA / IMPLEMENTATION BLOCKED / VERIFICATION NOT RUN.
+
+
+## APR-0018 — Android backup/restore scoped test preflight (2026-12-27)
+- Owner approval: explicit «موافق على APR-0018» recorded in APPROVALS.md. Authorized Android PR #3 SHA only: `f384d7310b3f9ad43eb4f8cba21e1262532899a0`.
+- Live GitHub preflight: PR #3 is OPEN / DRAFT / UNMERGED; head branch `android/room-v2-backup-v3`, head SHA exactly matches authorization; base `security/encrypted-portable-backups` at `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`. Branch exists. No PR state or source changes.
+- Read-only source check at exact SHA: `BackupManagerRobolectricTest.kt` blob `ae205a9c47e0656fc0b25467751d3ce7a7ed9b13` contains backup/restore, BackupDocumentIO, snapshot-limit and oversized-envelope cases; `BackupCryptoRobolectricTest.kt` blob `3e4fb9425a88637afc562c277ba1ffb486140f41` contains portable roundtrip and authenticated malformed-UTF8 rejection cases.
+- Environment preflight: Java 21 present; no system Gradle executable; no repository-root `gradlew`; no Android SDK at checked standard locations; `ANDROID_HOME` and `ANDROID_SDK_ROOT` unset; no `adb`; no connected physical device/emulator; no local Android Git checkout mounted in the runtime.
+- Result: NO Gradle/KSP/test/build/device command was launched. All APR-0018 test IDs remain BLOCKED / NOT RUN. The blocker is execution-environment absence, not an assertion failure. No tests are PASS or FAIL.
+- Manual physical-device tests also remain BLOCKED / NOT RUN because no device session is available. Their canonical IDs are recorded in TEST_REGISTER.md before any future execution.
+- Global test policy remains disabled; this is only the scoped APR-0018 exception. No GitHub Actions, CircleCI, PowerShell, full Test Pack, Backend, D1, WhatsApp, production, source modification, merge, or PR-state operation occurred.
+- Next prerequisite: provide a clean checkout at the exact authorized SHA, compatible Gradle/Android SDK, and an isolated Android device with dummy inventory. Recheck branch/head/clean tree before any retry. Do not rerun PIN tests NC-AND-AUTH-013..017.
