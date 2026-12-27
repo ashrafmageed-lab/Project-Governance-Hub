@@ -1436,3 +1436,11 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Confirmed admin notification formatter exists, but order enqueue creates only CUSTOMER_TEXT and CUSTOMER_IMAGE; no ADMIN_NOTIFICATION queue row or recipient configuration was established.
 - Blockers: owner-approved image asset and media lifecycle, safe text/image ordering and retry/UNKNOWN handling, plus approved admin recipient/configuration. No real send, media upload, Cron activation, D1, or tests.
 - No source files changed. Status: AUDIT COMPLETE / DELIVERY INCOMPLETE.
+
+### TASK-0040 — Al-Bahri plan selection source-gap audit (2026-12-27; source-only)
+- Re-read the owner-approved FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md and compared it with Backend conversation.js, conversation_transaction.js, orders.js, D1 migration 0001, and Android CardEntity.
+- Requirement confirmed: category المبنى البحري → canonical plan 5 GB/10 GB → payment method → automatic issuance per DEC-0009; choose an existing AVAILABLE card uniformly at random only within the exact category+plan. Password values must never be generated or modified.
+- Current Backend is category → payment only; auto-issue and reserveCard select FIFO by created_at/id and do not filter plan. Orders do not persist plan lineage in the reviewed schema. No CSPRNG bounded sampling/rejection sampling or collision retry for this feature is implemented.
+- Android already has CardEntity.plan, but feature spec blocks Android plan changes until the backup/restore exact-SHA, Room schema, and physical-device SAF/Drive gate closes. Existing default categories are preserved; do not turn 5/10GB into separate categories.
+- DEC-0009 / APR-0014 resolves payment behavior: allowed payment-method declaration triggers automatic issue but is not proof of settlement.
+- No implementation performed because the feature's documented gates remain open. No tests/build/CI/PowerShell/device/D1/send actions.
