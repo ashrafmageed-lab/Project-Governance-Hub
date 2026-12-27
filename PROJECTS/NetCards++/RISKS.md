@@ -238,11 +238,14 @@ The following duplicate historical headings were consolidated without deleting t
 - Required: inventory the real card-loading mechanism and existing ciphertext/backup lineage; define and implement a forward-only encrypted ingestion path; verify round-trip with cardId AAD before allowing customer issue.
 - Status: OPEN / BLOCKING FOR CUSTOMER ISSUANCE.
 
-## RISK-0032 — Customer image and admin notification delivery are incomplete
-- Component: NC-BACKEND / WhatsApp API / Operations.
-- Evidence: `confirmOrder` queues CUSTOMER_TEXT and CUSTOMER_IMAGE. No image composer or configured media ID/link contract was found in the reviewed branch. Admin composer exists, but no ADMIN_NOTIFICATION is enqueued and no admin-recipient configuration contract was found.
-- Required: owner-approved image source/media lifecycle; admin recipient secret/config; notification payload minimization and access controls; tests for text/image/admin queue idempotency.
-- Status: OPEN / BLOCKING FOR COMPLETE DELIVERY EXPERIENCE. Text-only can be considered only if the owner approves the behavior change.
+## RISK-0032 — Customer voucher image and admin notification delivery are incomplete
+- Component: NC-ANDROID / NC-BACKEND / WhatsApp API / Operations.
+- Android evidence at PR #3 HEAD `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`: `VoucherTicketGenerator.createVoucherBitmap` draws a 1000×620 voucher bitmap containing category, plan, username and password; `saveVoucherToCache` stores a PNG in app cache; `shareVoucherImage` opens Android `ACTION_SEND` with the PNG and text. This is a local/manual share path, not a backend-accessible durable media source or automatic WhatsApp Cloud API upload.
+- Backend evidence at PR #7 HEAD `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`: the order creates CUSTOMER_IMAGE rows, but Worker dispatch currently selects CUSTOMER_TEXT only. `whatsapp_cloud_api.js` can send an existing image media ID or link, but no uploadMedia operation, image renderer, durable image source, or media lifecycle is wired.
+- Impact: the customer receives no voucher image from the automated backend flow. Reusing Android's ACTION_SEND path would violate DEC-0008 because customer fulfillment must be Backend-only; putting plaintext card credentials in an unprotected public image URL is prohibited.
+- Required: define a safe backend image-render/upload lifecycle with protected media handling, bounded retention, no credential leakage, and retry/expiry semantics. Evaluate whether a reviewed Worker-compatible PNG renderer can reproduce the Android voucher layout; do not add paid storage or rendering services without owner approval. Keep image queue rows pending until a real resolver exists.
+- Admin notification remains separate: composer exists, but no ADMIN_NOTIFICATION enqueue or approved recipient/configuration contract exists.
+- Status: OPEN / BLOCKING FOR COMPLETE DELIVERY EXPERIENCE. Text-only is not an approved product behavior change.
 
 ## RISK-0033 — Payment method declaration is not payment settlement
 - Component: NC-BACKEND / Business Rules / Orders.
