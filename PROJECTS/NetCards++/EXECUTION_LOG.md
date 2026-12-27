@@ -1170,3 +1170,16 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Final Backend commit after this guard: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - This is source inspection only. No tests/build/static checks/CI/PowerShell/runtime/D1/device checks were run; cron and both send/dispatch flags remain disabled.
 - Governance exact-SHA pins updated; manifest remains NOT_AUTHORIZED.
+
+
+## TASK-0020 — تدقيق مصدر صورة تذكرة الكارت في Android مقابل Backend (2026-12-27)
+
+- الهدف: تحديد ما إذا كان يمكن إعادة استخدام صورة الكارت التي يعرضها/يشاركها التطبيق القديم في تسليم WhatsApp الآلي دون إنشاء قناة صرف Android موازية.
+- Android source inspected: PR #3 HEAD `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
+- الملف: `app/src/main/java/com/example/cardsmanager/share/VoucherTicketGenerator.kt` (blob `339d26b278d4136298823219e1355c6ec7324bfc`).
+- النتيجة المؤكدة: `VoucherTicketGenerator.createVoucherBitmap` يرسم تذكرة 1000×620 تحتوي اسم الفئة والخطة واسم المستخدم وكلمة المرور. `saveVoucherToCache` يحفظ PNG في cache الخاص بالتطبيق، و`shareVoucherImage` يستخدم Android ACTION_SEND/Chooser لمشاركة الصورة والنص يدويًا.
+- الملف `WhatsAppShareHelper.kt` يوفر مشاركة نصية محلية عبر ACTION_SEND فقط. هذه ليست واجهة Cloud API ولا ترفع صورة إلى Backend.
+- Backend source inspected at final PR #7 HEAD `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`: `whatsapp_cloud_api.js` يدعم إرسال صورة باستخدام media ID أو link موجود، لكنه لا يرفع media ولا يولد صورة؛ scheduled dispatcher يستبعد CUSTOMER_IMAGE عمدًا.
+- الاستنتاج: مولد Android الحالي قابل للاستفادة منه كمرجع تصميم فقط؛ لا يجوز اعتبار ملف cache المحلي مصدرًا دائمًا أو قناة تسليم آلية. إعادة استخدام ACTION_SEND ستخالف DEC-0008 (Backend وحده يسلم العملاء). يجب تصميم مسار Backend آمن لتوليد/رفع الصورة مع حماية بيانات الدخول ومدة صلاحية الوسائط قبل فك حظر CUSTOMER_IMAGE.
+- لا تغييرات في Android أو Backend source ضمن هذه المهمة. لا اختبارات/build/CI/PowerShell/runtime/D1/device checks، ولا رسائل حقيقية أو نشر أو دمج أو تكلفة مدفوعة.
+- المخاطر المالكة: RISK-0032 وRISK-BE-CARD-DELIVERY-WIRING-0001.
