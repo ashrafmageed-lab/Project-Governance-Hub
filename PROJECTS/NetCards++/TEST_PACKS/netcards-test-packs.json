@@ -12,7 +12,7 @@
     "backend": {
       "repository": "ashrafmageed-lab/netcards-whatsapp-automation",
       "branch": "feat/backend-reconcile-gravity-2026-12-26",
-      "commit": "4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c"
+      "commit": "7b2ce910c0200455c9694beb8b478efbddb3920b"
     }
   },
   "executionPolicy": {
