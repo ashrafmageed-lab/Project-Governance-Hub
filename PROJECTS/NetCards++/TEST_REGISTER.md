@@ -1178,3 +1178,6 @@ No test source, selector, pack command, or test result was changed by registerin
 - NC-AND-BACKUP-IO-001 latest Android SHA after test-class placement correction: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c. Source only / NOT RUN.
 
 - Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
+
+| NC-AND-BACKUP-IO-002 | Android/Room/Backup/ResourceGuard | BackupManagerRobolectricTest.kt verifies getBackupSnapshotWithinLimits rejects a card-count limit before returning a snapshot and leaves inventory unchanged. | TASK-0036 / Backup memory preflight | ACTIVE / NOT RUN |
+- Android source SHA: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb. No build/Room/Robolectric verification.
