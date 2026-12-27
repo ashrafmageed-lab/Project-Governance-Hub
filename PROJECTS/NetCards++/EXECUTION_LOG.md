@@ -31,7 +31,6 @@
 - الحالة: IN_PROGRESS أثناء التأسيس؛ أول ملفات الحوكمة أضيفت إلى main.
 - لا يتضمن ذلك دمجًا أو نشرًا في مستودعات التطبيقات.
 
-
 ## VER-0002 — Initial layered test inventory (2026-12-21)
 - Android repository inspected at `main`, commit `1a73065e1c480bf416fd1041f95e023f4c814473`.
 - Full Android Git tree inspected: 112 entries; 6 test source files; 18 `@Test` cases (15 behavior-focused, 3 example/smoke).
@@ -42,7 +41,6 @@
 - Local execution environment: JDK 21 and Git available; Gradle absent; outbound GitHub network resolution unavailable. Android tests were NOT RUN. No PASS/FAIL claim is made.
 - No Android or Backend source files were modified. No test execution, production send, or deployment occurred.
 - Next: obtain a complete Backend tree (or ZIP/`git ls-files` output), finish Android backup/restore call-path review, then design missing test cases and runner packs before adding tests.
-
 
 ## TASK-0006 — Backend production-path and Webhook integration coverage
 - Component: NC-BACKEND
@@ -66,7 +64,6 @@
 - An Android branch \`audit-and-safety-fixes\` has no open PR association, is 7 commits ahead of \`main\`, and diverges from the current encrypted-backup branch (21 commits behind it); it adds a CircleCI config and changes backup/database files. Mark it ORPHAN/STALE for review; do not merge or delete without content review and owner approval.
 - GitHub Actions is prohibited under the owner-approved protocol. No workflow execution, restart, or failure-log inspection is permitted.
 
-
 ## VER-0004 — Live review of Backend PR #6 (2026-12-26)
 - Component: NC-BACKEND.
 - PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/6
@@ -78,7 +75,6 @@
 - No source code was modified by this review. No tests, GitHub Actions, deployment, or WhatsApp sends were run. No PR was merged.
 - Next: remove prohibited workflow; wire reply enqueue and safe scheduled/Queue trigger; add integration tests; reconcile test evidence on exact SHA; correct continuation prompt; perform independent security/database/QA review.
 
-
 ## VER-0005 — Backend branch divergence review (2026-12-26)
 - Component: NC-BACKEND / Governance.
 - Compared master, PR #3 head, integration/reconcile-pr1-pr2-pr3-2026-12-26, and PR #6 head.
@@ -88,15 +84,12 @@
 - A second blocking comment was posted to PR #6 (GitHub comment ID 8096551240) warning against direct merge and requiring a single canonical linear chain/reconciliation.
 - Status: confirmed branch topology; no branch was rebased, deleted, closed, merged, or force-updated.
 
-
 ## VER-0006 — Webhook duplicate-claim regression found in PR #6 (2026-12-26)
 - Component: NC-BACKEND / QA / DB.
 - Evidence: PR #6 processSingleWebhookEvent reads an existing event, returns early only for PROCESSED, and otherwise proceeds; it changes FAILED to PROCESSING but does not atomically claim an existing PROCESSING event or use a lease/CAS owner token before side effects.
 - Assessment: concurrent deliveries for the same providerEventId can both execute conversation processing. This risks reintroducing the duplicate side effects defect fixed in the existing PR #1 chain.
 - A P0 blocking comment was posted to PR #6 (GitHub comment ID 8096566768).
 - No source code was modified and no concurrency test was run in this review.
-
-
 
 ## TASK-0008 — Owner-approved continuation plan and removal of prohibited workflow (2026-12-26)
 - Component: NC-BACKEND / Governance.
@@ -111,7 +104,6 @@
 - Live comparison after deletion: integration branch is 8 commits ahead of master and contains 20 changed paths, including production-path tests and .circleci/config.yml; PR #6 branch is now 5 commits ahead of master. Integration vs PR #3 branch is diverged (6 ahead / 43 behind), so it is valuable but not yet proven to be the canonical continuation. Preserve first; reconcile only after evidence-based review.
 - The approved execution plan is now recorded in ROADMAP.md and ENGINEERING_TEAM.md. Eight disciplines remain: architecture, Android, Backend, WhatsApp API, database, security, QA, and DevOps/independent review.
 - Current code status remains NOT MERGED and tests NOT RUN in this task. No test PASS is claimed.
-
 
 ## VER-0007 — Audit of protected Gravity integration branch (2026-12-26)
 - Component: NC-BACKEND / Architecture / DB / QA / Security.
@@ -129,7 +121,6 @@
 - Status: CODE REVIEW ONLY. No source code changes, no tests, no CircleCI run, no GitHub Actions, no deployment, no WhatsApp sends, no merge, no rebase, no force push, and no branch deletion.
 - Next gate: preserve Gravity branch intact; identify exact head SHA; reconcile the two schema-v4 migrations and shared source files; retain the stronger multi-event webhook logic only after review; implement safe event recovery, conversation reply enqueue, CONFIRM/order path, and autonomous bounded Dispatcher trigger; then run tests on exact SHA in an approved runner.
 
-
 ## VER-0008 — Critical outbound/webhook regression comparison against PR #6 (2026-12-26)
 - Component: NC-BACKEND / DB / Security / QA.
 - Follow-up source review of PR #6 found two additional P0 blockers and one consistency defect relative to the protected Gravity branch.
@@ -139,9 +130,7 @@
 - Review comment posted to PR #6 (ID 8096889646). No code was changed; no tests were run; no Actions/CircleCI/deployment/WhatsApp sends occurred.
 - Reconciliation rule: retain Gravity's uncertain-delivery quarantine and lease-bound attempt consistency; retain PR #6's useful multi-event normalization, backoff/dead-letter, AES-GCM, and confirmation journey only after fixing the claim/retry/AAD/migration issues. Explicitly distinguish definite provider rejection from unknown acceptance.
 
-
-
-## VER-0008 — Gravity-based Backend reconciliation branch and outbound retry foundation (2026-12-26)
+## VER-0008A — Gravity-based Backend reconciliation branch and outbound retry foundation (2026-12-26)
 - Component: NC-BACKEND / DB / Outbound / QA.
 - Protected baseline: `integration/reconcile-pr1-pr2-pr3-2026-12-26`, exact head SHA `7651def287e6d3d41fdab966d69f441c54a66dec`. The branch was not modified.
 - Created working branch `feat/backend-reconcile-gravity-2026-12-26` from that exact SHA. It is a direct child of the protected baseline; no rebase, force push, or history rewrite.
@@ -154,8 +143,6 @@
 - Verification: live compare confirms 6 commits ahead of protected baseline, 0 behind, 5 changed files. Source diff was reviewed. Tests were added but NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or merge.
 - Remaining scope: integrate dead-letter/next-attempt data into operations views; reconcile Webhook multi-event handling and safe claim/recovery; implement idempotent conversation reply queue and customer CONFIRM path; connect Dispatcher to a bounded scheduled trigger; port card cipher with mandatory card-ID AAD; run exact-SHA test batch in an approved environment.
 
-
-
 ## VER-0009 — Multi-event Webhook normalization and guarded per-event processing (2026-12-26)
 - Component: NC-BACKEND / WhatsApp API / Idempotency / QA.
 - Continued on the same working branch and Draft PR #7; protected Gravity baseline remains unchanged.
@@ -167,8 +154,6 @@
 - Tests remain NOT RUN. No CircleCI, GitHub Actions, deployment, WhatsApp sends, or production changes.
 - Important remaining liveness gap: a worker crash after claiming an event can leave PROCESSING indefinitely. This patch intentionally does not reclaim it; safe recovery needs fencing/checkpoints so a stale worker cannot commit side effects after another worker takes over.
 
-
-
 ## VER-0010 — Dead-letter visibility added to operations dashboard (2026-12-26)
 - Component: NC-BACKEND / Operations / QA.
 - Updated `operations.js` summary and message listing to expose `dead_letter_messages`, `max_attempts`, `next_attempt_at`, `dead_lettered_at`, and `isDeadLetter`; added optional `deadLetter=true` filter.
@@ -179,8 +164,6 @@
 - Draft PR #7 remains open, Draft, mergeable=true, not merged; target/base SHA remains Gravity `7651def287e6d3d41fdab966d69f441c54a66dec`.
 - Tests remain NOT RUN. No CI runner, CircleCI, GitHub Actions, deployment, or real WhatsApp send used.
 
-
-
 ## VER-0011 — Card-bound AES-GCM and lease-bound delivery composers (2026-12-26)
 - Component: NC-BACKEND / Security / WhatsApp delivery / QA.
 - Added `backend/src/card_cipher.js`: versioned AES-256-GCM format, key ID, IV, key-ring lookup for rotation, and mandatory card ID AAD on both encrypt and decrypt. Missing card ID fails closed; wrong card ID/key returns a stable decryption error.
@@ -189,6 +172,7 @@
 - Latest branch head: `2c29cab78158408ed8a84b79e8de417a5bd54193`; 20 commits ahead / 0 behind Gravity, 16 changed files. PR #7 remains Draft/open/mergeable and not merged.
 - Tests NOT RUN. Encryption/decryption helper is not yet connected to a card import/seed path or autonomous Dispatcher. Existing stored ciphertext format/key lineage must be inventoried before enabling this decryptor in a live send path.
 - No CI, deployment, real WhatsApp send, or merge.
+
 ## TASK-0009 — Atomic conversation reply outbox and fenced Webhook recovery (2026-12-26)
 - Component: NC-BACKEND / Architecture / DB / WhatsApp API / QA.
 - Backend PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7
@@ -205,6 +189,7 @@
 - Full project tests, `npm run check`, D1 production concurrency, and real WhatsApp dispatch were NOT RUN. No CircleCI or GitHub Actions execution.
 - Latest Backend head at this checkpoint: `91acf555586811e5f3e876147e3f28ee70bb8516`. PR #7 remains Draft/open/unmerged; no deployment or real sends.
 - Remaining: review full diff, run exact-SHA test batch in an approved local runner, implement WhatsApp CONFIRM→reservation/issuance with idempotency, then design bounded autonomous Dispatcher scheduling. Preserve Gravity and keep sending disabled.
+
 ## TASK-0010 — Customer CONFIRM / reservation / issuance path audit (2026-12-26)
 - Backend repo: `ashrafmageed-lab/netcards-whatsapp-automation`.
 - Reviewed PR #7 branch `feat/backend-reconcile-gravity-2026-12-26`, head `91acf555586811e5f3e876147e3f28ee70bb8516`.
@@ -218,7 +203,6 @@
 - No tests were run in this audit; it is a source-code review only. No GitHub Actions/CircleCI, deployment, real WhatsApp sends, merge, or Gravity changes.
 - Next gate: owner confirms whether a self-declared payment method is sufficient for immediate automatic issue or whether admin payment approval is required. In parallel, design the encrypted card-ingestion contract and image/admin delivery configuration; then implement the complete atomic customer journey and tests.
 
-
 ## TASK-0011 — اعتماد Android كمصدر مخزون WhatsApp ومراجعة جاهزية المزامنة (2026-12-26)
 - Component: NC-ANDROID / NC-BACKEND / Architecture / DB / Security.
 - Owner decision: الكروت التي سيصرفها WhatsApp تصل إلى D1 من تطبيق Android عبر المزامنة.
@@ -229,7 +213,6 @@
 - Governance DEC-0007 and ARCHITECTURE.md updated. No Android or Backend application source changed in this task. No tests/build/runner executed; no PASS claimed. No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp send, and protected Gravity branch untouched.
 - Next: complete the Android backup/export/restore call-chain audit and inspect prior Android PR branches/migrations; then draft the exact sync contract and review impact before creating an Android implementation branch.
 
-
 ## VER-0012 — Follow-up review of active Android PR chain (2026-12-26)
 - Component: NC-ANDROID / DB / Security / Sync.
 - Live PR search confirmed Android PR #1 (base main, head `audit/phase-1-safety-and-data-integrity`, head SHA `9693945b02ab85388ac6feb5e5f5689145f71c2c`) and PR #2 (base PR #1 branch, head `security/encrypted-portable-backups`, head SHA `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`) are both Draft/open/unmerged.
@@ -237,7 +220,6 @@
 - Reviewed PR #2 `BackupManager.kt`, `BackupCrypto.kt`, `CardsDao.kt`, and `AndroidManifest.xml`: backup export uses AES-256-GCM/PBKDF2 and restore runs category/card inserts in one Room transaction; legacy plaintext backup requires explicit warning confirmation. This protects portable backup files, not Room fields at rest.
 - Stable UUIDs are still absent; card/category IDs remain local auto-generated Long values. Restore remaps old category IDs to newly inserted local IDs and creates new card IDs, so these IDs cannot be used as global sync identity. INTERNET permission is still absent.
 - Correction to the prior source note: destructive fallback is present on main but removed on the proposed PR #1→#2 branch chain. PRs remain unmerged, so main is unchanged. No source change, build, or test was made/run in this follow-up.
-
 
 ## TASK-0013 — كشف تعارض الصرف Offline بين Android وD1 (2026-12-26)
 - Components: NC-ANDROID / NC-BACKEND / Inventory / Concurrency.
@@ -247,7 +229,6 @@
 - Recorded RISK-0027, ARCHITECTURE boundary, roadmap gate, and AUD-SYNC-002. Candidate safe design is mutually exclusive per-card ownership/pools (LOCAL_ANDROID vs CENTRAL_WHATSAPP), but it is NOT approved and must not be implemented until owner decision.
 - No Android/Backend application code changed; no build/tests run; no merge/deploy/real sends; no GitHub Actions/CircleCI; protected Gravity branch untouched.
 
-
 ## TASK-0014 — اعتماد أرشيف التسليم والتحصيل وتوضيح قناة الصرف الوحيدة (2026-12-26)
 - Owner clarified and approved: لا يوجد صرف كروت للعملاء Offline؛ جميع العملاء يستلمون الكروت عبر WhatsApp فقط.
 - DEC-0008 records WhatsApp as the sole customer fulfillment channel. Android remains an offline-capable inventory/admin application, but not a customer-issuance channel.
@@ -255,7 +236,6 @@
 - Updated ARCHITECTURE.md, DECISIONS.md, ROADMAP.md, and RISKS.md. Superseded the proposed LOCAL_ANDROID/CENTRAL_WHATSAPP dual-pool model; RISK-0027 now tracks enforcement of WhatsApp-only issuance. Added RISK-0028 for false reminders caused by offline pending payment updates.
 - Important design constraint: D1 owns canonical customer delivery/payment state. Android may record admin payment changes offline as pending sync, but no automated reminder may be sent if payment freshness cannot be established; hold for review.
 - Status: DOCUMENTATION ONLY / FEATURE PLANNED. No Android or Backend source changed. No tests/build executed. No merge, deploy, or real WhatsApp send. No GitHub Actions/CircleCI. Protected Gravity branch untouched.
-
 
 ## VER-0013 — Android backup/export/restore source audit (2026-12-26)
 - Component: NC-ANDROID / Android / DB / Security / QA / Sync.
@@ -286,7 +266,6 @@
 - An isolated in-memory SQLite script reproduced the current SQL semantics: replaying the same import sequence twice resulted in 2 categories and 2 cards; a simulated failure after deleting AVAILABLE stock and inserting only the first replacement row left a partial result.
 - This is a limited SQL semantics check only, not a Room/Android execution and not a project test PASS. Exact details are recorded in TEST_REGISTER.md.
 
-
 ## VER-0014 — Room v2 / backup payload v3 design (2026-12-26)
 - Baseline rechecked from Android PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`: Room v1, local Long IDs, category-scoped NOCASE card-name uniqueness, encrypted envelope format v3 wrapping plaintext payload v2, and current restore/import code.
 - Read project master, engineering team roles, implementation roadmap, and testing/free-CI policy from the supplied project reference files.
@@ -301,7 +280,6 @@
 - Created Android child branch `android/room-v2-backup-v3` from exact PR #2 head `74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f`.
 - Branch is currently source-identical to PR #2; no Android source files or commits have been added yet.
 - It is reserved for the Room v2 / backup payload v3 implementation described in the design spec. Do not merge PR #1/#2 or change main.
-
 
 ## VER-0015 — Room v2 stable identity foundation (2026-12-26)
 - Re-verified Android child branch android/room-v2-backup-v3 was exactly at PR #2 head 74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f before editing.
@@ -319,7 +297,6 @@
 - Status: SOURCE IMPLEMENTED / TEST WRITTEN / NOT RUN. Android build, Room schema generation, Robolectric, migration rollback injection, and full migration validation remain NOT RUN. No schema JSON was hand-authored.
 - No Android PR was opened yet; the child branch remains a work branch pending completion of backup v3, strict restore, atomic text import, and further tests. PR #1/#2/main unchanged; no merge, deployment, CI, or WhatsApp sends.
 
-
 ## VER-0016 — Room v2 / backup v3 implementation checkpoint (2026-12-26)
 - Continued implementation on child branch android/room-v2-backup-v3, originally based on exact PR #2 head 74486212f2dfe6ab18e4dfc0d82d6f4b9acdbe2f. Current Android head: 4873381f152e2f83cde728b93ab7458c2676d7b2.
 - Added backup_import_receipts to Room schema v2 and migration, with a unique SHA-256 fingerprint index. Receipt records contain only fingerprint/import timestamp, never card credentials.
@@ -336,7 +313,6 @@
 - Status: IMPLEMENTATION SOURCE WRITTEN / TESTS NOT RUN / ROOM SCHEMA JSON NOT GENERATED. No GitHub Actions/CircleCI, merge, deployment, or real WhatsApp send.
 - Residual review gates: execute build and Robolectric tests on exact SHA; generate and review Room schema v2; complete validation matrix/fault-injection; independent Android/DB/Security/QA review. Android→D1 sync remains blocked until this gate closes.
 
-
 ## VER-0017 — independent review corrections and import path completion (2026-12-26)
 - Independent Room schema review found the migration created index_categories_stableId but CategoryEntity initially lacked the matching @Index declaration. This would cause Room schema validation mismatch. Corrected by adding the unique stableId index to CategoryEntity before any build/test claim. Latest Android head now 6e0e9e485b4e165d4d909ae97b8dae956a8bc8c3.
 - Extended backup tests with category stableId unique-index enforcement, dangling category UUID rejection, and legacy v2 import failure rollback proving the category rows and receipt roll back together.
@@ -346,13 +322,11 @@
 - Repeated independent source inspection of Entities, migration, DAO, BackupManager, import ViewModels, Compose screens, and new test fixtures. Python/SQLite reproduction confirms migration index names, row preservation, FK check, receipt index, and four fresh seed categories with distinct UUIDs. Separate SQL transaction reproduction confirms rollback restores old stock. These are isolated SQL checks only.
 - Tests/build remain NOT RUN; Room schema JSON remains pending KSP generation by a real build. No Actions/CircleCI, no merge, no deployment, no real WhatsApp send.
 
-
 ## VER-0018 — local exact-SHA verification runner (2026-12-26)
 - Added scripts/verify-room-v2-backup-v3.ps1 to Android child branch. It requires the intended branch and a clean worktree, captures the current branch + exact HEAD SHA, runs testDebugUnitTest and assembleDebug separately, saves per-command logs and SUMMARY.txt under test-results/room-v2-backup-v3-<sha>-<timestamp>, and copies generated Room schema JSON files from app/schemas into the evidence folder.
 - Added /test-results/ to .gitignore so local logs do not pollute Git status; generated app/schemas remains visible for review/commit after KSP generation.
 - The script is a local helper only. It has NOT been executed or PowerShell-validated in this environment. It does not use GitHub Actions or CircleCI and does not upload/send anything.
 - Latest Android source head: 628f4a7e10d31558180af04336143b85c1c45185. Draft Android PR #3 remains open/unmerged.
-
 
 ## VER-0019 — Google Drive-compatible backup document storage (2026-12-26)
 - Source review confirmed the previous backup flow generated encrypted JSON and opened a generic share chooser; restore required manually pasting JSON. There was no dedicated save-to-document or file-picker restore flow and no direct Google Drive API integration.
@@ -361,7 +335,6 @@
 - Added BackupDocumentIO with a 14 MiB bounded read/write and strict UTF-8 decode; added four unit-test sources for roundtrip bytes and empty/oversized rejection.
 - This is user-mediated SAF/provider integration, NOT direct Drive API/OAuth, automatic background cloud sync, or a guarantee that Drive appears on every device. Google Drive app/account and its document provider must be available; user chooses Drive in the system picker. No extra Drive SDK, cloud service, or paid dependency added.
 - Android build, Robolectric/unit tests, and real-device Google Drive save/restore are NOT RUN. Latest Android head b25841766ae917a8840995db3d8c672df879ab6e; Draft PR #3 remains open/unmerged.
-
 
 ## VER-0020 — Al-Bahr Al-Mabni random plan-selection feature specification (2026-12-26)
 - Owner confirmed the requirement: category `المبنى البحري`, plans `5 GB` and `10 GB`, WhatsApp flow through payment-method declaration, and random selection of an existing card.
@@ -372,7 +345,6 @@
 - Payment-method selection is a declaration, not settlement proof; owner policy decision required before customer issuance.
 - No GitHub Actions/CircleCI, no merge, no deployment, no real WhatsApp sends, and no change to protected Gravity.
 
-
 ## VER-TEST-GOV-0001 — Audit of unified layered testing and feature test overlap (2026-12-26)
 - Reviewed live Governance Protocol, canonical TEST_REGISTER, and Al-Bahr feature specification on the current governance branch.
 - Confirmed the anti-overlap design is already approved: one test has one responsibility; prove behavior at the lowest suitable layer; higher layers verify component collaboration rather than repeat the same assertion; packs are selectors of canonical IDs, not duplicated test inventories.
@@ -380,7 +352,6 @@
 - Clarified PLAN-001..PLAN-015 are feature acceptance requirement IDs, not Test IDs. They must map to canonical tests; no one-to-one test creation is allowed without demonstrating a gap.
 - No application files or test files changed; no test/build was run. No CI, merge, deployment, or WhatsApp send.
 - Tomorrow's computer session is reserved for the Android exact-SHA local verification batch only; backend remains a separate component and must not be mixed into Android results.
-
 
 ## VER-TEST-GOV-0002 — Live test inventory and no-overlap audit (2026-12-26)
 - Audited Android PR #3 head `b25841766ae917a8840995db3d8c672df879ab6e`, Backend PR #7 head `91acf555586811e5f3e876147e3f28ee70bb8516`, and Governance PR #3 head `83947c4e7040d7ee5bb1ec75ee78c6b437a9910b`.
@@ -392,7 +363,6 @@
 - No tests/builds executed; no PASS/FAIL results produced. No source code changed. No GitHub Actions/CircleCI, merge, deployment or real WhatsApp send.
 - Inventory status: source tree and package commands inventoried; canonical Test ID mapping, duplicate adjudication, pack manifests and runner wiring remain IN PROGRESS / NOT IMPLEMENTED.
 
-
 ## VER-0021 — Android Windows verification runner preflight repair (2026-12-26)
 - Re-fetched Android PR #3 and confirmed it remains Draft/open/unmerged on `android/room-v2-backup-v3` at the audited parent before this change; no work was made on `main` or protected branches.
 - Inspected the exact runner and project Gradle configuration. `gradle-wrapper.properties` declares Gradle `9.3.1`, but the tree lacks root `gradlew.bat` (and the wrapper launcher/JAR pair is incomplete), causing the prior script's unconditional wrapper check to exit before Gradle.
@@ -400,7 +370,6 @@
 - Android change commit: `8182df783634e049c171349ffa327204997896ff`. Script blob SHA: `38798c92a1611bdb03914c0e01d8d3a0ab91cbca`.
 - Verification status: SOURCE UPDATED / NOT EXECUTED / NOT POWERSHELL-VALIDATED. No build, tests, KSP schema generation, CI, merge, or deployment occurred. User must run the script on Windows and return the generated `SUMMARY.txt` and logs.
 - Android PR #3 remains Draft/open/unmerged. No test source, application source, wrapper binaries, or test definitions were changed.
-
 
 ## VER-TEST-AND-0001 — Android test-to-ID mapping (2026-12-26)
 - Source inspected at exact Android PR #3 commit \`8182df783634e049c171349ffa327204997896ff\`, branch \`android/room-v2-backup-v3\`.
@@ -411,7 +380,6 @@
 - Adjudications left open, with no deletion: DAO dispense/undo tests versus DEC-0008; legacy DAO restore tests versus current BackupManager v3 restore; legacy MessageTemplate use versus DEC-0008; SAF/Google Drive physical-device coverage remains absent.
 - Android test execution, Gradle build, KSP schema generation, device tests, CI, merge, deployment and WhatsApp sends were NOT performed.
 - Governance TEST_REGISTER update commit: \`f3c33baac7e11af3826e1c74ac34202cc4dfa7b9\`.
-
 
 ## VER-TEST-BE-0001 — Backend test-to-ID mapping (2026-12-26)
 - Backend source PR #7 exact SHA: \`91acf555586811e5f3e876147e3f28ee70bb8516\`; tree SHA \`7f83ed846cfc564e96123645272293a9c12d37f1\`; branch \`feat/backend-reconcile-gravity-2026-12-26\`.
@@ -424,7 +392,6 @@
 - Exact-SHA package commands are documented in TEST_REGISTER. No test, Node check, Python script, Worker, D1 deployment, CI, or WhatsApp send was run. All 96 artifacts remain NOT RUN.
 - Governance TEST_REGISTER mapping commit: \`8a06ab70785df0c8557169036d5a52569cc21a54\`; follow-up ID normalization commit is recorded in the same file history.
 
-
 ## VER-TEST-UNIFIED-0001 — Cross-repository overlap and test namespace adjudication (2026-12-26)
 - Defined namespace: \`NC-AND/NC-BE\` = executable Test IDs; \`TEST-000x\` = suite umbrellas; \`AUD-*\` = audit/requirement/evidence records; \`PACK-*\` = selectors only.
 - Classified Android legacy restore vs BackupManager v3, DAO issue/undo vs DEC-0008, and MessageTemplate callers as scope/overlap candidates; preserved all tests.
@@ -433,7 +400,6 @@
 - Added proposed PACK-ANDROID/BACKEND/DATABASE/CONTRACT/CRITICAL/QUICK/RELEASE membership rules. These are logical selectors only; no manifest or runner was created.
 - No application/test source changes and no test execution. No PASS claim. No CI, merge, deployment or WhatsApp send.
 - Governance TEST_REGISTER cross-repository adjudication commit: \`e353759ad5dc8ba9ab500efe8455ede6e601b376\`.
-
 
 ## 2026-12-26 — Unified test pack and local runner source implementation
 - Added `TEST_PACKS/netcards-test-packs.json` with PACK-QUICK, ANDROID, BACKEND, DATABASE, CONTRACT, CRITICAL, and RELEASE selectors. Canonical Test IDs remain owned by TEST_REGISTER.
@@ -520,7 +486,6 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Android tests/build/Room schema generation: NOT RUN.
 - No CI, merge, deployment, or WhatsApp send.
 
-
 ## Backend PR #7 — META_4 retry fixture correction (2026-12-26)
 
 - Re-fetched live Backend PR #7 metadata and confirmed it remains Draft/open/unmerged at head `91acf555586811e5f3e876147e3f28ee70bb8516` before the correction.
@@ -531,7 +496,6 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Governance TEST_REGISTER update: `dba4d3bf150f409ec081de8ffb0bcf83a623cf92`.
 - Verification: source review completed; test rerun NOT RUN. The supplied prior 77-test output had no commit SHA and remains classified as an unattributed failed local run. Do not claim a pass until rerun on exact SHA.
 - PR #7 remains Draft/open/unmerged. No CI, merge, deployment, or real WhatsApp send.
-
 
 ## Backend PR #7 — Customer order and outbound runtime source review (2026-12-26)
 
@@ -549,7 +513,6 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Reviewed `backend/src/whatsapp_delivery_policy.js`, `backend/src/whatsapp_cloud_api.js`, and `backend/src/outbound_dispatcher.js`: the 24-hour service-window/template policy and Cloud API template method exist, but the dispatcher currently routes only text/image and does not select a template based on customer activity. Delayed retry after the service window therefore has no demonstrated compliant template dispatch path.
 - Added `RISK-BE-WHATSAPP-WINDOW-0001` to RISKS.md. No application source changed; no tests or real sends performed.
 
-
 ## Backend PR #7 — Webhook failure recovery and payment-claim boundary review (2026-12-26)
 
 - Re-fetched source at Backend head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `security.js`, `index.js`, `conversation_transaction.js`, `orders.js`, `outbound.js`, and webhook integration tests.
@@ -560,7 +523,6 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Confirmed existing order reservation uses conditional `UPDATE cards ... WHERE status='AVAILABLE'`, order/card linkage and a unique idempotency key; confirmation batches card issuance, order status, audit, session completion, and outbound enqueue. Existing production-path tests are present but NOT RUN at this head.
 - Tests/builds/live D1/Meta/Worker execution: NOT RUN. No application source changed, no deployment, no merge.
 - Classification: SOURCE REVIEW COMPLETE / SECURITY SIGNATURE CHECK SOURCE-PRESENT / OPERATOR RECOVERY GAP CONFIRMED / PAYMENT SETTLEMENT POLICY OWNER DECISION.
-
 
 ## Backend PR #7 — Card encryption and delivery-content source review (2026-12-26)
 
@@ -573,8 +535,6 @@ The owner explicitly approved a narrowly scoped change to the single Android hel
 - Key lifecycle/operations remain unproven: no documented secret provisioning, backup/escrow, rotation procedure, old-key retirement, or recovery test was found in reviewed Worker/config path. Existing unit test describes key-ring rotation behavior only; it is not operational evidence.
 - No application source changed. No tests/build/live D1/Meta/Worker execution, no deployment, no real messages, no merge.
 - Classification: CRYPTO PRIMITIVES SOURCE-PRESENT / PRODUCTION ENCRYPTION WIRING ABSENT / DELIVERY AND IMAGE RUNTIME WIRING ABSENT / KEY OPERATIONS UNVERIFIED.
-
-
 
 ## Unified finding / correction / verification status — 2026-12-26
 
@@ -613,8 +573,8 @@ This section is the required status separation for all findings recorded in this
 - Governance PR #3 remains Draft/open/unmerged. No GitHub Actions, CircleCI, deployment, live D1/Worker execution, real WhatsApp send, or merge is claimed.
 - The detailed evidence and risk IDs remain in the preceding entries and RISKS.md; this classification section is an index, not a replacement for those records.
 
-
-## AUDIT-MASTER-001 — adoption of layered deep engineering audit protocol — 2026-12-26
+## AUDIT-MASTER-001 — Deep engineering audit campaign (2026-12-26)
+### adoption of layered deep engineering audit protocol — 2026-12-26
 
 - Created canonical audit protocol: `PROJECTS/NetCards++/AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md`.
 - The protocol defines eight specialist review roles and ten gated layers: Phase 0 repository/evidence inventory; architecture/data flows; Android; Backend; database/concurrency; WhatsApp; security/privacy; Offline-first sync; independent adversarial/failure review; unified tests; controlled remediation.
@@ -626,17 +586,8 @@ This section is the required status separation for all findings recorded in this
 - Governance PR #3 remains Draft/open/unmerged; no merge approval is implied.
 
 
-## Owner instruction — defer all tests to 2026-12-27 — 2026-12-26
 
-- Owner explicitly directed that all tests be postponed until tomorrow and handled through the existing Test Packs.
-- Deferral date: 2026-12-27 (project date at time of instruction: 2026-12-26).
-- Scope: PACK-QUICK, PACK-ANDROID, PACK-BACKEND, PACK-DATABASE, PACK-CONTRACT, PACK-CRITICAL, PACK-RELEASE, and all associated manual/device/schema/backup/restore verification gates.
-- No tests were run as part of this action. All relevant test statuses remain NOT RUN / DEFERRED; no PASS/FAIL/VERIFIED status is inferred.
-- Tomorrow's execution must be initiated by the owner/operator through the approved Test Packs runner after exact-SHA, branch, clean-tree, and evidence-root preflight. Reconcile any changed repository pins before execution.
-- No automatic execution was scheduled. GitHub Actions remain prohibited; CircleCI remains unauthorized. No application source, test source, or runner logic changed in this deferral update.
-
-
-## AUDIT-MASTER-001 — Phase 0 fresh repository/evidence inventory — 2026-12-26
+### Phase 0 fresh repository/evidence inventory — 2026-12-26
 
 **Status: COMPLETE — READ-ONLY. Phase 1 NOT STARTED / OWNER DIRECTION REQUIRED.**
 
@@ -726,7 +677,8 @@ This section is the required status separation for all findings recorded in this
 - All commits above are Governance Hub documentation only. No Android/Backend app or test source, branch, PR metadata, or production resource was changed.
 
 
-## AUDIT-MASTER-001 — Phase 1 authorized and initial architecture trace — 2026-12-26
+
+### Phase 1 authorized and initial architecture trace — 2026-12-26
 
 **Owner direction:** The owner explicitly authorized transition to Phase 1 after Phase 0 completion.  
 **Status:** IN PROGRESS / READ-ONLY SOURCE REVIEW. Phase 2 has NOT started.
@@ -788,7 +740,8 @@ This section is the required status separation for all findings recorded in this
 - Recorded as AUD-AND-003 (HIGH / OPEN / OWNER POLICY CLARIFICATION REQUIRED). Preserve the legacy export/share capability until the owner defines the administrative-only boundary; no code changed.
 
 
-## AUDIT-MASTER-001 — Phase 1 exit report — 2026-12-26
+
+### Phase 1 exit report — 2026-12-26
 
 **Status: COMPLETE / READ-ONLY SOURCE TRACE. Phase 2 NOT STARTED.**
 
@@ -841,7 +794,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - All commits above modify Governance Hub documentation only. Android/Backend repositories and their PRs were not changed.
 
 
-## AUDIT-MASTER-001 — Phase 2 Android deep audit — 2026-12-26
+
+### Phase 2 Android deep audit — 2026-12-26
 **Status: COMPLETE / READ-ONLY SOURCE REVIEW.** Owner selected option 2 and authorized Phase 2. No Android application source, tests, migrations, branches, or PR metadata were changed.
 
 ### Exact reviewed snapshot
@@ -877,7 +831,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 ### Phase 2 disposition
 **Phase 2 COMPLETE at read-only source-review level.** Application remediation and test execution remain separate gated activities. Preserve all legacy functions; do not modify trash/undo/export/PIN/reset behavior without the required policy and owner review. Phase 3 is not started and requires explicit owner direction.
 
-## AUDIT-MASTER-001 — Phase 3 detailed remediation planning — 2026-12-26
+
+### Phase 3 detailed remediation planning — 2026-12-26
 **Status: COMPLETE / PLAN ONLY.** Owner selected option 3. APR-0008 records that this authorization covers planning and Governance Hub documentation only.
 
 ### Reviewed governance and source pins
@@ -903,7 +858,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 **Phase 3 COMPLETE as a detailed remediation plan only.** The plan does not mark any finding fixed or verified. Phase 4 implementation requires separate explicit owner authorization identifying the first permitted scope.
 
 
-## AUDIT-MASTER-001 — Phase 4 first Android inventory-integrity wave — 2026-12-26
+
+### Phase 4 first Android inventory-integrity wave — 2026-12-26
 **Authorization:** APR-0009. Owner replied "٤" to authorize the first Android inventory-integrity wave only.
 
 ### Source baseline and branch
@@ -941,7 +897,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - No user inventory or production database was read or modified.
 - No merge, PR readiness change, branch deletion, force push, deployment, D1/Worker/Meta operation, WhatsApp send, or paid service.
 
-## AUDIT-MASTER-001 — PIN gate for Android credential export — 2026-12-26
+
+### PIN gate for Android credential export — 2026-12-26
 **Authorization:** APR-0010. Owner explicitly approved requiring the administrator PIN before every card export.
 
 ### Source changes
@@ -963,6 +920,15 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Existing PIN is four digits and uses the existing PBKDF2-HMAC-SHA256 preference hash. No attempt throttling or Android Keystore wrapping was added in this scope; this remains a security-hardening risk and must not be represented as strong device-bound authentication.
 - No Room schema/migration, inventory data, Backend, D1, Worker, Meta API, WhatsApp send, deployment, or paid service was changed.
 - No merge, branch deletion, force push, or production action occurred.
+
+## Owner instruction — defer all tests to 2026-12-27 — 2026-12-26
+
+- Owner explicitly directed that all tests be postponed until tomorrow and handled through the existing Test Packs.
+- Deferral date: 2026-12-27 (project date at time of instruction: 2026-12-26).
+- Scope: PACK-QUICK, PACK-ANDROID, PACK-BACKEND, PACK-DATABASE, PACK-CONTRACT, PACK-CRITICAL, PACK-RELEASE, and all associated manual/device/schema/backup/restore verification gates.
+- No tests were run as part of this action. All relevant test statuses remain NOT RUN / DEFERRED; no PASS/FAIL/VERIFIED status is inferred.
+- Tomorrow's execution must be initiated by the owner/operator through the approved Test Packs runner after exact-SHA, branch, clean-tree, and evidence-root preflight. Reconcile any changed repository pins before execution.
+- No automatic execution was scheduled. GitHub Actions remain prohibited; CircleCI remains unauthorized. No application source, test source, or runner logic changed in this deferral update.
 
 ## APR-0010 corrective source review — 2026-12-26
 - A source-level control-flow review found a defect in the first PIN-gate implementation: the export payload was cleared when the warning dialog was confirmed, before PIN success, so the share callback had no payload to share.
@@ -1038,7 +1004,6 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - REV-AND-002 remains OPEN: no generated Room schema JSON exists until KSP runs. REV-AND-004 remains OPEN: no build/test/device evidence. Checkpoint-busy behavior remains fail-closed in code and needs a deliberate failure/recovery test.
 - Android PR #3 remains Draft/open/unmerged. Latest source commit 4d63aef786ef83c2ef2de03a64f867e3d2820cad. No user data access/change, merge, deployment or WhatsApp send.
 
-
 ## 2026-12-27 — APR-0012 continuous source remediation checkpoint
 - Owner authorized continuing remaining source/documentation remediation without pausing, with tests explicitly excluded. No tests, builds, CI, or runtime/device checks were run.
 - Android branch android/room-v2-backup-v3 / PR #3 source changes:
@@ -1057,3 +1022,41 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Remaining high-risk Backend work is intentionally blocked where policy or prerequisites are unresolved: customer CONFIRM→issue/payment semantics; encrypted card ingestion and key lifecycle; autonomous dispatcher and WhatsApp service-window templates; image media resolution; unmatched delivery-status reconciliation; safe webhook recovery; admin notification recipient/data minimization; Android↔D1 sync. See RISKS.md.
 
 - Follow-up after the initial APR-0012 log: moved TextFiles.readTextFromUri to Dispatchers.IO in CategoriesViewModel. Latest Android head is d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd. No tests/build were run.
+
+## TASK-0015 — توحيد وتنظيف وثائق الحوكمة ودمج مهارات NetCards++ (2026-12-27)
+
+- المالك: طلب صريح بتدقيق التوثيق، إزالة التكرار الوظيفي، اعتماد ملف واحد لكل وظيفة، تحديث مهارات المشروع وحفظها وربطها بسياق ChatGPT.
+- النطاق: Governance Hub فقط؛ لم تتغير مستودعات Android أو Backend في هذه المهمة.
+- دمج مراجع المالك الأربعة دون إنشاء نسخ موازية:
+  - `00_NETCARDS_PROJECT_MASTER.md` → `PROJECT_MASTER.md` كفهرس + `CONSTITUTION.md` كدستور كامل.
+  - `01_ENGINEERING_SKILLS_AND_TEAM.md` → `ENGINEERING_TEAM.md` كمرجع المهارات الوحيد.
+  - `02_IMPLEMENTATION_ROADMAP.md` → `ROADMAP.md`.
+  - `03_TESTING_AND_FREE_CI_STRATEGY.md` → `GOVERNANCE/PROTOCOL.md` + `TEST_REGISTER.md` + `TEST_PACKS/` حسب ملكية الوظيفة.
+- توحيد الملفات:
+  - اختصار `PROJECT_MASTER.md` إلى فهرس وحالة وروابط فقط.
+  - استكمال `CONSTITUTION.md` من دستور المالك الكامل.
+  - تحديث `ENGINEERING_TEAM.md` بمصفوفة المهارات التقنية للتخصصات الثمانية، إجراءات التفويض والمراجعة، وطريقة تحميل المرجع من ChatGPT.
+  - اختصار `ROADMAP.md` إلى المراحل والأولويات والبوابات الحالية.
+  - إبقاء `AUDIT/MASTER_DEEP_ENGINEERING_AUDIT.md` منهجية تدقيق فقط؛ تفاصيل التنفيذ في هذا السجل والمخاطر في RISKS.
+  - تسوية معرفات المخاطر المكررة: نقل follow-ups إلى السجلات الأصلية، دمج المخاطر المتطابقة، وإصدار RISK-0042/0043/0044 للمخاطر المستقلة التي كانت تحمل أرقامًا مكررة. جدول aliases في RISKS.md يحفظ المراجع التاريخية.
+  - تحديث TEST_REGISTER وREADME/manifest لحزم الاختبار، وتحديث SHAs المصدر إلى Android `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd` وBackend `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
+  - إضافة حاجز fail-closed في مشغّل الاختبارات: لا يسمح بالتنفيذ إلا عند `testsAuthorized=true` و`authorizationStatus=APPROVED` في manifest بعد موافقة جديدة. الوضع الحالي NOT_AUTHORIZED.
+  - إضافة APR-0013 في سجل موافقات المالك وتحديث README وCHANGELOG.
+- Commits لهذه المهمة:
+  - PROJECT_MASTER: `68385d0d0942bfa92ca39627df3cf9cc2ceeff26`
+  - ROADMAP: `21930571ce2493f8fe011fc54ea8e4a3cdbf12c7`
+  - CONSTITUTION: `7b2609681730be83b924b454ef139256a8ceebb6`
+  - AUDIT methodology: `1db520c48416a55c39a28b26d2698e3fcac49166`
+  - ENGINEERING_TEAM skills: `a959f30ea6f4a4cca7452f6296ec7c69df061046`
+  - RISKS canonical IDs: `bd3dbf4c789ceed956d74d12fd79c7b2cdc1dd15`; status freshness: `176b5ed37a00b4015c1d71f62781b74464f5d2d6`
+  - TEST_REGISTER: `7543086b06327e14f8ec566764f8de990631af07`
+  - Test manifest: `905f10971147d3ead66b42e93c075c08aba0a1d5`
+  - Test runner fail-closed guard: `a464eaa89eeda60520e52108aea73f22e2d38129`
+  - Test pack README: `dd708bfeb1c1c5cc18c8e452efb649adbd6ac689`
+  - APPROVALS APR-0013: `3a0393cd383a010d4aee087c4d8ac69aa3c50d97`
+  - Governance README: `9877bcc9f08e5560fe42685cd51ab2e772e9b499`
+  - CHANGELOG: `19d3bd8db3eb18cf00bae65d82539eeeffa574a7`
+- الحالة: توثيق مكتوب على فرع الحوكمة؛ لم يُدمج. لا يوجد حذف لملفات ذات محتوى فريد.
+- التحقق: تمت مراجعة هيكل العناوين ومعرفات المخاطر بعد التوحيد؛ لم يتم تشغيل أي اختبار تطبيق أو بناء أو PowerShell أو CI.
+- الاختبارات: NOT RUN / DEFERRED بموجب APR-0012. لا PASS جديد.
+- لم يتم تغيير Android أو Backend، ولم يتم الوصول إلى بيانات مخزون أو D1، ولم تُرسل رسائل أو يُنشر إنتاج.
