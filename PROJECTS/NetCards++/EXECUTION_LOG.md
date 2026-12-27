@@ -1347,3 +1347,12 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Scope: no backup format, cryptographic parameters, Room schema, migration, import semantics, or data deletion behavior changed.
 - Residual: accepted inputs can still approach the existing 14 MiB envelope / 10 MiB plaintext limits and are still fully materialized by the current JSON/crypto implementation. This is a responsiveness guard, not streaming backup/restore.
 - Tests/build/KSP/CI/PowerShell/runtime/device/performance checks: NOT RUN / NOT AUTHORIZED. No PASS claimed.
+
+### TASK-0028 — Backend quarantined Webhook recovery audit (source review only; NOT RUN)
+- Audited exact Backend PR #7 branch head recorded in Governance: `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- Confirmed in `backend/src/conversation_transaction.js`: `claimWebhookEvent` returns `quarantined` for `FAILED` and legacy `RECEIVED` rows; expired `PROCESSING` rows with a fencing token may be reclaimed through a conditional update.
+- Confirmed in `backend/src/index.js`: quarantined events are acknowledged without replay. Exceptions mark the currently owned event `FAILED`; no operator recovery route for Webhook events is exposed in the Worker routes.
+- Conversation processing uses token-guarded D1 statements in the atomic conversation batch. Non-text delivery-status processing performs audit insert, `applyDeliveryStatus`, and event completion as separate DB operations; the failure path then marks the event `FAILED`.
+- Result: duplicate replay is deliberately blocked, but a transient failure can strand a valid event without an operator recovery workflow. This is a HIGH operational reliability blocker; the audit does not establish duplicate card issuance on the current PR #7 path.
+- No code changed in Backend. No automatic replay, no raw payload exposure, no D1 operations, no tests/build/CI/runtime checks. Tests remain NOT AUTHORIZED.
+- Required design sequence: read-only event inspection with payload hashes and redacted metadata; side-effect/commit-state inventory; explicit replay eligibility by event type; token-fenced atomic recovery and immutable audit; never replay ambiguous outbound sends or an event whose side effects may already have committed.
