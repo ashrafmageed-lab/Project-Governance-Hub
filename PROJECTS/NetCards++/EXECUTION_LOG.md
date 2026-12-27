@@ -299,3 +299,18 @@
 - Scope exclusions: no tests rerun by this documentation pass; no GitHub Actions or CircleCI; no D1/Worker runtime, Cron activation, real WhatsApp send, merge, or deployment.
 - Classification: **TESTS REPORTED PASS / RAW EVIDENCE REVIEW PENDING**. This is not an independently evidence-corroborated result and does not prove live D1 concurrency or production delivery.
 - Next checkpoint: obtain the original three-test logs/metadata (or a verifiable archive) if available, review them without rerunning the tests, then record the evidence review. Until then keep RISK-0012 OPEN. No new test execution is authorized by this record.
+
+
+## TASK-0025 — Governance checkpoint reconciliation and verified readback
+- Date: 2026-12-27.
+- Component: NC-BACKEND / Governance / QA.
+- Scope: read-only verification of Governance Hub main, Backend PR #7 live metadata, and the owning project records; documentation-only correction of the stale RISK-0012 status wording.
+- Live PR verification: PR #7 is OPEN / DRAFT / NOT MERGED; head branch `feat/backend-reconcile-gravity-2026-12-26`; exact head SHA `1348d80479b7d62ef1014f73d7bce9a58bff6e60`; base `integration/reconcile-pr1-pr2-pr3-2026-12-26` at `7651def287e6d3d41fdab966d69f441c54a66dec`; 70 commits ahead / 31 changed files per current PR metadata.
+- Governance records read: `GOVERNANCE/PROTOCOL.md`, `PROJECT_MASTER.md`, `ROADMAP.md`, `APPROVALS.md`, `DECISIONS.md`, `EXECUTION_LOG.md`, `TEST_REGISTER.md`, `RISKS.md`, and `COMPONENTS/BACKEND/COMPONENT_RECORD.md`.
+- Reconciled test truth: TEST-0020 / TASK-0024 records the three targeted monotonic delivery-status cases as 3 PASS / 0 FAIL, operator-reported, on exact SHA `1348d80479b7d62ef1014f73d7bce9a58bff6e60`. Raw stdout/stderr, metadata, and portable evidence archive remain unavailable for independent inspection. No rerun was performed or requested.
+- Authorization boundary: APPROVALS.md contains no exact-SHA test execution approval for SHA `1348d80479b7d62ef1014f73d7bce9a58bff6e60`; do not infer authorization from source-implementation approvals or the earlier six-test approval on SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- Documentation correction: updated the owning `RISKS.md` RISK-0012 status to SOURCE FIXED / 3 TARGETED TESTS PASS — OPERATOR-REPORTED / RAW EVIDENCE REVIEW PENDING — OPEN, and removed the contradictory stale "tests have not been run" wording. GitHub update commits: `1ccb4d145100a2b4424de3c97331ad309ce6446a`, followed by `6900a0e6e52d557ed9f8b583e7da931f16ba7224`.
+- Readback verification: fetched `RISKS.md` again after the final write; its new blob SHA is `800dcc7897028eeb4f8c816d82913dab2df4da02`, and the updated RISK-0012 text was confirmed present without the stale "not run" statement.
+- Additional drift retained for follow-up: PR #7 description header still contains old head SHA `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c` and old 26-commit / 23-file counts, while live metadata reports the current SHA/counts above. No PR description edit was made.
+- No Backend/Android application source, tests, or PR metadata were changed. No tests, builds, CI, D1/Worker operation, Cron activation, WhatsApp send, merge, or deployment were performed. No production or merge approval is implied.
+- Current stop point: Backend PR #7 remains Draft/open/unmerged. Next evidence action is to inspect the original three-test raw logs/metadata/archive if the owner supplies or locates them; then perform the independent review without rerunning the unchanged-SHA tests. Keep RISK-0012 OPEN until that review is complete.
