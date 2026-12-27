@@ -1476,3 +1476,30 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Issuance must link the stable card ID to the customer/order/provider event and atomically transition inventory state with the issuance/audit record. Replays must not create a second issue or stock movement.
 - Maintain an auditable movement/issuance record so issued cards and remaining eligible stock can be reconciled from card states and ledger history; do not rely on a drifting standalone counter. Never put plaintext card credentials in audit logs.
 - Clarified the Al-Bahri feature spec and registered DEC-0010 / APR-0015 plus PLAN-016..019 acceptance criteria. No application code changed for this clarification; no tests/build/CI/D1/WhatsApp send/merge/deploy performed.
+
+## TASK-0045 — Adopt execution governance v2.0 and pre/post step controls (2026-12-27)
+- Component: Governance Hub / NC-GOVERNANCE.
+- Owner authorization: APR-0016.
+- Scope: integrate the locally drafted v2.0 roadmap, role distribution, execution prompt and testing discipline into the existing canonical governance files. No parallel copies were added.
+- Repository: `ashrafmageed-lab/Project-Governance-Hub`.
+- Branch: `governance/central-engineering-management-2026-12-26`.
+- Governance PR: #3, Draft / Open / Unmerged.
+- Starting branch HEAD observed before this update: `cce4c4e8e5b0360d11862b22198ac29b8b218e14`.
+- Canonical files updated:
+  - `PROJECTS/NetCards++/APPROVALS.md`: APR-0016 owner approval.
+  - `PROJECTS/NetCards++/ENGINEERING_TEAM.md`: mandatory PRE-STEP and POST-EXECUTION governance gates.
+  - `PROJECTS/NetCards++/ROADMAP.md`: ordered next execution slice and phase controls.
+  - `PROJECTS/NetCards++/PROJECT_MASTER.md`: index entry for APR-0016.
+  - `CHANGELOG.md`: Governance Hub v2.0 change record.
+- Update commits:
+  - APPROVALS: `5a263f762c379244071725544913029959a2fdff`
+  - ENGINEERING_TEAM: `d8d99d95eb5489c80aae31c5917b855f4bfe922b`
+  - ROADMAP: `b77c494d8e099c4d413b1a79afa18582dfcdcffb`
+  - CHANGELOG: `5742beb30bf908d98830d9751f2c30a5cad87c67`
+  - PROJECT_MASTER: see commit returned by this task's GitHub update and subsequent verification.
+- Post-execution check: each changed document was fetched from the active branch before its update; final re-fetch verification is recorded after this entry is committed.
+- Status: GOVERNANCE DOCUMENTATION UPDATED / FINAL RE-FETCH VERIFICATION PENDING.
+- Tests/build/CI: NOT RUN. APR-0012 remains in force; this was a documentation-only change.
+- Android/Backend source repositories: unchanged.
+- No merge, PR state change, deployment, D1 operation, real WhatsApp send, paid service, branch deletion or force-push.
+- Next: verify all six canonical documents and the Governance PR head, then resume the next roadmap task only after the PRE-STEP GATE.
