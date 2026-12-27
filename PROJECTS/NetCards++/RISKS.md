@@ -680,6 +680,9 @@ No risk is closed merely because a helper, test, module, or PR exists. Any statu
 
 
 ### AUD-BE-002 — Unmatched provider status callbacks are acknowledged without reconciliation
+- PR #7 follow-up at source SHA `21bff48cb6d245eb133817fcf285eea95a74a9b4`: when `applyDeliveryStatus` returns `not_found`, the event now transitions to FAILED quarantine using the current processing token rather than being marked PROCESSED. Regression source test `NC-BE-STATUS-006` covers the quarantine and duplicate-redelivery guard; NOT RUN.
+- Status: PARTIALLY MITIGATED / OPEN. The callback is no longer silently marked PROCESSED, but it is not reconciled when the outbound provider ID later appears. The first attempt currently returns HTTP 500; repeat delivery is acknowledged as quarantined. Validate provider retry semantics before production.
+
 - Repository/component: Backend PR #7 / WhatsApp status webhook.
 - Severity/status: HIGH — DISCOVERED / OPEN (source-level race).
 - Exact source: Backend `4a92c0f4b066a68b6a16e009a2f3691b853363bf`, `backend/src/index.js:85-102`; `backend/src/delivery_status.js:27-54`.
