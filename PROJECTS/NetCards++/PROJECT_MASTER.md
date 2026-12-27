@@ -57,3 +57,6 @@
 - TASK-0032: أضيفت مصالحة إدارية محمية لحالة delivery-status المحجوزة FAILED بعد ظهور outbound provider ID المطابق، مع تحقق من هوية الحدث ونوعه، وتحديث monotonic داخل D1 batch واحد، وتسجيل audit مرة واحدة، دون replay أو إعادة إرسال. أضيف الاختبار NC-BE-STATUS-007 إلى الحزمة الحرجة؛ المصدر فقط والاختبار NOT RUN. Backend SHA: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
 
 - TASK-0033: عولجت قيمة timestamp رقمية لكنها خارج نطاق Date حتى لا تُسقط معالجة Webhook كاملة؛ تتحول إلى null وتظل حالة التسليم قابلة للمعالجة. أضيف NC-BE-STATUS-008؛ المصدر فقط وNOT RUN. Backend SHA: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40.
+
+- TASK-0034: أضيفت استعادة إدارية محدودة لحدث محادثة FAILED فقط إذا ثبت أنه لم يُلتزم ولم ينشئ طلبًا أو Outbox أو سجل استقبال، مع مطابقة hash وترتيب الأحداث وحد أقصى للمحاولات. أضيف NC-BE-WEBHOOK-RECOVERY-001/002؛ المصدر فقط وNOT RUN. Backend SHA: dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7.
+- TASK-0035: خُفّض استهلاك الذاكرة في قراءة ملف النسخة المشفرة بإزالة نسخة byte-array إضافية، وأضيف تحقق مسبق لحجم UTF-8 ورفض surrogate غير صالح قبل الكتابة. أضيف NC-AND-BACKUP-IO-001؛ المصدر فقط وNOT RUN. Android SHA: 817489e463b48c9e5665857cbfc25408a9caebc0. ما زال إنشاء/استعادة JSON الكامل في الذاكرة غير محلول.
