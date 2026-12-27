@@ -82,9 +82,11 @@
 
 ## RISK-0012 — Delivery status can regress from FAILED to SENT
 - Component: NC-BACKEND / WhatsApp Webhooks.
-- Status: OPEN / SOURCE DEFECT IDENTIFIED; NOT TESTED.
-- Both `applyDeliveryStatus` in `backend/src/delivery_status.js` and the admin reconciliation update in `backend/src/index.js` permit a later-arriving SENT event to set an outbound row currently marked FAILED back to SENT (the SENT branch excludes DELIVERED and READ, but not FAILED).
-- This can misrepresent the final delivery state when provider status events arrive out of order. Review the desired status transition lattice and add regression coverage for FAILED followed by stale SENT, while preserving legitimate monotonic upgrades to DELIVERED/READ. No code change or test execution was performed.
+- Status: **CODE CHANGED / REGRESSION ADDED / NOT RUN — OPEN**.
+- Confirmed root cause: both `applyDeliveryStatus` in `backend/src/delivery_status.js` and admin reconciliation in `backend/src/index.js` allowed a late SENT event to overwrite FAILED.
+- Bounded source correction on PR #7: both SENT transition guards now exclude FAILED, DELIVERED, and READ. FAILED remains unchanged when a stale SENT arrives; the status event itself can still be processed/reconciled without resending.
+- Regression coverage: TEST-0019 / `NC-BE-DELIVERY-STATUS-MONOTONIC-001` adds a unit SQL guard plus normal webhook and admin-reconciliation integration cases.
+- Candidate SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`. Source readback confirmed; tests have not been run. RISK-0012 remains OPEN until an owner-authorized exact-SHA test batch passes and the results are reviewed. Do not claim D1 runtime behavior or production readiness from source inspection.
 
 ## RISK-0013 — Administrative notification path is not connected
 - Component: NC-BACKEND / Operations.
