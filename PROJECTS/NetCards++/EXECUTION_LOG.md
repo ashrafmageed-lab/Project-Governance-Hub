@@ -224,3 +224,17 @@
 - TEST-0015 is included in T02 (npm test) because that script runs node --test test/*.test.js; no duplicate command or source change is required.
 - Execution remains NOT RUN / NOT AUTHORIZED. Re-check PR branch HEAD before requesting a separate exact-SHA test approval.
 - No source files changed in this task. No syntax check, test, build, npm install/ci, GitHub Actions, CircleCI, D1/Worker operation, Cron activation, real WhatsApp send, commit to Backend, PR merge, or deployment was performed.
+
+## TASK-0021 — Execute NC-BE-BATCH-PR7-001 on the approved exact SHA
+- Date: 2026-12-27.
+- Component: NC-BACKEND; existing PR #7 branch only.
+- Owner authorization: APR-0015, six-command test execution on SHA 21112a5a42c141529b4cf44024f6c2f79195bdf3 only.
+- Execution: owner/operator reports using a separate clone at detached HEAD after verifying exact SHA and clean tree; original non-Git working folder was left untouched.
+- Environment (reported): Windows 10 Pro 10.0.19045; Git 2.56.1.windows.2; Node.js v22.24.0; npm 10.9.9; Python 3.14.6; Python SQLite 3.50.4; Node SQLite 3.54.1.
+- Results (reported): T01 npm run check PASS, exit 0; T02 npm test PASS, 100/100, exit 0; T03 npm run test:concurrency PASS, exit 0; T04 npm run test:queue PASS, exit 0; T05 npm run test:retry PASS, exit 0; T06 npm run test:operations PASS, exit 0. Overall PASS 6 / FAIL 0 / BLOCKED 0 / NOT RUN 0.
+- Reported pre/post state: HEAD remained exactly 21112a5a42c141529b4cf44024f6c2f79195bdf3; working tree clean before and after; no diff/stash.
+- Reported controls: no package installation, CI, source/test edits, commit/push/merge/deploy, D1/Worker production operations, Cron, or real WhatsApp sends.
+- Evidence path reported: C:\Users\ashra\OneDrive\المستندات\opencode\NC-BE-BATCH-PR7-001; contains summary, pre/post snapshots, T01-T06 logs, raw stdout/stderr, and metadata JSON. Files are not yet attached here; independent content/checksum review remains pending.
+- Classification: six tests PASS — OPERATOR-REPORTED, not independently audited. TEST-0015 is covered by T02 and reported passing.
+- No Backend source code or PR metadata changed during this task. No merge, deploy, staging activation, D1, Cron, or WhatsApp send is authorized.
+
