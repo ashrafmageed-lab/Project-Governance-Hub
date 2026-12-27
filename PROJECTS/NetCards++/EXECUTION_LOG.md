@@ -44,3 +44,14 @@
 - Evidence: local directory `NetCards-Test-Evidence/batch-924b3b1`; includes pre/post snapshots, summary, six combined logs, and raw stdout/stderr/meta files. The evidence was reported by the operator; its contents have not been independently inspected in this repository.
 - Post-test state reported: exact HEAD unchanged, clean working tree, detached HEAD. No package installation, CI, source edits during testing, PR, merge, or deployment.
 - Classification: TEST PASS for this bounded Backend test batch only; branch is NOT MERGED and is NOT production-approved.
+
+
+## TASK-0007 — Read-only Backend branch and validation-scope reconciliation
+- Date: 2026-12-27.
+- Read-only GitHub inspection confirmed Backend default branch `master` at `2d0faa8c7a82b5f86ad0af72635d300bb37b7b3a`.
+- PR #7 is Draft/open/unmerged. Its branch `feat/backend-reconcile-gravity-2026-12-26` currently points to `fc6b0078529ee13f07e7ab377212afa727d0d8f9`; PR description documents later source work including customer issuance, scheduled outbound path, delivery-status reconciliation, and guarded webhook recovery.
+- TEST-0006 at `924b3b1ae11187cb7792dc3c81b417edaa47995e` remains valid for its exact tested snapshot only. It does not validate PR #7 current head or the later changes in that branch.
+- Additional branch inventory showed a separate `audit/phase-1-delivery-and-webhook-safety` branch at `0241f9f80dd8db3fe72140e7915f9346b8f5cf17` and the test-harness branch at `924b3b1...`. No branch was modified, deleted, merged, or pushed in this review.
+- Read-only source review of the webhook claim path confirms duplicate `PROCESSING` events are safely not replayed, but an interrupted worker can leave an event stuck in `PROCESSING`; no lease/recovery path for that state was established by the reviewed code. Treat as OPEN pending review of the newer PR #7 recovery path and exact-SHA tests.
+- No code changes, tests, CI, D1 operations, deployment, or WhatsApp sends were performed in this task.
+- Next authorized gate required: owner approval to move the dedicated test directory to PR #7 exact head `fc6b0078529ee13f07e7ab377212afa727d0d8f9` and execute a separate test batch. Keep PR #7 Draft and do not merge.
