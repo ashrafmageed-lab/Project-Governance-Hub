@@ -1290,3 +1290,27 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - الحالة: CODED / VERIFICATION PENDING. اختبارات DAO أضيفت ولم تُشغّل. لا Build أو KSP أو Compose test أو قياس RAM/زمن أو جهاز.
 - Trade-off: هذه آلية progressive LIMIT-prefix وليست keyset cursor pages؛ كل ضغط يوسع LIMIT ويعيد جلب البادئة من البداية. الحد الأولي 100 يقلل التحميل الافتراضي، لكن إذا طلب المستخدم كل الصفوف فستكبر القائمة في الذاكرة تدريجيًا. يمكن الانتقال لاحقًا إلى keyset paging بعد اختبار المحافظة على ترتيب/تحديثات Room والعمليات الإدارية.
 - لا تغيير Backend، لا D1، لا WhatsApp sends، لا نشر أو دمج أو خدمات مدفوعة.
+
+
+## TASK-0025 — Android import/export workload isolation and PIN-before-materialization (2026-12-27)
+
+- Android repository: `ashrafmageed-lab/NetCards`, PR #3, branch `android/room-v2-backup-v3`.
+- Source head after this task: `bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed`.
+- Source review found two UI-thread workload issues:
+  1. `CategoriesViewModel.importBatch()` parsed the full imported text on the ViewModel's main coroutine.
+  2. `getCardsExportText()` formatted the full selected export set into a plaintext credential string on the main coroutine after DAO retrieval.
+- Source changes:
+  1. Move `CardTextParser.parse()` to `Dispatchers.Default`.
+  2. Move `CardTextParser.exportToText()` to `Dispatchers.Default`.
+  3. Replace plaintext export payloads in Compose pending state with a small descriptor (category ID, available-only flag, title). Fetch/decrypt/format credentials only after the owner warning and successful local administrator PIN verification, immediately before opening the existing Android share chooser.
+- Existing export scope is preserved: full category export and pre-purge AVAILABLE-only export still include the full intended set, not the currently visible 100-row list. Existing import append/replace semantics and parser behavior are unchanged.
+- No Room schema/migration/dependency changes. No customer delivery path change; exports remain administrative only.
+- Residual memory/resource findings:
+  - Backup export currently calls `getBackupSnapshot()`, materializing all categories and all CardEntity rows (including decrypted password accessors) before the 100,000-card / 10 MiB payload checks. It then builds a JSONObject/JSONArray tree, plaintext JSON string, encrypted byte array/Base64 envelope and final String. The limits therefore do not form a pre-allocation memory ceiling.
+  - Backup restore parses the full JSON tree and builds category/card import lists (up to 100,000 cards); document read also holds a bounded byte buffer copy and decoded String.
+  - Text import is file-size bounded at 10 MiB and strict UTF-8, but `CardTextParser.parse()` still splits the whole String into a line list and accumulates parsed/invalid row objects. Moving it off Main protects UI responsiveness but does not cap row-object memory for newline-dense input.
+  - Full-set category export remains intentionally unpaged to preserve complete export semantics; generation now occurs only after PIN and off Main.
+- These residuals are recorded for a separate bounded/keyset or streaming design; no format change or reduced inventory cap was introduced in this task.
+- Tests: source verification only. No tests, build, KSP, CI, PowerShell, runtime, performance, or device checks were run. Any existing or proposed tests remain NOT RUN.
+- No merge, deployment, D1 access, real WhatsApp send, paid service, or user-data mutation.
+- Status: CODED / VERIFICATION PENDING.
