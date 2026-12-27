@@ -123,3 +123,14 @@
 - Repository SHA and clean Detached HEAD state remained unchanged; no files edited during the test batch. No npm install/ci, GitHub Actions, CircleCI, commit, push, merge, deploy, production DB operation, Cron activation, or real WhatsApp send.
 - Classification: FAIL. The five passing commands apply only to this exact SHA and reported environment; this batch does not establish production readiness, complete WhatsApp E2E safety, Android integrity, or closure of Backend risks.
 - Next gate: owner approval for a narrowly scoped test-only correction to add the admin Bearer header to the invalid-status request while preserving the unauthenticated-request 401 assertion, followed by a separate exact-SHA test batch.
+
+
+## TEST-0013 — PR #7 admin invalid-status fixture correction candidate
+- Component: NC-BACKEND.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Branch: feat/backend-reconcile-gravity-2026-12-26.
+- Candidate SHA: 2d66d329516f20a7df0492217629472955b7e865.
+- Change: test-only Authorization header added to the status=UNKNOWN admin request; unauthenticated 401 assertion retained.
+- Status: NOT RUN / VERIFICATION PENDING.
+- No tests or syntax checks have been executed on this SHA. TEST-0012 does not validate this candidate.
+- Next gate: separate owner authorization for an exact-SHA six-test batch; no CI or package installation.
