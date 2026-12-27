@@ -35,7 +35,7 @@
 
 ## الحالة الحالية — 2026-12-27
 - Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `3c2f8750ac079676df18b53349787651ef9496ab`.
-- Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
 - Governance PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/Project-Governance-Hub/pull/3); هذه التحديثات نفسها ما زالت على فرع المراجعة.
 - آخر تفويض للمصدر: APR-0012 يسمح بمواصلة تعديلات المصدر والتوثيق، ويستثني الاختبارات والبناء وCI والتحقق التنفيذي. APR-0013 يجيز توحيد وتنظيف وثائق الحوكمة ودمج المهارات فقط.
 - Android: إضافة استعلام إحصاءات الفئات الخفيف، تحويل فلتر سجل الصرف إلى Room SQL، تثبيت مفاتيح Compose، وتحميل تدريجي أولي لقوائم الفئة وTrash وسجل الصرف، ثم نقل تحليل الاستيراد وتنسيق التصدير إلى مسارات خلفية وتأجيل تحميل بيانات التصدير لما بعد PIN، وإضافة حدود وتحليل كسول لأسطر الاستيراد، ثم نقل تصنيف النسخ الاحتياطية الملصوقة إلى Dispatchers.Default وإضافة حد 14 MiB؛ تفاصيل TASK-0021 إلى TASK-0027 في EXECUTION_LOG. بقيت مخاطر استهلاك الذاكرة في المسارات الكاملة موثقة. الاختبارات لم تُشغّل.
