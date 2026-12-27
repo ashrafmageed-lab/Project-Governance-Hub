@@ -1029,3 +1029,13 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Removed pre-validation full-size UTF-8 byte-array copies from BackupManager export and restore size guards; byte counts are computed with a bounded UTF-8 scan, rejecting malformed surrogate sequences.
 - NC-AND-BACKUP-IO-003 added; NOT RUN. Android SHA: 1c56ba6145a77685df674b598fc6f16d19f6175d.
 - This reduces duplicate allocation only; BackupCrypto and JSONObject still materialize full plaintext/ciphertext/envelope representations. Streaming export/restore remains open.
+
+## TASK-0038 — Android ↔ Backend inventory sync is not ready for implementation
+- Android uses unique category/card stable UUIDs but local Room Long IDs; Backend uses TEXT IDs. This identity mapping is feasible but not yet implemented.
+- CRITICAL credential incompatibility: Android Room password BLOB is encrypted with a per-install Keystore key and card UUID AAD. Backend expects its own v1:keyId:iv:ciphertext AES-GCM format and server key ring. Copying the Room BLOB to D1 would make credentials undecryptable; transmitting plaintext outside authenticated TLS or persisting/logging it before Backend encryption would expose card secrets.
+- CRITICAL authorization gap: no device enrollment/revocable mobile credential contract or inventory-ingest endpoint was established in the reviewed Backend source. Do not embed the admin API secret in Android.
+- CRITICAL state ownership gap: Android AVAILABLE/ISSUED/TRASH values cannot be copied to Backend because Backend alone owns reservation, order, issue, and delivery lifecycle. A blind overwrite could release a reserved card or erase WhatsApp fulfillment history.
+- Category/card deletion needs explicit tombstones and server-side refusal when a card has order/reservation/audit history; no such sync contract is implemented.
+- Conflict semantics for same stable UUID with changed category, username, plan, or category metadata remain to be approved.
+- No tests/build/CI/D1/device verification is authorized or performed for this audit. No sync code has been added.
+- Mitigation: keep Android local/offline behavior independent; treat this as a hard blocker. Complete enrollment, field ownership, encryption, tombstone, conflict, bounded batch and acknowledgement design before creating any endpoint or uploader.
