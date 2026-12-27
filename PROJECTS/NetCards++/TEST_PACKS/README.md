@@ -75,3 +75,10 @@
 - Android audited head: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb.
 
 - NC-AND-BACKUP-IO-003: oversized encrypted-envelope restore guard regression; NOT RUN. Android head: 1c56ba6145a77685df674b598fc6f16d19f6175d.
+
+
+## APR-0018 — scoped Android data-integrity exception (2026-12-27)
+- Owner approved only the exact Android SHA `f384d7310b3f9ad43eb4f8cba21e1262532899a0` and the Test IDs listed under APR-0018 in `../TEST_REGISTER.md`.
+- This does NOT authorize PACK-ANDROID, PACK-DATABASE, PACK-CRITICAL, PACK-RELEASE, any full suite, or other platform tests. Global `testsAuthorized=false` remains unchanged; the exception is per-ID only and must not be represented as blanket pack authorization.
+- Physical-device cases have separate IDs in TEST_REGISTER and require a real isolated Android device with dummy data. Robolectric cannot replace SAF/Google Drive save→restore evidence.
+- Current preflight is BLOCKED / NOT RUN because Gradle, Android SDK, adb, a clean checkout and a physical device are unavailable. Do not attempt execution until these prerequisites exist and the exact SHA is revalidated.
