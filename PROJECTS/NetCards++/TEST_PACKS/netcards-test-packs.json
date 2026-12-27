@@ -390,6 +390,32 @@
     ],
     "requireCleanCheckoutAtExactSha": true,
     "ifEnvironmentUnavailable": "BLOCKED / NOT RUN",
-    "note": "Global executionPolicy.testsAuthorized remains false; this narrow exception does not authorize general test/build/CI execution."
+    "note": "Global executionPolicy.testsAuthorized remains false; this narrow exception does not authorize general test/build/CI execution.",
+    "executionResult": {
+      "status": "BLOCKED_NOT_RUN",
+      "attemptedAt": "2026-12-27",
+      "exactCommitSha": "f384d7310b3f9ad43eb4f8cba21e1262532899a0",
+      "testIds": [
+        "NC-AND-AUTH-013",
+        "NC-AND-AUTH-014",
+        "NC-AND-AUTH-015",
+        "NC-AND-AUTH-016",
+        "NC-AND-AUTH-017"
+      ],
+      "evidence": {
+        "java": "OpenJDK 21 available",
+        "git": "Git 2.47.3 available",
+        "gradle": "No Gradle executable installed",
+        "wrapper": "gradlew absent at repository root (GitHub contents API 404)",
+        "androidSdk": "ANDROID_HOME/ANDROID_SDK_ROOT/android.jar unavailable",
+        "adb": "No adb executable or connected device/emulator",
+        "network": "git ls-remote failed: DNS could not resolve github.com"
+      },
+      "commandsLaunched": [],
+      "ciUsed": false,
+      "githubActionsUsed": false,
+      "circleCiUsed": false,
+      "note": "No test/build command was launched. Environment block only; not a test failure."
+    }
   }
 }
