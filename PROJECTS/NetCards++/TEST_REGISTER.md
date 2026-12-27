@@ -236,3 +236,9 @@
 - Result: **ARCHIVE INTEGRITY AND INTERNAL EVIDENCE CONSISTENCY — INDEPENDENTLY VERIFIED**. Execution classification: **PASS — OPERATOR-EXECUTED, EVIDENCE-CORROBORATED**. This review did not rerun the commands or independently observe the Windows host/worktree; the evidence remains self-reported execution output.
 - TEST-0015 execution status is superseded from NOT RUN to PASS — EVIDENCE-CORROBORATED for this exact SHA, because the whole-card/auto-issue regression appears as test #84 and passes in T02.
 - Scope limitation: no proof of live Cloudflare D1 behavior, production concurrency, Android sync, real WhatsApp provider delivery, Cron operation, deployment, or production readiness. No merge/deploy/production authorization is granted.
+
+
+### TEST-0018 source-level assertion scope clarification
+- Read-only GitHub source readback was also completed for `backend/test/webhook_idempotency_integration.test.js` at exact commit `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
+- The passing test explicitly asserts that the executed prepared SQL includes `ORDER BY RANDOM()` and excludes the prior FIFO ordering; the issued order's `card_id` resolves to one stored row whose ID, username, ciphertext, and plan all match the same fixture record; exactly one card becomes ISSUED, two remain AVAILABLE, the order/card link and two outbound rows exist, and the webhook/session state advances including revision 4→5 and `last_event_id`.
+- Precision limit: this regression verifies use of the random SQL ordering clause and whole-row integrity for the issued record. It does **not** statistically test distribution/uniformity across repeated draws, nor does it prove production D1 transaction semantics or simultaneous live requests.
