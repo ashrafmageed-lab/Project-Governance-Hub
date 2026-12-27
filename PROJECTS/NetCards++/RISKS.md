@@ -1089,3 +1089,14 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Issuance, card-state transition, order link, and inventory movement must be atomic/idempotent. Audit must identify the card and operation without logging plaintext credentials.
 - Remaining stock must be reconcilable from authoritative card states and movement history. A standalone counter must not become a second source of truth.
 - Added acceptance criteria PLAN-016..019 to the Al-Bahri feature spec. Backend implementation remains blocked by Android backup/restore and secure inventory-sync prerequisites. No tests executed.
+
+## RISK-AND-BACKUP-ENCRYPT-PLAINTEXT-001 — Temporary plaintext backup buffer was not cleared after AES-GCM encryption
+- Component: Android / Backup / Cryptography.
+- Severity: MEDIUM. Status: CODE CHANGED / VERIFICATION PENDING.
+- Affected source: `app/src/main/java/com/example/cardsmanager/data/BackupCrypto.kt` on Android PR #3.
+- Evidence at prior head `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`: `encrypt()` passed `plainJson.toByteArray(UTF_8)` directly to `Cipher.doFinal`, leaving the temporary plaintext byte array without an explicit clearing path.
+- Correction at head `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`: retain the UTF-8 bytes in `plaintextBytes`, call `doFinal` inside `try`, and clear the byte array with `fill(0)` in `finally`, including when encryption throws.
+- Source verification: the updated file was re-fetched from GitHub; blob SHA `f20aea4a7d55ce1b1a302243ce316ced00f2153b`; the explicit clearing path is present and the inline allocation call is absent.
+- Limits: the input `String` and the full JSON/crypto representations remain managed in memory and cannot be zeroed by this byte-array cleanup. This is not streaming backup encryption and does not establish forensic erasure.
+- Existing round-trip/tamper/UTF-8 test sources remain NOT RUN. No new test was added specifically for memory zeroization; source inspection is not runtime evidence.
+- No Android build, KSP, Robolectric, PowerShell, CI, device, SAF/Drive, or performance verification. APR-0012 remains in force; no tests/build/CI were run.
