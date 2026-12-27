@@ -85,20 +85,26 @@
 
 الاستشارة ليست اعتمادًا نهائيًا ولا دليل اختبار. يقارن مدير الهندسة الآراء بالأدلة والكود والدستور، ويوثق الخلافات والقرار.
 
-## 4. فريق التخصصات الهندسية
+## 4. فريق التخصصات والمهارات الأساسية
 
-تظل التخصصات الثمانية قائمة، ويُسند كل مجال إلى الأداة أو الوكيل الأنسب، مع مراجعة مدير الهندسة:
+| التخصص | المهارات والأدوات المطلوبة | المخرجات الإلزامية |
+|---|---|---|
+| 1. المعمارية | System design، حدود الخدمات، API/data contracts، offline-first، ownership، idempotency، threat modeling | Architecture decisions، sequence/data-flow، field ownership، ADRs |
+| 2. Android | Kotlin، Jetpack Compose، ViewModel/Coroutines/Flow، Room/SQLite، Hilt، migrations، SAF، Android Keystore، backup/restore، lifecycle، Offline UX | Diff محدود، migration plan، backup recovery plan، UI/data tests source، compatibility notes |
+| 3. Backend | JavaScript/TypeScript، Cloudflare Workers، D1/SQLite، REST، request validation، queue/outbox، scheduled triggers، retries، leases، observability | API contracts، schema/migrations، atomic transactions، idempotent handlers، operational metrics |
+| 4. WhatsApp API | WhatsApp Business Cloud API الرسمية، Webhook signature verification، challenge validation، templates، service window، media upload/download، delivery status callbacks، rate/error handling | Verified webhook flow، template/media policy، delivery state machine، no duplicate customer payload |
+| 5. قواعد البيانات | SQL، Room/D1 schema، transactions، unique constraints، foreign keys، indexes، migration/rollback، WAL/checkpoint، backup/restore، concurrency | Schema review، migration matrix، atomicity proof plan، recovery evidence |
+| 6. الأمن | AES-256-GCM، AAD، PBKDF2، Android Keystore، key IDs/key rotation/recovery، secret management، least privilege، log redaction، input limits | Threat/risk review، crypto/key lifecycle specification، secrets boundary، fail-closed behavior |
+| 7. QA | Test inventory، test IDs، Unit/Component/Contract/DB/Integration/E2E، concurrency، failure injection، security، migration، backup/restore، evidence mapping | Test register، exact-SHA batch، reproducible commands، PASS/FAIL/BLOCKED/NOT RUN evidence |
+| 8. DevOps والمراجعة المستقلة | Git/PR lineage، build toolchains، local/approved runners، supply-chain review، logs/artifacts، cost/plan limits، independent diff review | Branch/PR audit، environment readiness، cost assessment، independent review report |
 
-1. **المعمارية:** حدود المسؤولية والعقود وتدفق البيانات بين Android وBackend.
-2. **Android:** Kotlin وCompose وRoom والعمل Offline والترحيلات والنسخ الاحتياطي والاستعادة.
-3. **Backend:** Workers وD1 وواجهات API والطلبات والحجز والصرف والطوابير.
-4. **WhatsApp API:** Cloud API الرسمية وWebhooks والتوقيع والقوالب وحالات التسليم.
-5. **قواعد البيانات:** SQL والمعاملات والقيود الفريدة والذرية والتزامن والاستعادة.
-6. **الأمن:** التشفير والأسرار والصلاحيات وحماية البيانات والسجلات.
-7. **QA:** جرد الاختبارات وتصميمها وتشغيلها وتوثيق الأدلة واختبارات الفشل والتزامن.
-8. **DevOps والمراجعة المستقلة:** بيئات التشغيل والبناء والتكلفة ومراجعة التغييرات وسلامة سلسلة التوريد.
-
-يمكن تكليف جهة واحدة بأكثر من تخصص إذا كانت كفاءتها مثبتة، لكن لا يُلغى التحقق المستقل في التغييرات عالية الخطورة.
+### قواعد المهارات المشتركة
+- Android وBackend تخصصان منفصلان؛ لا يُنقل قرار أو نتيجة اختبار من أحدهما للآخر.
+- Android يحتفظ بسلطة المخزون المحلي Offline؛ Backend/D1 يملك دورة طلب WhatsApp والحجز والصرف المركزي وفق DEC-0008.
+- اختيار عشوائي للكروت، إن نُفذ، يجب أن يستخدم CSPRNG مناسبًا، uniform sampling/rejection sampling، وفحصًا ذريًا للحالة AVAILABLE داخل الفئة والخطة المطابقتين.
+- لا تُعامل وسيلة الدفع التي يختارها العميل كإثبات تحصيل.
+- كل تغيير أمني أو متعلق بالمخزون أو التزامن يحتاج مراجعة مستقلة وخطة rollback/backup واضحة.
+- لا تضف اعتمادًا أو خدمة مدفوعة قبل فحص الضرورة والحدود والتكلفة وموافقة المالك.
 
 ## 5. دورة العمل الإلزامية
 
@@ -201,3 +207,42 @@
 **أولويات التنفيذ:** حماية سلسلة الفروع؛ Atomic Webhook claim؛ enqueue idempotent لردود المحادثة؛ تشغيل Dispatcher تلقائيًا مع UNKNOWN/backoff وWHATSAPP_SEND_ENABLED=false؛ تدقيق التشفير وتسرب plaintext؛ إثبات الاختبارات على SHA دقيق؛ استكمال Android data safety؛ ثم عقد المزامنة والتكامل والتشغيل التجريبي وموافقة الإنتاج.
 
 **قيد CI:** GitHub Actions ممنوع تمامًا. لا تستخدمه ولا تفحص سجلاته. أي Runner بديل يحتاج تحققًا من الإتاحة والتكلفة والأمن وموافقة المالك عند وجود التزام مالي.
+
+
+## 12. مهارات التشغيل المرجعية وربطها بالمساعد — الإصدار 1.1
+
+هذا القسم مع الأقسام السابقة هو **مرجع المهارات التشغيلي الوحيد لمشروع NetCards++**. وهو يدمج محتوى ملف المالك المرفق `01_ENGINEERING_SKILLS_AND_TEAM.md` مع سياسة القيادة والتفويض الموجودة هنا؛ لا تُنشأ نسخة ثانية باسم SKILLS أو TEAM تؤدي الوظيفة نفسها.
+
+### المهارات التخصصية المطلوبة
+- **هندسة الأنظمة:** تحليل المعمارية وحدود المسؤولية والعقود بين Android وBackend وD1.
+- **Android:** Kotlin وJetpack Compose وRoom وHilt وCoroutines، الترحيلات غير المدمرة، lifecycle، SAF، النسخ الاحتياطي والاستعادة، Android Keystore.
+- **Backend:** Cloudflare Workers وD1 وJavaScript/TypeScript وREST APIs وQueues وOutbox وScheduled Events.
+- **WhatsApp:** Cloud API الرسمية، Webhook signatures، القوالب، نافذة الخدمة، الوسائط، حالات التسليم، وسياسات إعادة المحاولة.
+- **قواعد البيانات:** SQL، المعاملات، القيود الفريدة، الحجز الذري، optimistic/fenced concurrency، migrations، الاستعادة.
+- **الأمن:** AES-GCM/AAD، PBKDF2، إدارة المفاتيح، الأسرار، أقل صلاحية، حماية السجلات والنسخ الاحتياطية.
+- **Offline-first والمزامنة:** stable IDs، ownership، revisions، outbox، tombstones، conflict resolution، idempotent replay.
+- **QA:** جرد مصادر الحقيقة، test layers، stable IDs، unit/integration/concurrency/failure/recovery، exact-SHA evidence.
+- **DevOps:** toolchain/build inspection، CI بديل معتمد، local runner، logs/artifacts، supply-chain، التكلفة وحدود الخطط المجانية.
+- **المراجعة المستقلة:** adversarial diff review، state-machine review، race analysis، failure modes، rollback، traceability.
+
+### طريقة استخدام هذه المهارات في كل جلسة
+1. يقرأ ChatGPT دستور المشروع وProject Master والمهارة ذات الصلة قبل أي عمل مؤثر.
+2. يحدد التخصصات المطلوبة للمهمة ويقسم المراجعة بينها منطقيًا؛ لا يدّعي وجود وكيل أو أداة غير متاحة فعليًا.
+3. يفحص المستودع والـPR والـSHA والوثائق المالكة قبل التعديل.
+4. يختار أدوات التنفيذ المتاحة فعلًا، ويستخدم المهارات المتخصصة المثبتة عند الحاجة، دون منحها صلاحية تتجاوز التفويض.
+5. ينفذ أقل تغيير آمن، ويراجع diff والاعتماديات والتأثير على البيانات.
+6. لا يشغّل اختبارات أو بناء أو CI إلا إذا كان ذلك مصرحًا به صراحة؛ عند المنع يترك الحالة NOT RUN.
+7. يحدّث الملف المالك في Governance Hub في مرحلة العمل نفسها، ويحفظ رابط المرجع والـSHA.
+8. يقدم تقريرًا للمالك يفرق بين المؤكد والمقترح والمنتهي كوده والناجح بالدليل.
+
+### ربط المرجع بالمساعد
+- المرجع: `PROJECTS/NetCards++/ENGINEERING_TEAM.md` داخل المستودع الخاص `ashrafmageed-lab/Project-Governance-Hub`.
+- يجب التعامل معه مستقبلًا كمرجع المهارات والقيادة والتفويض للمشروع، وقراءته من المستودع عند بدء مهمة NetCards++ إذا لم يكن محتواه الحالي حاضرًا في سياق الجلسة.
+- لا يعني هذا الرابط أن ChatGPT يستطيع تحميل الوثيقة تلقائيًا في كل محادثة؛ الوصول إليها يتطلب توفر اتصال GitHub/ملف المشروع في الجلسة. المرجع المحفوظ يحدد مكانها ولا يتجاوز صلاحيات الوصول.
+- أي تحديث لاحق للمهارات يتم هنا فقط، مع تسجيله في CHANGELOG.md وEXECUTION_LOG.md عند تأثيره على المشروع.
+
+### دمج ملفات المالك المرجعية
+- `00_NETCARDS_PROJECT_MASTER.md` → `PROJECT_MASTER.md` (فهرس فقط) + `CONSTITUTION.md` (الدستور الكامل).
+- `01_ENGINEERING_SKILLS_AND_TEAM.md` → هذا الملف فقط.
+- `02_IMPLEMENTATION_ROADMAP.md` → `ROADMAP.md` فقط.
+- `03_TESTING_AND_FREE_CI_STRATEGY.md` → `GOVERNANCE/PROTOCOL.md` للسياسة العامة، و`TEST_REGISTER.md` لجرد الاختبارات، و`TEST_PACKS/` للتشغيل المحلي.
