@@ -957,3 +957,14 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Required next design: bounded line parser/row limits with explicit all-or-nothing overflow behavior; backup preflight or keyset/streaming serialization and authenticated streaming encryption; full-set export design that preserves completeness while controlling memory. Do not lower existing user inventory limits or change backup compatibility without owner approval.
 - Verification: source inspection only. Tests/build/performance/RAM/device checks NOT RUN; no measured improvement is claimed.
 - Status: PARTIALLY MITIGATED / VERIFICATION PENDING.
+
+
+### RISK-AND-IMPORT-EXPORT-RESOURCE-001 follow-up — bounded text parser source mitigation
+
+- Android PR #3 source head: `7ce38914b863890b465471e28e0c982c0ad8c01c`.
+- The whole-string `split(Regex)` line list has been replaced by lazy `splitToSequence` iteration.
+- Parser now rejects inputs exceeding 100,000 lines, any single line exceeding 64 KiB, or the parser's 10 MiB character-count bound. File input retains its separate 10 MiB byte limit and strict UTF-8 decoder.
+- CategoriesViewModel catches parser/import exceptions and reports them through the existing import summary. Parsing remains on Dispatchers.Default.
+- Because validation completes before `repository.importCardsBatch`, line/size rejection occurs before the replace-mode transaction can delete AVAILABLE stock. This is source-level control-flow evidence only; a failure-injection test remains NOT RUN.
+- Residuals remain: up to 100,000 parsed/invalid row objects are still accumulated; export remains full-set; backup export/restore remain full-memory JSON workflows.
+- Status: SOURCE MITIGATED / VERIFICATION PENDING; no runtime or memory measurement.
