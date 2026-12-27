@@ -1405,3 +1405,4 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Backend head: dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7. Both tests NOT RUN; no runtime/D1/Worker checks.
 
 - TASK-0034 hardening follow-up: the recovery claim now also refuses if any later PROCESSED conversation event exists for the same customer, even when a non-mutating conversation event left the session last_event_id unchanged. Regression NC-BE-WEBHOOK-RECOVERY-003 added. Backend SHA: fc6b0078529ee13f07e7ab377212afa727d0d8f9. NOT RUN.
+- TASK-0035 follow-up: moved the five BackupDocumentIO regression methods inside the existing BackupManagerRobolectricTest class after source review caught an insertion-boundary issue. Latest Android SHA: 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c. Test sources remain NOT RUN.
