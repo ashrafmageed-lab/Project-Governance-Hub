@@ -1403,3 +1403,5 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Recovery invokes the existing token-fenced commitConversationEvent transaction. It does not resend WhatsApp messages; it may atomically create the one normal reply outbox item if the original event had no committed side effects.
 - Added source regressions for successful recovery, no duplicate outbox/audit on repeat, and refusal when a later session event exists: NC-BE-WEBHOOK-RECOVERY-001 and NC-BE-WEBHOOK-RECOVERY-002.
 - Backend head: dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7. Both tests NOT RUN; no runtime/D1/Worker checks.
+
+- TASK-0034 hardening follow-up: the recovery claim now also refuses if any later PROCESSED conversation event exists for the same customer, even when a non-mutating conversation event left the session last_event_id unchanged. Regression NC-BE-WEBHOOK-RECOVERY-003 added. Backend SHA: fc6b0078529ee13f07e7ab377212afa727d0d8f9. NOT RUN.
