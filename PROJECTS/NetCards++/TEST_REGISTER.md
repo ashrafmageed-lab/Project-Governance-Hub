@@ -180,3 +180,24 @@
 - Status: NOT RUN / VERIFICATION PENDING. No syntax check, test execution, build, package installation, CI, D1/Worker runtime, or concurrency execution was performed after the change.
 - Batch organization: include this stable test ID in the future Backend Integration batch; run only as part of an owner-authorized exact-SHA test package with environment, command, raw output, exit code, and pre/post SHA/clean-state evidence.
 - Scope limitation: passing this SQLite harness case alone will not establish production D1 concurrency safety, full WhatsApp delivery, or production readiness.
+
+
+## TEST-0016 — Organized PR #7 Backend Integration batch definition
+- Component: NC-BACKEND.
+- Batch ID: NC-BE-BATCH-PR7-001.
+- PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
+- Branch: feat/backend-reconcile-gravity-2026-12-26.
+- Candidate SHA: 21112a5a42c141529b4cf44024f6c2f79195bdf3 (must re-check branch HEAD immediately before any authorized run; if HEAD differs, stop and request a new exact-SHA approval).
+- Batch purpose: revalidate the six existing Backend checks after the auto-issue random whole-card change and the non-NULL previous-event CAS correction; include stable regression NC-BE-AUTOISSUE-RANDOM-WHOLE-CARD-001 (TEST-0015).
+- Ordered commands:
+  1. T01 — npm run check — Node syntax/static parse checks.
+  2. T02 — npm test — all test/*.test.js Node tests; this automatically includes TEST-0015 in backend/test/webhook_idempotency_integration.test.js.
+  3. T03 — npm run test:concurrency.
+  4. T04 — npm run test:queue.
+  5. T05 — npm run test:retry.
+  6. T06 — npm run test:operations.
+- Package source verified read-only: backend/package.json; no new npm script is needed and no duplicate one-test command is introduced.
+- Execution protocol: isolated clean worktree at exact SHA; capture environment/tool versions; record pre/post HEAD and clean status; execute one command at a time without source edits; retain raw stdout/stderr, exit code, and per-command metadata; classify each PASS/FAIL/BLOCKED/NOT RUN. If a command fails, record the failure and continue only according to the previously approved batch protocol; do not repair during the run.
+- Constraints: no npm install/ci; no GitHub Actions or CircleCI; no commit/push/merge/deploy; no D1/Worker runtime, Cron activation, or real WhatsApp sends.
+- Status: PLAN DEFINED / NOT RUN / NOT AUTHORIZED. APR-0014 authorizes package organization only. Separate owner authorization is required for execution on the final exact SHA.
+- Evidence boundary: prior TEST-0013 PASS evidence belongs only to SHA 2d66d329516f20a7df0492217629472955b7e865; it does not validate this newer candidate.
