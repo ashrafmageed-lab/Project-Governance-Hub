@@ -27,3 +27,14 @@
 - Added a continuous documentation rule linking material changes to their owning governance records.
 - Indexed the new engineering policy in `PROJECTS/NetCards++/PROJECT_MASTER.md`.
 - This change is on a review branch and is not merged into `main`.
+
+
+## 2026-12-27 — NetCards++ governance canonicalization and skill integration
+- Rewrote NetCards++ PROJECT_MASTER as a link/status index only; full project constitution is consolidated in CONSTITUTION.md.
+- Consolidated owner-provided engineering skills/team material into the single canonical ENGINEERING_TEAM.md; added the technical skill matrix and ChatGPT operating/linking instructions.
+- Consolidated the implementation roadmap into ROADMAP.md; audit methodology is now separate from execution history.
+- Normalized duplicate Risk IDs using unique IDs and an explicit legacy-alias map, preserving source evidence and follow-up history.
+- Refreshed TEST_REGISTER.md, test pack documentation and exact source pins. The test runner now fails closed while testsAuthorized is false under APR-0012.
+- Merged the four uploaded reference files into their owning governance documents; did not create parallel copies.
+- No application source repositories changed in this documentation-only stage. No tests, builds, CI, PowerShell execution, device checks, D1 operations, deployments or WhatsApp sends were performed.
+- All governance changes remain on the existing Draft PR #3 branch and are not merged.
