@@ -153,3 +153,16 @@
 - T02 details: all 99 tests passed. SQLite experimental warnings and two expected successful-test logs request_failed delivery_status_target_not_found were reported; no failures, skips, or cancellations.
 - Classification: PASS — REPORTED, bounded to this exact SHA, six commands, and stated Windows environment. Raw evidence files were listed but not attached to this conversation or independently inspected; do not label this independently audited.
 - Scope limitation: does not establish Android validation, production readiness, full WhatsApp end-to-end behavior, safe real-message delivery, or closure of all Backend risks. No merge/deploy authorization is implied.
+
+
+## TEST-0014 — Independent validation of TEST-0013 evidence archive
+- Related execution: TEST-0013 / SHA `2d66d329516f20a7df0492217629472955b7e865`.
+- Archive received in conversation: `NetCards-Backend-Test-Evidence-2d66d32.zip`.
+- Archive size: 26,197 bytes.
+- Archive SHA-256 independently calculated from the uploaded bytes: `c789f2d23e38c9db8455400388ce11ca3548637a21947f63132947678b02c640` (matches the operator-reported archive hash).
+- Archive structure independently inspected: 28 entries total — 27 evidence files plus `SHA256SUMS.txt`; all six raw stdout/stderr/meta triplets are present; no duplicate archive paths.
+- Internal checksum validation: all 27 evidence files are listed; zero missing/extra entries and zero SHA-256 mismatches against `SHA256SUMS.txt`.
+- Independent content consistency checks: all six metadata JSON files parse; each records the same tested SHA before/after, clean status before/after, and exit code 0; each combined log contains its corresponding raw stdout and stderr; T02 TAP output reports 99 passed, 0 failed, 0 skipped, 0 cancelled; T03-T06 contain the expected success markers; pre/post snapshots report the same exact HEAD and clean detached worktree.
+- Result: **EVIDENCE PACKAGE INTEGRITY — INDEPENDENTLY VERIFIED** for the uploaded archive and its internal consistency.
+- Test execution classification remains **PASS — OPERATOR-REPORTED, EVIDENCE-CORROBORATED**. The archive is self-reported execution output; this review did not rerun the commands or independently observe the Windows machine/worktree. The archive checksums prove consistency of the supplied package, not the truth of the underlying execution environment or test invocation.
+- Scope remains limited to the six Backend checks on the exact SHA above. No Android, production, real WhatsApp, live D1/Cron, deployment, or full end-to-end readiness conclusion is implied. No PR merge or production approval is granted.
