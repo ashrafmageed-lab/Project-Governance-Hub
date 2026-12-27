@@ -125,3 +125,13 @@
 - Post-write verification: commit diff contains exactly one file and the intended two-line header addition; branch head and PR head both equal 2d66d329516f20a7df0492217629472955b7e865; PR remains open/Draft/unmerged.
 - No production files changed. No tests or syntax checks run. No package installation, CI, D1/Worker operation, deployment, Cron activation, WhatsApp send, merge, or push outside the GitHub file commit operation.
 - Classification: TEST FIXTURE CODED / VERIFICATION PENDING.
+
+
+## TASK-0013 — PR #7 exact-SHA test authorization and execution block
+- Date: 2026-12-27.
+- Owner authorization: explicit authorization received for T01-T06 on exact SHA 2d66d329516f20a7df0492217629472955b7e865.
+- Component: NC-BACKEND; PR #7 branch feat/backend-reconcile-gravity-2026-12-26.
+- Execution was not possible in this session: no repository checkout or authorized bridge to the operator's Windows worktree is available. GitHub file/commit inspection is not a substitute for running tests.
+- Classification: BLOCKED / NOT RUN; no test result is claimed.
+- No npm install/ci, test command, GitHub Actions, CircleCI, source edit, D1/Worker operation, deployment, Cron activation, WhatsApp send, merge, or branch change occurred.
+- Next step: execute the six authorized commands in an isolated worktree at the exact SHA, capture environment and per-test exit evidence, and verify the SHA/clean state before and after. If the operator provides the report, reconcile it against the evidence and update TEST-0013.
