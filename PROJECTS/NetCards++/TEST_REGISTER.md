@@ -242,3 +242,17 @@
 - Read-only GitHub source readback was also completed for `backend/test/webhook_idempotency_integration.test.js` at exact commit `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
 - The passing test explicitly asserts that the executed prepared SQL includes `ORDER BY RANDOM()` and excludes the prior FIFO ordering; the issued order's `card_id` resolves to one stored row whose ID, username, ciphertext, and plan all match the same fixture record; exactly one card becomes ISSUED, two remain AVAILABLE, the order/card link and two outbound rows exist, and the webhook/session state advances including revision 4→5 and `last_event_id`.
 - Precision limit: this regression verifies use of the random SQL ordering clause and whole-row integrity for the issued record. It does **not** statistically test distribution/uniformity across repeated draws, nor does it prove production D1 transaction semantics or simultaneous live requests.
+
+
+## TEST-0019 — Monotonic delivery status under out-of-order SENT events
+- Stable test ID: `NC-BE-DELIVERY-STATUS-MONOTONIC-001`.
+- Component: NC-BACKEND / WhatsApp delivery status / admin reconciliation.
+- Candidate PR #7 head: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Regression coverage added:
+  1. Unit SQL guard verifies a stale SENT status cannot overwrite FAILED, DELIVERED, or READ.
+  2. Webhook integration regression sends a SENT status event after the outbound row is already FAILED and asserts the row remains FAILED while the status event is safely processed.
+  3. Admin reconciliation regression applies a quarantined stale SENT event and asserts the outbound row remains FAILED, the event is reconciled, and no resend occurs.
+- Production source paths changed: `backend/src/delivery_status.js` and `backend/src/index.js`.
+- Test paths changed: `backend/test/delivery_status.test.js` and `backend/test/webhook_idempotency_integration.test.js`.
+- Status: CODE CHANGED / REGRESSION ADDED / **NOT RUN**. The previous approved batch applies only to SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3` and does not authorize tests on this new SHA.
+- Acceptance requires a separately authorized exact-SHA test batch. No GitHub Actions, CircleCI, D1/Worker runtime, Cron, WhatsApp send, merge, or deployment.
