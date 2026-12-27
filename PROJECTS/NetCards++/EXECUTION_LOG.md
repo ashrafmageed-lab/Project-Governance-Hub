@@ -238,3 +238,18 @@
 - Classification: six tests PASS — OPERATOR-REPORTED, not independently audited. TEST-0015 is covered by T02 and reported passing.
 - No Backend source code or PR metadata changed during this task. No merge, deploy, staging activation, D1, Cron, or WhatsApp send is authorized.
 
+
+
+## TASK-0022 — Inspect uploaded NC-BE-BATCH-PR7-001 raw evidence archive
+- Date: 2026-12-27.
+- Component: NC-BACKEND / QA / Governance.
+- Input: user-uploaded `NC-BE-BATCH-PR7-001.zip`, 23,804 bytes.
+- Independently computed archive SHA-256: `afdfaa1e386d36399fab3e3a4d7dcde59b08980efa72a57c2f398565a125d02f`.
+- Archive checks: ZIP CRC validation passed; 27 entries; all six combined logs, six raw stdout/stderr/meta triplets, summary, and pre/post snapshots present.
+- Metadata checks: all six JSON files parsed; each has exact SHA and SHA-after `21112a5a42c141529b4cf44024f6c2f79195bdf3`, exit code 0, result PASS, clean status before/after; recorded stdout/stderr character counts match extracted files; all stderr files empty.
+- Log checks: all six combined logs contain the matching raw stdout/stderr and exit code 0. T02 TAP summary is 100/100 passed, zero failed/skipped/cancelled. Test #84, `WhatsApp automatic issuance randomly selects one whole available card record atomically`, passed. T03-T06 success markers match their metadata.
+- Snapshot checks: pre/post snapshots both show detached HEAD at the exact SHA, clean tree, no diff/stash; reported environment is Windows 10 Pro, Node v22.24.0/npm 10.9.9, Python 3.14.6, Python SQLite 3.50.4, Node SQLite 3.54.1, Git 2.56.1.windows.2. These host details remain operator-supplied evidence, not independently observed facts.
+- Outcome: archive integrity and internal consistency independently verified; execution is classified PASS — OPERATOR-EXECUTED / EVIDENCE-CORROBORATED, not independently rerun or directly witnessed.
+- Scope: no commands rerun; no source changes, npm installation, CI, GitHub Actions, CircleCI, D1/Worker production access, Cron, real WhatsApp sends, commits to Backend, PR merge, or deployment.
+- Governance: TEST-0018 added; TEST-0015's execution state advanced to PASS — EVIDENCE-CORROBORATED on this SHA; RISK-0015 closed only for the missing archive-inspection evidence. RISK-0007 and RISK-0014 retain live D1/runtime limitations.
+- PR #7 remains Draft/open/unmerged. No merge, staging activation, production, or deployment authorization is implied.
