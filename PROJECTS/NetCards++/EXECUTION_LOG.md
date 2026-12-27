@@ -259,3 +259,20 @@
 - Read the exact-SHA source for `backend/test/webhook_idempotency_integration.test.js` from commit `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
 - Confirmed the test checks `ORDER BY RANDOM()` is present and FIFO ordering absent; the selected card ID, username, ciphertext, and plan all match one stored fixture row; one card is issued, two remain available; order linkage, outbound rows, processed event, completed session, revision increment, and updated `last_event_id` are asserted.
 - Test limitation: no statistical distribution/uniformity test and no live D1/concurrent production request proof. This does not change the evidence classification or authorize production.
+
+
+## TASK-0023 — Repair stale SENT delivery-status regression
+- Date: 2026-12-27.
+- Component: NC-BACKEND / WhatsApp delivery status.
+- Owner instruction: continue the next bounded Backend source task after the PR #7 evidence review.
+- Confirmed source defect: both `applyDeliveryStatus` and the admin delivery-status reconciliation SQL allowed a late/stale SENT event to overwrite an outbound row already marked FAILED.
+- Changes made on the existing PR #7 branch `feat/backend-reconcile-gravity-2026-12-26`:
+  - `backend/src/delivery_status.js`: SENT transition now excludes FAILED, DELIVERED, and READ.
+  - `backend/src/index.js`: admin reconciliation applies the same guard.
+  - `backend/test/delivery_status.test.js`: added a unit SQL guard assertion.
+  - `backend/test/webhook_idempotency_integration.test.js`: added end-to-end harness regressions for stale SENT via the normal webhook and the admin reconciliation endpoint.
+- Commits in sequence: `6dd224d2f2373b11982b243c038c4cf6c3bcd8a3` (delivery status source), `e751e5a929059c0b42b97c21df085a52922f90ea` (admin reconciliation source), `eae43fd6527d683bbd7c066d7100a37a7d748b8e` (unit regression), `1348d80479b7d62ef1014f73d7bce9a58bff6e60` (integration regressions).
+- Readback: GitHub PR #7 head confirms `1348d80479b7d62ef1014f73d7bce9a58bff6e60`, open/Draft/not merged; source guards and all three regression additions were read back from the branch.
+- Verification: source readback only. No test, syntax check, build, package installation, CI, D1/Worker runtime, Cron, real WhatsApp send, merge, or deployment was run.
+- Classification: CODE CHANGED / REGRESSION ADDED / NOT RUN. The prior test approval on SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3` does not carry forward.
+- Related governance: TEST-0019 added; RISK-0012 remains OPEN until exact-SHA tests and independent review pass. PR #7 remains Draft/open/unmerged.
