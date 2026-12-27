@@ -92,12 +92,12 @@ The following duplicate historical headings were consolidated without deleting t
 - Impact: customers cannot complete the intended self-service flow even though confirmation logic can reserve/issue a card.
 - Required action: enqueue reply messages idempotently with the inbound event and deliver only outside database transactions; test each conversation state through worker.fetch().
 
-## RISK-0012 — Outbound Dispatcher has no autonomous trigger
+## RISK-0012 — Scheduled outbound Dispatcher is source-wired but not activated
 - Component: NC-BACKEND.
-- Status: OPEN — confirmed by PR #6 diff review.
-- Evidence: Dispatcher implementation is modified, but Worker entrypoint has no scheduled() handler or Queue consumer/trigger wired to claim and dispatch due messages.
-- Impact: outbound messages can remain PENDING indefinitely; the WhatsApp journey is not operationally complete.
-- Required action: implement a reliable Cloudflare scheduled/Queue trigger with lease, backoff, bounded batch size, idempotent attempts, and WHATSAPP_SEND_ENABLED=false default. Do not enable real sending.
+- Status: PARTIALLY MITIGATED IN SOURCE / NOT ACTIVATED / VERIFICATION PENDING.
+- Evidence at Backend PR #7 HEAD `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`: Worker now has a `scheduled()` handler; it selects a bounded batch of due CUSTOMER_TEXT rows, applies the lease-bound dispatcher, and limits candidates to customers still inside the 24-hour service window. Wrangler example explicitly keeps the cron commented and both `OUTBOUND_DISPATCH_ENABLED` and `WHATSAPP_SEND_ENABLED` false.
+- Impact: without an approved Cron Trigger and explicit enablement, queued rows remain pending. CUSTOMER_IMAGE is not dispatched.
+- Required action: after separate owner approval, configure staging-only Cron and flags; test bounded scheduling, lease contention, retries, and shutdown. Do not enable real sends or production scheduling without owner approval.
 
 ## RISK-0013 — Backend test result is not attributable to PR #6 head
 - Component: NC-BACKEND / QA.
@@ -198,12 +198,12 @@ The following duplicate historical headings were consolidated without deleting t
 - Impact: outbound message status and immutable attempt ledger can diverge, weakening auditability and retry safety.
 - Required action: restore Gravity's matching-attempt EXISTS guard in the message transition and preserve tests proving both records remain unchanged when the attempt is missing or mismatched.
 
-## RISK-0025 — Outbound retry metadata is not yet serviced by an autonomous Dispatcher
+## RISK-0025 — Outbound retry metadata is serviced by a disabled scheduled source path
 - Component: NC-BACKEND / Reliability / WhatsApp.
-- Status: OPEN — not yet implemented.
-- Evidence: Draft PR #7 adds next_attempt_at, max_attempts and dead_lettered_at, and claimOutboundMessage respects these fields; the Worker still has no scheduled() or Queue consumer that periodically invokes the Dispatcher.
-- Impact: due retries and pending outbound messages will remain unprocessed unless an external/manual caller invokes the Dispatcher. This is not an end-to-end working delivery system.
-- Required action: implement a bounded scheduled or Queue consumer with safe leases, bounded batch size, per-message result persistence, and send disabled by default. Add worker-level tests. No real sends before owner approval.
+- Status: PARTIALLY MITIGATED IN SOURCE / NOT ACTIVATED / VERIFICATION PENDING.
+- Evidence at Backend PR #7 HEAD `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`: scheduled source selects due CUSTOMER_TEXT messages with retry/backoff/attempt/lease guards and calls the existing dispatcher. Cron configuration and both dispatch/send flags remain disabled by default.
+- Impact: no autonomous processing occurs until the owner authorizes and configures staging scheduling. Images, outside-window templates and end-to-end provider delivery remain incomplete.
+- Required action: verify exact-SHA scheduled execution and D1 lease behavior only after separate test authorization; keep ambiguous send outcomes quarantined and do not enable production sends.
 
 ## RISK-0026 — Existing card ciphertext format and key lineage are not yet inventoried
 - Component: NC-BACKEND / Security / Data migration.
@@ -499,13 +499,13 @@ Source-level correction: the helper now accepts an external EvidenceRoot, defaul
 - Required action: implement a validated card-ingestion path that encrypts before persistence, key configuration/rotation/recovery policy, and explicit dispatcher composition wiring. Ensure no plaintext password enters logs, admin responses, or queue metadata. Add tests for wrong key, wrong card AAD, legacy/plaintext migration, and failure-safe import.
 - Status: OPEN / RELEASE BLOCKER / SOURCE REVIEW ONLY.
 
-## RISK-BE-WHATSAPP-WINDOW-0001 — Service-window/template policy is not wired into outbound dispatch
+## RISK-BE-WHATSAPP-WINDOW-0001 — Service-window gating is source-wired; template path remains open
 
 - Severity: High / release-blocking for compliant outbound delivery.
-- Evidence at Backend PR #7 head `4a92c0f4b066a68b6a16e009a2f3691b853363bf`: `whatsapp_delivery_policy.js` exposes a 24-hour service-window decision and template payload builder; `whatsapp_cloud_api.js` supports `sendTemplate`; however `outbound_dispatcher.js` builds only text/image provider inputs and invokes only `client.sendText` or `client.sendImage`. No policy resolution or template selection is wired in the reviewed Worker runtime.
-- Impact: delayed retries or outbound messages outside the customer service window have no demonstrated compliant template path.
-- Required action: integrate last-customer-activity lookup, 24-hour window decision, approved template name/language/parameter contract, and template dispatch into the bounded worker. Test inside-window, boundary, outside-window, missing-template, and retry-after-window-expiry cases. Do not send real messages before owner-approved staging.
-- Status: OPEN / SOURCE REVIEW ONLY.
+- Evidence at Backend PR #7 HEAD `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`: scheduled candidate selection requires `customers.last_seen_at` to be within the prior 24 hours. The Worker does not dispatch outside-window messages and does not yet select approved templates, so delayed messages remain pending rather than being sent through an unapproved free-form path.
+- Impact: messages queued after the 24-hour window are not delivered; compliant template delivery remains unavailable.
+- Required action: define approved template name/language/parameter contract and wire template dispatch with expiry/retry handling. Test the boundary and outside-window cases after authorization.
+- Status: PARTIALLY MITIGATED IN SOURCE / VERIFICATION PENDING; TEMPLATE DELIVERY OPEN.
 
 ## RISK-BE-WEBHOOK-RECOVERY-0001 — Quarantined webhook events have no safe operator recovery workflow
 
@@ -523,13 +523,13 @@ Source-level correction: the helper now accepts an external EvidenceRoot, defaul
 - Required action: trace/define the one approved card-import boundary; validate plaintext input only in memory; encrypt before INSERT/UPDATE; store only ciphertext; prevent plaintext in API responses/logs/backups; plan migration of any existing plaintext with verified backup and rollback. Do not implement until complete schema/import inventory is established.
 - Status: OPEN / SOURCE REVIEW ONLY / TESTS NOT RUN.
 
-## RISK-BE-CARD-DELIVERY-WIRING-0001 — Card delivery composer and provider dispatcher are not connected to Worker runtime
+## RISK-BE-CARD-DELIVERY-WIRING-0001 — Customer text dispatch is source-wired but delivery remains incomplete
 
-- Severity: Critical / functional blocker.
-- Evidence: Worker `index.js` imports order and outbound claim/result functions but not `card_delivery.js`, `outbound_dispatcher.js`, `whatsapp_cloud_api.js`, or `card_cipher.js`. No runtime composition/provider client call or scheduled dispatcher entry point is present in reviewed Worker.
-- Impact: outbound rows can be queued and manually claimed/recorded through admin APIs, but no demonstrated production flow decrypts a card, composes the text, resolves image media, sends through Meta, and persists the provider result.
-- Required action: implement only after a safe card-import/encryption path and dispatch trigger are designed; bind all steps to leases; add service-window/template policy; image media resolver; delivery-status reconciliation; unknown-outcome quarantine. Keep real sends disabled pending owner approval.
-- Status: OPEN / SOURCE REVIEW ONLY.
+- Severity: Critical / functional blocker until end-to-end delivery is proven.
+- Evidence at Backend PR #7 HEAD `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`: Worker imports the official Cloud API client, lease-bound dispatcher, card AES-GCM decryptor and customer text composer. The scheduled source path can process conversation replies and card CUSTOMER_TEXT rows when the relevant key is configured, and only within the 24-hour service window. Cron and send flags remain disabled.
+- Residual gaps: CUSTOMER_IMAGE is not dispatched and has no media resolver; card ingestion/encrypt-before-persist and key lineage are unverified; templates outside the service window are not implemented; no scheduled/runtime tests or real sends were performed.
+- Required action: resolve image source/media upload, complete secure card ingestion/key lifecycle, add approved template handling, and verify exact-SHA dispatch after owner authorization. Keep real sends disabled.
+- Status: PARTIALLY MITIGATED IN SOURCE / VERIFICATION PENDING / RELEASE BLOCKER.
 
 ## RISK-BE-CARD-KEY-LIFECYCLE-0001 — Encryption key provisioning, recovery and rotation operations are undocumented/unverified
 
