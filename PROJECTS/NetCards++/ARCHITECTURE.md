@@ -188,3 +188,12 @@ Status: AUDIT COMPLETE / CONTRACT PROPOSAL ONLY / IMPLEMENTATION BLOCKED. No sou
 
 ### TASK-0038 correction — existing read-only inventory route
 - Further inspection of Backend index.js confirms authenticated GET /api/admin/categories and GET /api/admin/inventory routes exist. GET /api/admin/inventory returns aggregate category counts only; it is not a card-row export or inventory-ingest/sync endpoint. No POST/PUT inventory/card ingest route was found in the inspected router.
+
+## TASK-0039 — WhatsApp image and admin-notification delivery audit (2026-12-27; source review only)
+- Backend has image payload construction in whatsapp_cloud_api.js and CUSTOMER_IMAGE support in buildProviderInput/dispatchOutboundMessage. These are low-level send primitives, not a complete image-delivery pipeline.
+- enqueueOutboundMessages creates CUSTOMER_TEXT and CUSTOMER_IMAGE rows for an issued order, but listDueOutboundTextMessageIds explicitly filters kind=CUSTOMER_TEXT. The scheduled dispatcher therefore does not select CUSTOMER_IMAGE.
+- runScheduledOutbound composes card text only for order-linked messages; it has no CUSTOMER_IMAGE asset resolver and does not provide the required media id or HTTPS link to buildProviderInput.
+- No owner-approved card image asset, Meta media ID lifecycle, public media URL, or upload/refresh process is configured in the reviewed source. Do not invent a URL or assume a permanent media ID.
+- composeAdminNotificationContent and ADMIN_NOTIFICATION formatting exist, but enqueueOutboundMessages does not enqueue ADMIN_NOTIFICATION. No approved recipient configuration or delivery policy was established.
+- Safe completion requires an owner-approved image asset and hosting/upload lifecycle; explicit image-after-text ordering; retry/UNKNOWN policy and idempotent status tracking; and a separately approved admin recipient/configuration. Keep real sends disabled.
+- Status: SOURCE PRIMITIVES EXIST / END-TO-END DELIVERY INCOMPLETE. No outbound send, media upload, Cron activation, or tests were performed.
