@@ -107,14 +107,19 @@
 - No source edits during the test batch; isolated clone remained at exact SHA and clean. No installs, CI, merge, deploy, D1, Cron, or real WhatsApp sends.
 - Classification: FAIL; the two failing assertions are test-fixture defects confirmed by subsequent read-only source review. This batch does not validate later SHA.
 
-## TEST-0012 — PR #7 webhook fixture repair candidate
+## TEST-0012 — PR #7 exact-SHA regression batch after webhook fixture repairs
 - Component: NC-BACKEND.
 - PR: https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7 (Draft/open/unmerged).
 - Branch: feat/backend-reconcile-gravity-2026-12-26.
-- Candidate SHA: f81573eff820e256d79063d2da4820838cf29a7e.
-- Status: NOT RUN / VERIFICATION PENDING.
-- Only backend/test/webhook_idempotency_integration.test.js changed: authenticated admin request now includes its Bearer header; recovery test payload sender now matches seeded customer provider ID.
-- Commit diff was inspected and contains only the intended two test-fixture corrections. No production code changed.
-- No tests or syntax checks have been run on this candidate. TEST-0011 does not validate this SHA.
-- Next gate: explicit owner authorization for an exact-SHA six-test batch; no CI or package installation.
-
+- Tested SHA: f81573eff820e256d79063d2da4820838cf29a7e.
+- Commit: test(webhook): fix admin auth and recovery fixtures.
+- Independent worktree: C:\Users\ashra\OneDrive\المستندات\opencode\netcards-whatsapp-automation-batch-f81573e; Detached HEAD at exact SHA before and after.
+- Environment: Windows 10 Pro 10.0.19045; Node.js v22.24.0; npm 10.9.9; Python 3.14.6; Python SQLite 3.50.4; Node SQLite 3.54.1 (operator-reported).
+- Evidence directory: C:\Users\ashra\OneDrive\المستندات\opencode\NetCards-Test-Evidence\batch-f81573e\; summary, snapshots, T01-T06 logs, and raw stdout/stderr/meta JSON reported by operator. Evidence bytes were not independently inspected in Governance Hub.
+- Results: T01 npm run check PASS (exit 0); T02 npm test FAIL (98/99 passed; exit 1); T03 npm run test:concurrency PASS (exit 0); T04 npm run test:queue PASS (exit 0); T05 npm run test:retry PASS (exit 0); T06 npm run test:operations PASS (exit 0).
+- Summary: PASS 5 / FAIL 1 / BLOCKED 0 / NOT RUN 0.
+- T02 remaining failure: test #78, admin webhook event inspection. The authenticated request with Bearer token succeeds, but the subsequent invalid-status request (status=UNKNOWN) omits Authorization and receives 401 while the test expects 400. The route authenticates before validating the status parameter. This is currently identified as a test-fixture defect; do not weaken production authentication.
+- Prior test #83 sender/customer fixture mismatch no longer fails.
+- Repository SHA and clean Detached HEAD state remained unchanged; no files edited during the test batch. No npm install/ci, GitHub Actions, CircleCI, commit, push, merge, deploy, production DB operation, Cron activation, or real WhatsApp send.
+- Classification: FAIL. The five passing commands apply only to this exact SHA and reported environment; this batch does not establish production readiness, complete WhatsApp E2E safety, Android integrity, or closure of Backend risks.
+- Next gate: owner approval for a narrowly scoped test-only correction to add the admin Bearer header to the invalid-status request while preserving the unauthenticated-request 401 assertion, followed by a separate exact-SHA test batch.
