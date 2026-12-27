@@ -44,3 +44,11 @@
 - مكان التنفيذ: نفس فرع PR #7 الحالي فقط.
 - لا تشمل الموافقة تشغيل الاختبارات بعد التعديل أو تثبيت الحزم أو CI أو الدمج أو النشر أو D1 أو تفعيل Cron أو إرسال WhatsApp حقيقي.
 
+
+
+## APR-0009 — PR #7 exact-SHA six-test batch
+- Date: 2026-12-27.
+- الحالة: APPROVED (test execution only).
+- النطاق: تشغيل T01 npm run check وT02 npm test وT03 test:concurrency وT04 test:queue وT05 test:retry وT06 test:operations على SHA f81573eff820e256d79063d2da4820838cf29a7e فقط، في نسخة عمل مستقلة، دون تعديل ملفات أثناء الجولة.
+- القيود: لا npm install/ci، لا GitHub Actions أو CircleCI، لا إصلاحات أثناء الاختبارات، لا Commit/Push/Merge/Deploy، لا عمليات إنتاج أو D1 أو Cron أو رسائل WhatsApp حقيقية.
+- النتيجة: TEST-0012، PASS 5 / FAIL 1 / BLOCKED 0 / NOT RUN 0.
