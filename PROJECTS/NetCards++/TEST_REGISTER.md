@@ -1158,3 +1158,11 @@ No test source, selector, pack command, or test result was changed by registerin
 - Test ID: `NC-BE-STATUS-006`.
 - Backend source SHA: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
 - Expected behavior is source-defined only; test NOT RUN. No PASS claimed.
+
+### TASK-0032 — quarantined delivery-status reconciliation (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-BE-STATUS-007 | Integration/API/Idempotency/Recovery | webhook_idempotency_integration.test.js: admin reconciles a quarantined delivery status only after its outbound target exists; verifies exact FAILED event matching, no change while target absent, monotonic status reconciliation, event completion/audit, no resend, and repeat-call rejection. | TASK-0032 / RISK-BE-WEBHOOK-RECOVERY-0001 | ACTIVE / NOT RUN |
+
+- Backend source SHA: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
+- Metadata reconciliation only; no Webhook replay or WhatsApp call. Tests/build/CI/D1/Worker runtime checks remain NOT RUN; testsAuthorized=false.
