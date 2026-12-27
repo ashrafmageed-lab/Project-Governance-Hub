@@ -65,3 +65,5 @@
 - TASK-0035 follow-up: تم تصحيح موضع اختبارات BackupDocumentIO داخل كلاس Robolectric الموجود؛ Android SHA الحالي 72a20a5cb0cf0b4a9ffb3fff8079d1eddd59ae2c؛ لم يتم تشغيلها.
 
 - Android BackupDocumentIO final source cleanup removed an unused import; latest Android source SHA: 3a2bfef0b214b2c1d45ab8fffaeacc5f9c17c57e. No verification executed.
+
+- TASK-0036: أضيف فحص COUNT داخل معاملة Room قبل تحميل كل بيانات النسخة، واستُخدم JSON مضغوط دون تغيير إصدار النسخة أو التشفير. أضيف NC-AND-BACKUP-IO-002؛ المصدر فقط وNOT RUN. Android SHA: 875b8f949b9ab7f2c7faa1d29259059a0e7086bb. لا تزال عملية إنشاء/استعادة النسخة كاملة في الذاكرة وليست Streaming.
