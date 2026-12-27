@@ -87,3 +87,8 @@
 - TASK-0030: أضيف اختبار Robolectric لحارس حجم نص النسخة الملصوقة، واختبار Node لمسار فحص Webhook الإداري المحمي والمحدود والحاجب للـpayload. رُبط الاختباران بمعرفين ثابتين في TEST_REGISTER، وأُدرجا في selectors الحزم المناسبة. كلاهما source-only / NOT RUN.
 
 - TASK-0031: عولج فقد حالة Webhook عند وصول status callback دون outbound row مطابق: لا يُعلّم الحدث PROCESSED؛ ينتقل إلى FAILED quarantine ويُسجل اختبار `NC-BE-STATUS-006` في PACK-CRITICAL. لا تزال المصالحة اللاحقة مع outbound provider ID غير منفذة، والاختبار لم يُشغّل.
+
+### TASK-0032 — delivery-status reconciliation
+- Added a protected, exact-event reconciliation route for quarantined FAILED status.* callbacks after their outbound provider-message row becomes available. The route validates stored event identity and type, performs monotonic status update + event completion + one audit record in a single D1 batch, and never resends or replays.
+- Added NC-BE-STATUS-007 to the existing webhook integration test file and PACK-CRITICAL. Source only; NOT RUN.
+- Remaining: verify D1 atomic-batch/concurrency behavior on an authorized test environment; define payload retention; add a guided admin UI only after the backend operation is independently reviewed.
