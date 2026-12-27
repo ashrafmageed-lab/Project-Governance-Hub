@@ -45,3 +45,11 @@
 - The pre-repair `reserveCard` query selected the oldest AVAILABLE card using FIFO ordering, conflicting with the owner's approved random whole-record selection requirement.
 - PR #7 now uses `ORDER BY RANDOM()` while updating and linking one card row by its stable ID. A regression asserts the random SQL clause and verifies the selected card's username, ciphertext, plan, and ID remain from the same row.
 - No tests have run on the changed SHA. Keep open until exact-SHA regression and relevant D1 concurrency behavior are validated.
+
+
+## RISK-0008 — Webhook async error boundary and D1 test harness fidelity
+- Component: NC-BACKEND.
+- Status: OPEN / CODE CHANGED / VERIFICATION PENDING.
+- Test batch TEST-0009 at SHA `32269285d1c1b7351e33bec4f1a0ed1ef11c4831` produced 4 PASS and 2 FAIL. The failures exposed missing unbound D1 `.all()` support, asynchronous webhook rejection escaping the Worker fetch try/catch, and invalid duplicate-order test seed data.
+- PR #7 follow-up commits `d5b83ff`, `91d184f`, and `a690389` address those three causes without weakening the production database uniqueness constraint or webhook signature/runtime configuration.
+- Candidate SHA `a6903897ff1c7fc6806af4c818b565e2796e2701` has not been tested. Keep open until exact-SHA regression batch and review are complete.
