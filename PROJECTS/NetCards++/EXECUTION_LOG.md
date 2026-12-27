@@ -1396,3 +1396,10 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Fixed normalizeDeliveryStatus so finite but out-of-JavaScript-Date-range provider timestamps normalize to null rather than throwing RangeError and failing the whole Webhook request.
 - Added regression in backend/test/delivery_status.test.js for an out-of-range numeric timestamp. Test ID NC-BE-STATUS-008.
 - Backend PR #7 source head: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. Test source added; NOT RUN. No runtime checks.
+
+### TASK-0034 — Guarded recovery for FAILED conversation Webhooks (source only; NOT RUN)
+- Added authenticated POST /api/admin/webhooks/events/recover-conversation. It accepts only an exact FAILED message.text event with conversation_required=1, conversation_committed=0, matching normalized event hash/identity, and fewer than five attempts.
+- A single conditional claim refuses recovery if the event already has an order idempotency key, outbound source_event_id, WEBHOOK_RECEIVED audit row, or if the customer's current session points to an unknown/same/later event. This prevents stale conversation replay and any attempt to reissue an already-issued card.
+- Recovery invokes the existing token-fenced commitConversationEvent transaction. It does not resend WhatsApp messages; it may atomically create the one normal reply outbox item if the original event had no committed side effects.
+- Added source regressions for successful recovery, no duplicate outbox/audit on repeat, and refusal when a later session event exists: NC-BE-WEBHOOK-RECOVERY-001 and NC-BE-WEBHOOK-RECOVERY-002.
+- Backend head: dbda77cf1e3ca0de0ca047ec7e51d3ff198da5d7. Both tests NOT RUN; no runtime/D1/Worker checks.
