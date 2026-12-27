@@ -1589,7 +1589,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - `d8c27d9581060e8cfe7e530ef6d02e196ba4db81` — extend Android instrumentation source to exercise missing-key re-creation.
 - `4b84402ffafbd970bc1e694fe9c3d2c20e502897` — clarify invalidated-key recovery contract in the Keystore provider.
 - `45aae913d87af3a04b95955c5bea9ef4b6713e91` — assert the recreated Keystore key remains non-exportable.
-- Compare from starting SHA to final SHA: ahead 10 / behind 0; exactly four application/test files changed (protector added, repository modified, Robolectric test updated, Android instrumentation test added).
+- `f384d7310b3f9ad43eb4f8cba21e1262532899a0` — reload Android Keystore before inspecting the recreated key in instrumentation source.
+- Compare from starting SHA to final SHA: ahead 11 / behind 0; exactly four application/test files changed (protector added, repository modified, Robolectric test updated, Android instrumentation test added).
 
 ### Tests and verification
 - Added four local test methods and canonical IDs NC-AND-AUTH-013..016, plus instrumentation ID NC-AND-AUTH-017 for the real Android Keystore provider. The existing corrupted-record case NC-AND-AUTH-011 now mutates the authenticated record rather than the old unsigned deadline field.
