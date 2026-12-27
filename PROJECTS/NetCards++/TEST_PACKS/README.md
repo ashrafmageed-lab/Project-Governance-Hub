@@ -44,5 +44,5 @@
 
 ## SHAs المرجعية الحالية — source only
 - Android: `android/room-v2-backup-v3` @ `3c2f8750ac079676df18b53349787651ef9496ab`.
-- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
+- Backend: `feat/backend-reconcile-gravity-2026-12-26` @ `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
 - هذه SHAs للتخطيط والمراجعة فقط؛ لا يوجد تفويض اختبار حالي.
