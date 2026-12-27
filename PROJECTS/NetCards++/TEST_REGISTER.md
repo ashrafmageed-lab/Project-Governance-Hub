@@ -1074,3 +1074,13 @@ No test source, selector, pack command, or test result was changed by registerin
 - Android source SHA: `5ebc35c5d3680295511a6455f82dcc6f66c983b6`.
 - Required verification: Room/KSP query compilation; execute NC-AND-HIST-001; verify HistoryViewModel updates on search and category changes; verify ordering when issuedAt ties; compare blank-query behavior with the previous all-issued behavior. All NOT RUN.
 - Broader list scalability tests for category list, Trash, and unfiltered history remain proposed/required after paging design. No PASS is claimed.
+
+
+### TASK-0023 — Compose stable lazy-list keys (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-UI-LIST-001 | UI/Compose | Verify stable item identity across insert/delete/status changes for category, category-card, history-filter, issued-history and Trash lazy lists; ensure row actions still target the correct database ID. | TASK-0023 / RISK-AND-HISTORY-LIST-SCALING-001 | REQUIRED / NOT RUN |
+
+- Source files: `CategoriesScreen.kt`, `HistoryScreen.kt`, `TrashScreen.kt`.
+- Android source SHA: `4d6854fee2386cfb40279cee5f625a81a891e3cd`.
+- No UI test/build/performance run. Stable keys are a source-level optimization only; no measured benefit is claimed.
