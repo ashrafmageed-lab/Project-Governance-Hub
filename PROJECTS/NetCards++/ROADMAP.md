@@ -25,7 +25,7 @@
 
 ### Android — PR #3
 الفرع: `android/room-v2-backup-v3`  
-آخر SHA: `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`
+آخر SHA: `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`
 
 - حماية حالة الكارت عند الاستعادة من Trash، وحراسة التراجع المحلي، والتنبيه قبل التصدير/المشاركة.
 - PIN قبل تصدير بيانات الكروت وفق APR-0010.
@@ -177,3 +177,9 @@
 - PR #2→#3 is a direct 145-commit descendant chain. All Android PRs remain Draft/open/unmerged; targets and history were not changed.
 - Android source baseline: PR #3 head `5e1a4e9072c25cf20ad9109e086f71b0fd224b9b`. Verification remains NOT RUN / NOT AUTHORIZED.
 - Next: continue the source-only Android audit on the current PR #3 head, beginning with the highest-priority unresolved backup/restore and PIN-hardening findings. Do not repeat already documented source checks without a new SHA or a specific defect trigger.
+
+
+### TASK-0047 — Portable backup plaintext buffer cleanup
+- `BackupCrypto.encrypt()` now clears its temporary UTF-8 plaintext byte array in a `finally` block after AES-GCM encryption.
+- Android PR #3 head: `3ef0cf270095ce5071cf0683e25bb5c490f0c1da`; source re-fetch verified. Existing tests remain NOT RUN under APR-0012.
+- Immutable JSON String/full in-memory backup representations remain; PIN throttling and physical restore gates remain open.
