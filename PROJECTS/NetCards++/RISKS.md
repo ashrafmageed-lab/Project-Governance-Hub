@@ -248,8 +248,9 @@ The following duplicate historical headings were consolidated without deleting t
 - Component: NC-BACKEND / Business Rules / Orders.
 - Evidence: `paymentMenu()` states that the submitted method is a customer declaration, not proof of payment. Current conversation state stops at CONFIRM and does not issue.
 - Impact: automatically issuing on a declaration may dispense stock before payment has been verified, depending on the owner's intended policy.
-- Required: explicit owner decision: (A) automatic issue immediately after the customer selects a payment method, accepting that the field is a declaration only; or (B) hold the reservation until an admin confirms payment. Do not implement issuance until approved.
-- Status: OPEN / OWNER DECISION REQUIRED.
+- Owner decision received 2026-12-27: option A approved under DEC-0009 / APR-0014. Selecting a payment method is sufficient instruction to reserve and issue automatically; it remains a customer declaration, not settlement evidence.
+- Required implementation: preserve payment_method_claim separately from any future settlement status; atomically reserve/issue under event idempotency; never mark funds as settled without independent evidence.
+- Status: POLICY DECIDED / IMPLEMENTATION AND VERIFICATION PENDING.
 
 
 
