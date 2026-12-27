@@ -121,3 +121,12 @@
 - RISK-0015 is **CLOSED for the narrow issue of missing/raw evidence archive inspection**. The supplied evidence supports PASS — OPERATOR-EXECUTED / EVIDENCE-CORROBORATED on SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`.
 - This does not directly witness the Windows host or rerun the commands. It does not close the separate live Cloudflare D1 concurrency, WhatsApp provider delivery, Android synchronization, or production-readiness risks.
 - RISK-0007 whole-card selector and RISK-0014 previous-event CAS now have the corresponding local SQLite regression reported in T02/test #84 as PASS and evidence-corroborated; their live D1/runtime validation remains OPEN.
+### RISK-0012 update — targeted regression result reported (2026-12-27)
+- New classification: **OPEN / TESTS REPORTED PASS / RAW EVIDENCE REVIEW PENDING**.
+- Exact SHA: `1348d80479b7d62ef1014f73d7bce9a58bff6e60`.
+- Owner/operator reports that all three TEST-0020 cases ran once and passed (3/3, exit 0, 7.370s, stderr empty) on a detached clean worktree at the exact SHA.
+- The command and test names are recorded in TEST-0020 and TASK-0024.
+- Raw logs/metadata/archive were not located for independent inspection during this documentation pass; the result is not yet EVIDENCE-CORROBORATED.
+- The previous six-command batch PASS applies only to SHA `21112a5a42c141529b4cf44024f6c2f79195bdf3`; it is not evidence for this SHA.
+- Keep RISK-0012 OPEN until the three-test raw evidence is reviewed and an independent code review is complete. Even then, live D1 concurrency and production Worker behavior remain separate validation gates.
+- No repeat run is requested on the same unchanged SHA; no new test authorization is granted here.
