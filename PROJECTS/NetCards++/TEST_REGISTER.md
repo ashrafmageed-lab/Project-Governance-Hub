@@ -1107,3 +1107,13 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - Android source SHA: `bd4a9567adaaaeb884c247edf4b4575f8fa7f8ed`.
 - No tests/build/KSP/CI/PowerShell/runtime/performance/device checks were run. All rows remain NOT RUN; test authorization remains false.
+
+
+### TASK-0026 — bounded lazy text import parser (NOT RUN)
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-IMPORT-BOUNDS-001 | Component/Parser | Verify lazy line iteration, first-line header/BOM behavior, delimiter compatibility, and rejection at 100,001 lines, a line over 64 KiB, and text over the configured character cap. | TASK-0026 / RISK-AND-IMPORT-EXPORT-RESOURCE-001 | REQUIRED / NOT RUN |
+| NC-AND-IMPORT-REPLACE-002 | Database/Failure | For over-limit input in replace mode, verify parser failure is reported and no AVAILABLE stock is deleted or changed; append mode also performs no partial insert on parser-bound failure. | TASK-0026 / RISK-AND-IMPORT-EXPORT-RESOURCE-001 | REQUIRED / NOT RUN |
+
+- Android source SHA: `7ce38914b863890b465471e28e0c982c0ad8c01c`.
+- No tests/build/KSP/CI/PowerShell/runtime/performance/device checks were run. All rows remain NOT RUN; test authorization remains false.
