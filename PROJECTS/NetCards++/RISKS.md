@@ -4,7 +4,7 @@
 
 ## Evidence freshness and current source pins — 2026-12-27
 - Current Android PR #3 source head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
-- Current Backend PR #7 source head: `7c042a3c33b773eb38f775083c84772236969dc9`.
+- Current Backend PR #7 source head: `f912114e925d4f7f792f8a948bb5c1b4e7c3b43a`.
 - Several older findings below cite earlier source SHAs. Those references are historical evidence, not proof that the finding was rechecked against the current head. The APR-0012 execution record identifies the two latest source corrections; every other finding remains open until re-reviewed or supported by a current exact-SHA observation.
 - All code mitigations remain CODED / VERIFICATION PENDING unless an explicit test/device artifact is recorded. No tests/build/CI/device/runtime checks were run under APR-0012.
 
