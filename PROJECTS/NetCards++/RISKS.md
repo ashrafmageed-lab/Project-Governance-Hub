@@ -979,6 +979,9 @@ This addendum records source changes at Android head `2f3a7e6de5009d0dfe77d4c0f3
 - Required verification: `NC-AND-BACKUP-UI-001` plus responsiveness/oversize behavior on the exact Android SHA. No tests/build/device checks were run.
 
 #### Current PR #7 revalidation (2026-12-27)
+- Follow-up TASK-0029 at Backend PR #7 SHA `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`: added an authenticated read-only `GET /api/admin/webhooks/events` route. It returns bounded, allow-listed status metadata and payload hashes only; it omits raw `payload_json`. Test source for auth/limit/redaction was added but not run.
+- This partially mitigates the observability gap only. FAILED/RECEIVED events still have no replay/recovery operation; no event is automatically replayed. Recovery risk remains OPEN.
+
 - Revalidated at Backend PR #7 source head `5914d547c4c70ed7f1a74bc6c95ff2a7dd08a6ca`.
 - `claimWebhookEvent` quarantines FAILED and legacy RECEIVED events; expired PROCESSING events with a token can be reclaimed using token/expiry compare-and-set.
 - Conversation side effects are fenced by the PROCESSING token in the D1 batch. Non-text delivery-status path still performs audit, status update and event completion as separate operations; exceptions mark the event FAILED. Quarantined events are acknowledged without replay.
