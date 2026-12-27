@@ -1105,3 +1105,25 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - النطاق التنفيذي التالي: استكمال مسار Backend على فرع PR #7 الحالي بحيث يكون الحجز والصرف وربط Webhook وOutbox آمنًا من التكرار، دون تشغيل اختبارات أو تفعيل الإرسال الحقيقي.
 - الاختبارات: NOT RUN / DEFERRED بموجب APR-0012. لا build أو CI أو Runtime/PowerShell.
 - لا D1 حي، ولا رسائل حقيقية، ولا تفعيل Cron/الإرسال في بيئة منشورة، ولا نشر أو دمج أو خدمة مدفوعة.
+
+
+## TASK-0018 — تنفيذ الصرف التلقائي الذري من محادثة WhatsApp (2026-12-27)
+
+- التفويض: استمرار الإصلاحات المصدرية بموجب APR-0012؛ الاختبارات والبناء وCI وPowerShell وRuntime وD1 الحي وفحوص الأجهزة مستثناة. لا دمج أو نشر أو إرسال حقيقي.
+- القرار الحاكم: DEC-0009 / APR-0014 — اختيار وسيلة الدفع المسموحة من العميل يكفي لبدء الحجز والصرف تلقائيًا دون موافقة إدارية. هذا الإقرار ليس إثبات تحصيل.
+- المستودع: `ashrafmageed-lab/netcards-whatsapp-automation`.
+- الفرع/PR: `feat/backend-reconcile-gravity-2026-12-26` / PR #7، ما زال Draft/Open/Unmerged.
+- التغييرات المصدرية:
+  - `backend/src/conversation_transaction.js`: اختيار وسيلة الدفع الجديد في حالة PAYMENT_METHOD يفعّل مسار autoIssue. ضمن D1 batch واحدة، تُحفظ ملكية webhook token وCAS للجلسة، ثم يُحجز كارت AVAILABLE من الفئة النشطة، وينشأ Order بمفتاح `wa-event:<providerEventId>`، ويُحوّل الكارت والطلب إلى ISSUED، وتُحدّث الجلسة إلى COMPLETED. تُسجل Audit بدون بيانات الكارت، وتُضاف صفوف CUSTOMER_TEXT/CUSTOMER_IMAGE للطلب، ورد العميل المرتبط بـsource_event_id، ثم يكتمل webhook.
+  - تم تقوية session CAS بشرط `last_event_id` السابق بالإضافة إلى revision.
+  - مسار نفاد المخزون لا ينشئ Order أو يصرف كارتًا، ويعيد الجلسة إلى PAYMENT_METHOD حتى يستطيع العميل المحاولة لاحقًا.
+  - `backend/src/conversation.js`: تحديث صياغة رسالة التأكيد لتتفق مع الصرف التلقائي، مع التنبيه أن وسيلة الدفع إقرار وليست إثبات تحصيل.
+- Backend commits:
+  - `f4eb06ff29e64131155465569db9143db5a0d636` — atomic customer reserve/issue handoff.
+  - `e2507fdcea80bfe16fd28cefa3107dc45d12f2e0` — bind idempotency key in reply outbox and correct batch count checks.
+  - `7b2ce910c0200455c9694beb8b478efbddb3920b` — align customer confirmation copy.
+- Backend PR #7 latest HEAD: `7b2ce910c0200455c9694beb8b478efbddb3920b`.
+- Governance updates: RISK-0033 now records policy decided/source implemented/verification pending; RISK-BE-CUSTOMER-ORDER-FLOW-0001 is partially mitigated in source but remains a release blocker pending verification and delivery wiring.
+- Important remaining blockers: no autonomous outbound Dispatcher trigger; no verified customer text/image provider dispatch; card ingestion/encrypt-before-persist and key lifecycle remain incomplete; WhatsApp service-window/template/media handling remains unwired; webhook quarantine recovery and Android↔D1 sync remain unresolved.
+- Verification status: CODED / VERIFICATION PENDING. No test source was executed, no build/check, no CI, no PowerShell, no D1 operation, no Worker runtime, no device test.
+- Safety boundaries preserved: no payment settlement status set; no real WhatsApp send; no production activation/deployment; no merge; no paid service; Android repository unchanged.
