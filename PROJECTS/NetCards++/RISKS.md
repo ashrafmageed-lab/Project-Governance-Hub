@@ -1,6 +1,13 @@
 # NetCards++ Risk Register
 
 
+
+## Evidence freshness and current source pins — 2026-12-27
+- Current Android PR #3 source head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
+- Current Backend PR #7 source head: `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
+- Several older findings below cite earlier source SHAs. Those references are historical evidence, not proof that the finding was rechecked against the current head. The APR-0012 execution record identifies the two latest source corrections; every other finding remains open until re-reviewed or supported by a current exact-SHA observation.
+- All code mitigations remain CODED / VERIFICATION PENDING unless an explicit test/device artifact is recorded. No tests/build/CI/device/runtime checks were run under APR-0012.
+
 ## Canonical ID cleanup and legacy aliases — 2026-12-27
 The following duplicate historical headings were consolidated without deleting their evidence. Use the canonical ID on the right for new references:
 | Legacy / duplicate label | Canonical record | Treatment |
@@ -15,7 +22,7 @@ The following duplicate historical headings were consolidated without deleting t
 
 ## RISK-0001 — Room card passwords at rest
 - Component: NC-ANDROID
-- Status: OPEN (reported)
+- Status: CODED / VERIFICATION PENDING — APR-0011 added Room v3 AES-256-GCM encryption source; migration, schema, device and recovery evidence remain NOT RUN.
 - الوصف: لم يثبت تشفير كلمات مرور الكروت داخل Room.
 - المعالجة: تصميم تشفير وترحيل آمن مع الحفاظ على البيانات واختبار الاستعادة.
 
@@ -47,7 +54,7 @@ The following duplicate historical headings were consolidated without deleting t
 
 ## RISK-0007 — Destructive Room migration fallback
 - Component: NC-ANDROID
-- Status: OPEN — confirmed by source inspection, not a runtime migration test.
+- Status: MITIGATED IN SOURCE / VERIFICATION PENDING — the active Android PR chain removes destructive fallback and supplies forward migrations; Room/KSP/build/migration evidence remains NOT RUN.
 - Evidence: `CardsDatabase.kt` at Android main commit `1a73065e1c480bf416fd1041f95e023f4c814473`; Room version 1, `exportSchema=false`, and `fallbackToDestructiveMigration(dropAllTables = true)`.
 - Impact: an unsupported schema upgrade can drop user tables and card inventory.
 - Required action: review migration policy and introduce non-destructive migration coverage before any schema upgrade; preserve old database fixtures and prove restore. No code change made in this inventory step.
@@ -61,7 +68,7 @@ The following duplicate historical headings were consolidated without deleting t
 
 ## RISK-0008 — Backup encryption path not verified end-to-end
 - Component: NC-ANDROID
-- Status: OPEN — partial source evidence; final export/share path not yet audited.
+- Status: CODED / VERIFICATION PENDING — encrypted portable backup v3 source and restore path are present on Android PR #3; exact-SHA/device roundtrip remains NOT RUN.
 - Evidence: `BackupManager.createBackupJson` serializes card password fields into JSON. This does not alone prove the final exported file is plaintext because a caller-side encryption layer may exist.
 - Required action: trace the complete backup/export/import path and test encryption, tamper detection, compatibility, and restore. Never use real card data in tests.
 
@@ -164,7 +171,7 @@ The following duplicate historical headings were consolidated without deleting t
 
 ## RISK-0022 — Card ciphertext is not bound to card identity in PR #6 delivery caller
 - Component: NC-BACKEND / Security.
-- Status: OPEN — confirmed by source inspection; reconciliation blocker.
+- Status: PARTIALLY MITIGATED IN SOURCE / VERIFICATION PENDING — PR #7 adds mandatory cardId AAD to the reviewed helper/composers; full ingestion/caller/key-lineage review and tests remain open.
 - Evidence: PR #6 AES-GCM cipher accepts optional AAD and its unit test exercises AAD, but `composeCardDeliveryContent` calls `decryptCardPassword(ciphertext, env)` without passing stable card ID as AAD.
 - Impact: the intended per-card binding is not enforced by the production caller; ciphertext could be substituted between records encrypted under the same key without this additional binding check.
 - Required action: pass stable card ID as AAD on both encryption and decryption paths, define key rotation/migration behavior, and test cross-card ciphertext substitution. Never log plaintext.
@@ -303,7 +310,7 @@ The following duplicate historical headings were consolidated without deleting t
 - Required action: run the injected-failure rollback, invalid-row, empty-source, and non-replace append tests on the exact implementation SHA; verify both HomeScreen and CategoriesScreen file/text paths. Never silently broaden deletion to ISSUED/TRASH cards.
 - This risk is separate from portable backup restore RISK-0034.
 
-## RISK-0036 — Room UUID migration and backup v3 compatibility not yet implemented
+## RISK-0036 — Room UUID migration and backup v3 compatibility requires verification
 - Component: NC-ANDROID / DB / Backup / Sync foundation.
 - Status: MIGRATION SOURCE IMPLEMENTED / VERIFICATION OPEN — Android tests NOT RUN; schema JSON pending.
 - Risk: adding stable IDs incorrectly or without a tested Room 1→2 migration could break existing installs or lose category/card relationships.
@@ -369,9 +376,9 @@ The following duplicate historical headings were consolidated without deleting t
 - Required mitigation: canonical allow-listed plan values; category+plan+AVAILABLE filtering; Web Crypto CSPRNG with rejection sampling; conditional atomic claim and bounded collision retry; idempotency comparison includes plan; concurrency and replay tests.
 - Gate: do not implement until Android backup/restore verification gate and approved inventory ingestion/sync contract are closed. No customer sends or production activation.
 
-## RISK-0041 — Unified test inventory is not yet executable as a no-overlap system
+## RISK-0041 — Unified test inventory and pack attribution require verification
 - Components: NC-ANDROID / NC-BACKEND / Governance / QA.
-- Status: OPEN — source inventory completed at current PR heads; canonical mapping and pack implementation incomplete.
+- Status: SOURCE IMPLEMENTED / VERIFICATION PENDING — canonical register, source mappings, pack selectors and runner are present; disputed ID mapping and exact-SHA execution evidence remain open.
 - Evidence: Android has 11 unit-test source files / 48 methods plus one instrumentation method; Backend has 15 Node test files / 92 declarations plus four separate Python SQLite scripts. The current register does not map every source test to a canonical Test ID and layer. It mixes TEST-000x umbrellas, NC-AND/NC-BE identifiers and AUD-prefixed audit/requirement entries. `NC-BE-WEBHOOK-002` references a concurrent FAILED-event retry test absent from the current webhook integration test file.
 - Additional risks: `outbound_retry_failures.py` overlaps production-path retry/quarantine coverage; Python scripts use different migration ranges (0001–0002, 0001–0005, or 0001–0006); Android PR #3 verification script requires `gradlew.bat`, which is absent from the audited tree.
 - Impact: running an informal subset can omit Python checks, repeat assertions at different layers, use stale schema fixtures, or fail before Android tests begin. Current inventory does not prove tests have passed.
