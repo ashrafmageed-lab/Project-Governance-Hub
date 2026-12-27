@@ -1151,3 +1151,10 @@ No test source, selector, pack command, or test result was changed by registerin
 - New/updated cases are included by existing platform globs. `NC-BE-WEBHOOK-INSPECT-001` is explicitly added to PACK-CRITICAL.
 - Android exact SHA: `0bb14b6ca7b42daa32643c2ecb0dd243149c8eb8`; Backend exact SHA: `6efc96dd9dac71dce81d61e6a78aecbc9fb1d4f7`.
 - All execution results remain NOT RUN; testsAuthorized=false.
+
+### TASK-0031 — Unmatched provider delivery-status quarantine regression (NOT RUN)
+- Source: Backend PR #7, `backend/src/index.js` and `backend/test/webhook_idempotency_integration.test.js`.
+- Behavior changed: when `applyDeliveryStatus` returns `not_found`, the webhook event now enters the existing FAILED quarantine path instead of being marked PROCESSED. No automatic replay or outbound resend is introduced.
+- Test ID: `NC-BE-STATUS-006`.
+- Backend source SHA: `21bff48cb6d245eb133817fcf285eea95a74a9b4`.
+- Expected behavior is source-defined only; test NOT RUN. No PASS claimed.
