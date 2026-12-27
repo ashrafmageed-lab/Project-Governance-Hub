@@ -65,8 +65,8 @@
 
 ## سجل الحالة عند APR-0012
 - Android PR #3 head: `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
-- Backend PR #7 head: `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
-- جميع الاختبارات التي أضيفت أو تأثرت بهذه التغييرات: NOT RUN / DEFERRED.
+- Backend PR #7 head: `7b2ce910c0200455c9694beb8b478efbddb3920b`.
+- تغيّر مصدر Backend في TASK-0018 لمسار auto-issue الذري بعد اختيار وسيلة الدفع؛ اختبارات هذا المسار والتزامن وno-stock وduplicate webhook تظل NOT RUN / DEFERRED حتى تفويض منفصل.
 - لا Build ولا KSP/Room schema generation ولا PowerShell parse/run ولا device validation ولا CI.
 - فشل أو غياب البيئة لا يُسجل فشلًا للكود؛ يسجل BLOCKED فقط عند وجود محاولة فعلية وسبب موثق.
 
