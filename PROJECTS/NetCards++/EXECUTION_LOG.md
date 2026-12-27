@@ -1391,3 +1391,8 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Backend branch head after code and test commits: 6c30b6de11100348c1d46c83edbfad15c89c7c57.
 - Test ID: NC-BE-STATUS-007, ACTIVE / NOT RUN; PACK-CRITICAL explicitly includes it and PACK-BACKEND/PACK-CONTRACT select it through existing patterns.
 - No tests, build, CI, D1 runtime, Worker runtime, deployment, or WhatsApp send executed. testsAuthorized=false remains unchanged.
+
+### TASK-0033 — Out-of-range provider timestamp normalization (source only; NOT RUN)
+- Fixed normalizeDeliveryStatus so finite but out-of-JavaScript-Date-range provider timestamps normalize to null rather than throwing RangeError and failing the whole Webhook request.
+- Added regression in backend/test/delivery_status.test.js for an out-of-range numeric timestamp. Test ID NC-BE-STATUS-008.
+- Backend PR #7 source head: e06554b6dd0bd33d7ea50bd0be897d4ddc1bad40. Test source added; NOT RUN. No runtime checks.
