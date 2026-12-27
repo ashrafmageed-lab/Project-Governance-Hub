@@ -69,3 +69,10 @@
 - النطاق: T01 npm run check؛ T02 npm test؛ T03 npm run test:concurrency؛ T04 npm run test:queue؛ T05 npm run test:retry؛ T06 npm run test:operations على SHA 2d66d329516f20a7df0492217629472955b7e865 فقط.
 - القيود: بيئة عمل مستقلة وHEAD مطابق قبل/بعد؛ لا تعديل أثناء الجولة؛ لا npm install/ci؛ لا GitHub Actions أو CircleCI؛ لا Commit/Push/Merge/Deploy؛ لا D1 أو Cron أو رسائل WhatsApp حقيقية.
 - حالة التنفيذ: BLOCKED / NOT RUN في جلسة ChatGPT الحالية لعدم توفر checkout أو جسر تنفيذ للأوامر على جهاز Windows. يلزم تنفيذها محليًا وتقديم سجل النتائج والأدلة.
+
+
+## APR-0012 — PR #7 WhatsApp auto-issue random whole-card selection
+- Date: 2026-12-27.
+- الحالة: APPROVED (implementation and regression-test authoring only).
+- النطاق: في نفس فرع PR #7 الحالي، تغيير اختيار الكارت داخل `backend/src/conversation_transaction.js::commitConversationEvent` من FIFO إلى `ORDER BY RANDOM()` مع الحفاظ على الحجز الذري وتحديث/ربط سجل واحد بواسطة card ID؛ وإضافة regression داخل `backend/test/webhook_idempotency_integration.test.js` لمسار WhatsApp auto-issue الفعلي للتحقق من عشوائية الاستعلام وترابط ID وusername وciphertext وplan والحالة والطلب.
+- لا تشمل الموافقة تشغيل أي اختبار أو build أو تثبيت حزم أو CI أو عمليات D1 أو تفعيل Cron أو إرسال WhatsApp حقيقي أو merge أو deploy. أي اختبار لاحق يحتاج تفويضًا مستقلًا مربوطًا بـCommit SHA محدد.
