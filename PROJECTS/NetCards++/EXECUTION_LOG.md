@@ -1444,3 +1444,13 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Android already has CardEntity.plan, but feature spec blocks Android plan changes until the backup/restore exact-SHA, Room schema, and physical-device SAF/Drive gate closes. Existing default categories are preserved; do not turn 5/10GB into separate categories.
 - DEC-0009 / APR-0014 resolves payment behavior: allowed payment-method declaration triggers automatic issue but is not proof of settlement.
 - No implementation performed because the feature's documented gates remain open. No tests/build/CI/PowerShell/device/D1/send actions.
+
+ 
+### TASK-0041 — Android verification helper integrity repair (2026-12-27; source-only)
+- Inspected scripts/verify-room-v2-backup-v3.ps1 at Android PR #3 branch head before repair.
+- Confirmed 364 lines with a complete duplicate second body starting after the first exit 0; duplicate body hard-coded stale SHA fefbd9ed6913ec48a5f3bffc7a660ffe1f173d13.
+- Removed the duplicate; repaired EvidenceRoot containment detection to use normalized platform directory separators and a canonical root prefix. Default evidence directory now uses a normalized child path.
+- New Android source head: 9831876a8ab04e560deb8bc9b2f7a635dc9f70a3.
+- Source inspection confirms one parameter block, one ExpectedCommitSha assignment from the required parameter, no stale hard-coded SHA, one terminal exit 0, and the corrected path guard.
+- No PowerShell execution, parser check, Gradle/KSP, Android tests, build, device check, CI, or runtime validation. All remain NOT RUN / NOT AUTHORIZED.
+
