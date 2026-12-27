@@ -44,3 +44,13 @@
 - Repository state after the batch: same tested SHA; clean working tree; detached HEAD; no test-time source edits, package installation, CI, PR, merge, or deployment.
 - Evidence status: operator-reported logs, stdout/stderr, metadata, pre/post snapshots, and summary are present in the stated local evidence directory; not independently downloaded or inspected in Governance Hub.
 - Scope limitation: these results validate only the six listed Backend checks on the stated SHA/environment. They do not establish Android validation, production readiness, full WhatsApp end-to-end behavior, or closure of all Backend risks.
+
+
+## TEST-0007 — PR #7 current Backend candidate
+- Component: NC-BACKEND.
+- PR: [#7](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), Draft/open/unmerged.
+- Branch: `feat/backend-reconcile-gravity-2026-12-26`.
+- Current head observed during read-only repository review: `fc6b0078529ee13f07e7ab377212afa727d0d8f9`.
+- Status: NOT RUN / VERIFICATION PENDING.
+- Important scope distinction: TEST-0006 PASS 6/6 at `924b3b1ae11187cb7792dc3c81b417edaa47995e` does not validate the later PR #7 changes.
+- Next gate: owner authorization to fetch/checkout this exact SHA in the dedicated test directory, then run an explicitly approved test batch and preserve separate evidence.
