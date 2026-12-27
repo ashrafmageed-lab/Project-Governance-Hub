@@ -99,3 +99,5 @@
 - Added authenticated event-specific recovery for FAILED message.text events with conversation_required=1 and conversation_committed=0, matching payload hash, no order/outbox/audit side effects, and no later/unknown session event. Uses the existing fenced conversation commit transaction; attempt limit five; no outbound send.
 - Added NC-BE-WEBHOOK-RECOVERY-001/002 to webhook integration source and critical pack. Source only / NOT RUN.
 - Still quarantined: FAILED non-conversation callbacks other than delivery-status reconciliation, legacy RECEIVED, legacy PROCESSING without leases, and all ambiguous outbound sends. No generic replay endpoint.
+
+- TASK-0034 follow-up: recovery additionally refuses when any later PROCESSED conversation event exists for the same customer, including events that did not advance the session pointer. NC-BE-WEBHOOK-RECOVERY-003 added; NOT RUN.
