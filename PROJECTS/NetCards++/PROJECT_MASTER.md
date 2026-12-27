@@ -37,7 +37,7 @@
 - Android PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/NetCards/pull/3), branch `android/room-v2-backup-v3`, head `d0a4abdfe5bf42d99f95d927c8a07c56fe5af3dd`.
 - Backend PR #7: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/netcards-whatsapp-automation/pull/7), branch `feat/backend-reconcile-gravity-2026-12-26`, head `4cf69d543ca5f519d26f74f7d4a5dd2eccc3322c`.
 - Governance PR #3: [Draft / Open / Unmerged](https://github.com/ashrafmageed-lab/Project-Governance-Hub/pull/3); هذه التحديثات نفسها ما زالت على فرع المراجعة.
-- آخر تفويض عمل: APR-0012 يسمح باستكمال مراجعة وتعديلات المصدر والتوثيق، ويستثني صراحة الاختبارات والبناء وCI والتحقق التنفيذي.
+- آخر تفويض للمصدر: APR-0012 يسمح بمواصلة تعديلات المصدر والتوثيق، ويستثني الاختبارات والبناء وCI والتحقق التنفيذي. APR-0013 يجيز توحيد وتنظيف وثائق الحوكمة ودمج المهارات فقط.
 - كل التعديلات المصدرية الأخيرة: CODED / VERIFICATION PENDING؛ لا يوجد PASS جديد.
 - لا دمج، ولا نشر، ولا تشغيل D1 حي، ولا رسائل WhatsApp حقيقية، ولا خدمة مدفوعة.
 
