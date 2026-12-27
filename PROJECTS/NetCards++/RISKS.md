@@ -20,8 +20,8 @@
 
 ## RISK-0004 — Outbound dispatcher trigger
 - Component: NC-BACKEND
-- Status: OPEN (reported)
-- الوصف: لم يثبت وجود trigger تلقائي موثوق للطابور.
+- Status: OPEN / SCHEDULED HANDLER CODED, NOT ACTIVATED.
+- الوصف: يوجد الآن Worker `scheduled()` ومعالج bounded dispatcher، لكن `wrangler.toml.example` يبقي Cron معلّقًا، كما أن `WHATSAPP_SEND_ENABLED` و`OUTBOUND_DISPATCH_ENABLED` مضبوطتان على false. لا يوجد تشغيل تلقائي فعلي مثبت، ولا يجوز تفعيل Cron أو الإرسال دون موافقة المالك واختبار staging.
 
 ## RISK-0005 — Test evidence gap
 - Components: NC-ANDROID and NC-BACKEND.
@@ -39,12 +39,12 @@
 
 
 
-## RISK-0007 — Random whole-card selection verification
+## RISK-0007 — Random whole-card selection across every issuance path
 - Component: NC-BACKEND.
-- Status: OPEN / CODE CHANGED / VERIFICATION PENDING.
-- The pre-repair `reserveCard` query selected the oldest AVAILABLE card using FIFO ordering, conflicting with the owner's approved random whole-record selection requirement.
-- PR #7 now uses `ORDER BY RANDOM()` while updating and linking one card row by its stable ID. A regression asserts the random SQL clause and verifies the selected card's username, ciphertext, plan, and ID remain from the same row.
-- No tests have run on the changed SHA. Keep open until exact-SHA regression and relevant D1 concurrency behavior are validated.
+- Status: OPEN / PARTIALLY ADDRESSED; CUSTOMER PATH HAS A CONFIRMED FIFO DEFECT.
+- `orders.js::reserveCard` uses `ORDER BY RANDOM()` and its regression verifies the selected card ID, username, ciphertext, and plan remain linked to the same stored row. TEST-0013 passed on the exact PR #7 SHA and the evidence archive was inspected.
+- However, the actual WhatsApp self-service issuance path in `conversation_transaction.js::commitConversationEvent` independently selects the card using `ORDER BY cards.created_at ASC, cards.id ASC` (FIFO). This is the path reached after a customer declares a payment method and triggers `plan.autoIssue`.
+- Therefore the random-selection requirement is not satisfied end-to-end. The existing random-selection test covers `reserveCard` only; it does not assert the WhatsApp auto-issue query. The customer issuance path needs a narrowly scoped source fix and a regression that exercises the actual auto-issue transaction while checking all fields stay tied to the chosen card ID. No fix is authorized or applied in this review.
 
 
 ## RISK-0008 — Webhook async error boundary and D1 test harness fidelity
@@ -62,3 +62,30 @@
 - Owner authorized a test-only correction. Commit 2d66d329516f20a7df0492217629472955b7e865 adds the Bearer header to that invalid-status request and preserves the separate unauthenticated 401 assertion. No production code changed.
 - TEST-0013 at SHA 2d66d329516f20a7df0492217629472955b7e865 is NOT RUN. Keep this risk open until the exact-SHA test batch passes and the evidence is reviewed. Do not weaken production authentication.
 
+
+
+## RISK-0010 — Customer image and outside-window template delivery incomplete
+- Component: NC-BACKEND / WhatsApp.
+- Status: OPEN / PARTIALLY CODED.
+- Auto-issuance creates both CUSTOMER_TEXT and CUSTOMER_IMAGE rows, but `listDueOutboundTextMessageIds` selects only `kind = 'CUSTOMER_TEXT'`; `runScheduledOutbound` only invokes text composition and dispatch. No image media resolver/dispatch path is wired, so CUSTOMER_IMAGE remains pending.
+- The 24-hour customer service-window filter excludes messages for older customer activity. A template payload builder exists, but the scheduler has no due-template selection, template name/language configuration, template parameter composition, or template send branch. Outside-window delivery therefore remains pending rather than being sent via an approved template.
+- Do not claim the requested image+text customer delivery cycle is complete. Keep outbound flags and Cron disabled until the media/template policies and tests are completed and the owner authorizes staging.
+
+## RISK-0011 — Android inventory ingestion and card encryption lifecycle missing
+- Component: NC-ANDROID / NC-BACKEND / Database.
+- Status: OPEN / DESIGN AND CRYPTO PRIMITIVES ONLY.
+- Current PR #7 Worker routes do not expose an Android inventory sync/ingestion endpoint. `encryptCardPassword` exists as a primitive, but the production Worker imports the decryptor only; no production card ingestion path invokes encryption or establishes ciphertext/key lineage for imported Android cards.
+- Stable cross-installation card UUIDs, authenticated/versioned idempotent sync, outbox/revision/conflict/tombstone handling, Backend encrypt-on-ingest using card UUID as AES-GCM AAD, and acknowledgement before cards become AVAILABLE remain unimplemented/unverified.
+- Do not populate production D1 stock manually as a substitute for the approved Android-to-Backend ownership model. No card should become eligible for WhatsApp issuance until its identity and encrypted credential are validated and acknowledged.
+
+## RISK-0012 — Delivery status can regress from FAILED to SENT
+- Component: NC-BACKEND / WhatsApp Webhooks.
+- Status: OPEN / SOURCE DEFECT IDENTIFIED; NOT TESTED.
+- Both `applyDeliveryStatus` in `backend/src/delivery_status.js` and the admin reconciliation update in `backend/src/index.js` permit a later-arriving SENT event to set an outbound row currently marked FAILED back to SENT (the SENT branch excludes DELIVERED and READ, but not FAILED).
+- This can misrepresent the final delivery state when provider status events arrive out of order. Review the desired status transition lattice and add regression coverage for FAILED followed by stale SENT, while preserving legitimate monotonic upgrades to DELIVERED/READ. No code change or test execution was performed.
+
+## RISK-0013 — Administrative notification path is not connected
+- Component: NC-BACKEND / Operations.
+- Status: OPEN / COMPOSER ONLY.
+- `composeAdminNotificationContent` and an ADMIN_NOTIFICATION branch exist in the dispatcher, but `OUTBOUND_KINDS` in `backend/src/outbound.js` accepts only CUSTOMER_TEXT and CUSTOMER_IMAGE, and the issuance transaction enqueues only customer text/image rows. No admin recipient/configuration or issuance notification enqueue path was found in the reviewed PR files.
+- The expected management notification containing customer number, issued card reference/credentials, payment-method declaration, and delivery status is not established. Define a secure recipient contract and redact operational logs; never confuse a payment-method declaration with settlement.
