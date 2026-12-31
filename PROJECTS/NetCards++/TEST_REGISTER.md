@@ -1273,3 +1273,21 @@ No test source, selector, pack command, or test result was changed by registerin
 
 - These IDs are canonical only in this register. They are not claimed implemented or passed. Do not substitute Robolectric for the physical SAF/Drive/device gates.
 - NC-AND-AUTH-013..017 are excluded; no PIN test was repeated.
+
+
+## TASK-0054 — Android Replace-mode transactional rollback regression (2026-12-31)
+
+| Test ID | Layer / Component | Responsibility | Traceability | Lifecycle |
+|---|---|---|---|---|
+| NC-AND-IMPORT-REPLACE-001 | Android / Room / Import / Transaction | `CardsDaoRobolectricTest.replaceAvailableCardsBatch_rollsBackWhenInsertFails` forces an insert failure during Replace-mode and verifies the Room transaction rolls back: prior AVAILABLE inventory is restored, prior ISSUED inventory remains untouched, and newly inserted rows do not remain. | TASK-0054 / Replace-mode atomicity | PASS — targeted JUnit execution; broader DAO suite NOT RUN |
+
+- Test execution date: 2026-12-31.
+- Android worktree: `C:\Users\ashra\Documents\Codex\NetCardsPP\NetCards_PR2_Task4`.
+- Repository base SHA: `7032886170582bc0a4b9f748d14ce508054dd58e`. The tested worktree contained local, uncommitted changes; therefore this result is tied to that local worktree state and is NOT a committed/pushed Git SHA.
+- Changed source/test paths in the tested worktree: `app/src/main/java/com/example/cardsmanager/data/CardsDao.kt`, `app/src/main/java/com/example/cardsmanager/data/CardsRepository.kt`, `app/src/test/java/com/example/cardsmanager/data/CardsDaoRobolectricTest.kt`.
+- Toolchain reported by the local preflight: Gradle 9.3.1, JDK 21.0.11, Android SDK Platform 36.1 and Build Tools 36.0.0.
+- Targeted command: `gradle -p <worktree> --no-daemon --max-workers=1 -Dorg.gradle.jvmargs="-Xmx1536m -Dfile.encoding=UTF-8" -Dorg.gradle.configuration-cache=false --console=plain :app:testDebugUnitTest --tests com.example.cardsmanager.data.CardsDaoRobolectricTest.replaceAvailableCardsBatch_rollsBackWhenInsertFails`.
+- Gradle task result: `BUILD SUCCESSFUL`, exit code 0; 38 actionable tasks (20 executed, 18 from cache); reported task duration 13m 34s.
+- JUnit evidence: `app/build/test-results/testDebugUnitTest/TEST-com.example.cardsmanager.data.CardsDaoRobolectricTest.xml`; suite reports tests=1, skipped=0, failures=0, errors=0; testcase name exactly matches the target above; testcase time 36.083s. HTML report exists at `app/build/reports/tests/testDebugUnitTest/index.html`.
+- Scope limitation: this proves only the named rollback regression on the described local worktree state. The complete `CardsDaoRobolectricTest` class, other Android tests, full build/APK, backup/restore, migration, device behavior and final pre-install audit are NOT RUN / NOT VERIFIED by this result.
+- No commit, push, PR update, merge, deployment, production data access or WhatsApp send was performed. No source SHA for the uncommitted diff is claimed.
