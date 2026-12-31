@@ -171,3 +171,16 @@
 - الممنوع: أي تعديل في مصدر Android أو Backend أو الاختبارات أو migrations أو الإعدادات؛ تشغيل اختبارات أو Build أو KSP أو PowerShell أو CI أو Runtime؛ الوصول إلى D1 أو قراءة سجلات/كروت فعلية؛ اختبار جهاز؛ تغيير branch أو SHA أو حالة PR؛ الدمج أو النشر أو تفعيل Cron أو إرسال WhatsApp حقيقي أو استخدام خدمة مدفوعة.
 - لا يغير هذا التفويض ترتيب مراحل المواصفة `BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md` ولا يغلق بوابة Android backup/restore/schema/physical-device أو بوابات مزامنة الملكية والأمان. تبقى APR-0012 وAPR-0016 وAPR-0018 وبقية الدستور نافذة.
 - نتيجة هذه المراجعة لا تُعد اختبارًا ناجحًا ولا إثباتًا تشغيليًا؛ أي تنفيذ لاحق يحتاج تفويضًا مستقلًا بعد إغلاق البوابات أو قرار مالك صريح يغير ترتيبها بعد عرض المخاطر.
+
+
+## APR-0021 — تفويض تشغيل جميع اختبارات CardsDaoRobolectricTest في Worktree TASK-0054
+- الحالة: APPROVED / SCOPED TEST EXECUTION ONLY.
+- التاريخ: 2026-12-31.
+- موافقة المالك: «موافق على تفويض تشغيل جميع اختبارات `CardsDaoRobolectricTest` في Worktree الحالي: `NetCards_PR2_Task4`».
+- النطاق الدقيق: تشغيل جميع الاختبارات الموجودة في كلاس `com.example.cardsmanager.data.CardsDaoRobolectricTest` فقط، في Worktree المحلي `C:\Users\ashra\Documents\Codex\NetCardsPP\NetCards_PR2_Task4` وعلى حالته الحالية بعد إعادة التحقق من الفرع والـHEAD والـdiff.
+- أمر Gradle المسموح: `:app:testDebugUnitTest --tests com.example.cardsmanager.data.CardsDaoRobolectricTest` مع إعدادات البيئة المحافظة الموثقة في TASK-0054 (Gradle 9.3.1، JDK 21.0.11، عامل واحد، `-Xmx1536m`، configuration cache disabled).
+- المخرجات المطلوبة: exit code، نتيجة Gradle، JUnit XML لكل suite متأثر، عدد tests/skipped/failures/errors، أسماء الاختبارات، وتقرير HTML إن وجد. تُحفظ الأدلة خارج ملفات المصدر ولا تُعدّل ملفات التطبيق لأجل الاختبار.
+- الشروط: لا تعديل مصدر، لا تعديل اختبارات، لا تغيير إعدادات Gradle أو Git، لا تشغيل أي Test class آخر أو testDebugUnitTest كامل، لا Build/APK إضافي، لا CI/GitHub Actions/CircleCI، ولا اختبارات جهاز أو Backup/Restore.
+- المحظورات: لا Commit أو Push أو PR update أو Merge أو تغيير فرع/SHA أو reset/clean/stash/checkout أو حذف ملفات أو بيانات. لا إرسال WhatsApp أو D1 حي أو نشر.
+- حدود الإثبات: التفويض لا يعني نجاح الاختبارات؛ كل نتيجة تصنف حسب JUnit الفعلي. إذا تغيرت الملفات أو الفرع/HEAD عن الحالة الموثقة، يتوقف التنفيذ وتُطلب مراجعة جديدة.
+- لا يوسع هذا الاستثناء صلاحيات APR-0012 العامة، ولا يجيز أي اختبار خارج الكلاس المحدد.
