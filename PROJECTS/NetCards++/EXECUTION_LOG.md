@@ -1760,3 +1760,26 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Evidence supports the tested failure-injection rollback scenario only. The complete DAO test class, other Android tests, full build/APK, backup/restore, Room migration, physical-device behavior and final pre-install audit remain NOT RUN / NOT VERIFIED.
 - No Android source commit/push, PR update, merge, deployment, production data access or WhatsApp send occurred. No broader completion or merge approval is inferred.
 - Governance documentation update: TEST_REGISTER.md appended first; this execution entry is being recorded in the same governance branch. Post-write fetch verification completed: both TASK-0054 entries were re-fetched from this branch and their content/blob SHAs confirmed.
+
+
+## TASK-0055 — Android CardsDaoRobolectricTest class execution (2026-12-31)
+
+### Pre-step authorization and preflight
+- Re-read APR-0022 from APPROVALS.md on the active Governance Hub branch. It authorizes only the complete `com.example.cardsmanager.data.CardsDaoRobolectricTest` class in the named Worktree, with the exact base SHA and three-file local diff.
+- User-provided PowerShell output confirms preflight PASS: HEAD `7032886170582bc0a4b9f748d14ce508054dd58e`, Detached HEAD, and exactly the three authorized modified paths (`CardsDao.kt`, `CardsRepository.kt`, `CardsDaoRobolectricTest.kt`). The LF/CRLF warning was informational; it did not alter the reported file set.
+- Worktree: `C:\\Users\\ashra\\Documents\\Codex\\NetCardsPP\\NetCards_PR2_Task4`.
+
+### Execution evidence
+- Authorized Gradle target only: `:app:testDebugUnitTest --tests com.example.cardsmanager.data.CardsDaoRobolectricTest`.
+- Environment: Gradle 9.3.1; JDK 21.0.11; Android SDK Platform 36.1 / Build Tools 36.0.0 as reported in the prior preflight; one Gradle worker; `-Xmx1536m`.
+- Gradle output: `BUILD SUCCESSFUL in 3m 28s`; 38 actionable tasks (1 executed, 37 up-to-date); `TEST_EXIT_CODE=0`.
+- JUnit XML was independently inspected by the user from `app/build/test-results/testDebugUnitTest/TEST-com.example.cardsmanager.data.CardsDaoRobolectricTest.xml`; report last-write time 2026-12-31 09:15:23; suite tests=9, skipped=0, failures=0, errors=0, time=36.619 seconds. HTML report exists at `app/build/reports/tests/testDebugUnitTest/index.html`.
+- All nine named testcases reported PASS: `softDelete_movesCardToTrashAndRestoresIt`; `cascadeDelete_deletesAllCardsInCategory`; `replaceAvailableCardsBatch_rollsBackWhenInsertFails`; `undoDispense_restoresCardToAvailable`; `restoreBackupData_rollsBackAllChangesWhenCategoryReferenceIsInvalid`; `emptyTrash_permanentlyDeletesOnlyTrashCards`; `uniqueConstraint_skipsDuplicateUsernameInSameCategoryCaseInsensitive`; `atomicDispense_marksCardAsIssuedAndSetsTimestamp`; `restoreBackupData_remapsCategoryIdsAndImportsCards`.
+- The previously recorded `NC-AND-IMPORT-REPLACE-001` rollback regression is included in this nine-test class run and remains PASS; no new Test ID was necessary.
+
+### Result, limits, and actions not taken
+- Classification: PASS — 9/9 tests in `CardsDaoRobolectricTest`, zero skipped, zero failures, zero errors.
+- This result applies to the authorized base commit plus exactly three local uncommitted source/test changes. It is not a test result for a committed SHA, pushed branch, or PR.
+- No other test class or full test suite was run. Full app build/APK, Room migration, complete backup/restore workflows, physical-device behavior, integration, and final pre-install audit remain NOT RUN / NOT VERIFIED.
+- No source or test edits were made during this execution; no Git state change, commit, push, PR update, merge, CI, device, D1, WhatsApp, or deployment operation occurred.
+- Next permissible action: review the local source diff and its surrounding import/Replace-mode call path under a separately checked scope; do not infer broader completion from this class-level test pass.
