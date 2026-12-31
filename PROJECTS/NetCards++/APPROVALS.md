@@ -21,8 +21,6 @@
 - الحالة: PENDING
 - لا توجد موافقة.
 
-
-
 ## APR-0006 — اعتماد خطة استكمال NetCards++ وحماية فرع Gravity
 - الحالة: APPROVED
 - التاريخ: 2026-12-26
@@ -45,7 +43,6 @@
 - Allowed: read existing governance records and source snapshots; define remediation order, dependencies, acceptance criteria, owner decisions, and deferred test coverage; update Governance Hub planning records.
 - Not allowed by this approval: changing Android or Backend source, tests, schemas, migrations, runtime configuration, branches or PR metadata; running tests/builds/CI; changing deployed services or D1; sending WhatsApp messages; merging PRs; production deployment; enabling real customer fulfillment; paid services.
 - Any implementation stage, test execution, business-policy choice, destructive action, merge, or deployment requires its own explicit authorization under the project constitution.
-
 
 ## APR-0009 — Phase 4 first Android inventory-integrity wave
 - Status: APPROVED / LIMITED IMPLEMENTATION SCOPE
@@ -74,7 +71,6 @@
 - قيود غير مشمولة: لا دمج، لا نشر، لا تغيير Backend/D1/WhatsApp، لا رسائل حقيقية، لا خدمات مدفوعة، ولا تغيير أو حذف بيانات فعلية.
 - بوابة إلزامية قبل إصدار تحديث لمخزون قائم: إنشاء نسخة احتياطية محمولة مشفرة والتحقق من استعادتها، ثم تشغيل اختبارات الترحيل والاستعادة على SHA محدد ومراجعة schema وتجربة جهاز فعلي. لا تعتبر كتابة الكود إثباتًا لسلامة الترحيل.
 
-
 ## APR-0012 — تفويض استكمال الأعمال المتبقية مع استثناء الاختبارات
 - الحالة: APPROVED / CONTINUOUS SOURCE-WORK AUTHORIZATION
 - التاريخ: 2026-12-27.
@@ -84,7 +80,6 @@
 - لا تُفسر هذه الموافقة على أنها اعتماد لسياسة تحصيل الأموال، أو كشف كلمات المرور لمستلم إداري، أو اختيار/تدوير مفاتيح إنتاجية، أو تفعيل إرسال حقيقي، أو نشر إنتاجي، أو تغيير D1 الحي، أو شراء خدمة مدفوعة. تظل هذه القرارات خاضعة لشروط الدستور وبوابات السلامة.
 - لا دمج أو إغلاق PRs أو حذف/إعادة كتابة فروع؛ تبقى التغييرات مفتوحة وغير معتمدة حتى اكتمال الاختبارات والمراجعة.
 
-
 ## APR-0013 — توحيد وتنظيف توثيق الحوكمة ودمج مهارات المشروع
 - الحالة: APPROVED / DOCUMENTATION-ONLY SCOPE
 - التاريخ: 2026-12-27.
@@ -93,7 +88,6 @@
 - حدود التنفيذ: لا حذف لملفات أو بيانات ذات محتوى فريد؛ لا تعديل في Android أو Backend خلال هذا الاعتماد؛ لا تشغيل اختبارات أو بناء أو CI أو PowerShell أو فحوص Runtime؛ لا دمج أو نشر.
 - المخرجات: ملفات حوكمة مختصرة حسب وظيفة كل ملف، إحالات بدل تكرار التفاصيل، تسوية معرفات المخاطر المكررة مع جدول aliases، مشغّل اختبارات fail-closed حتى تفويض منفصل، ومرجع مهارات واحد في ENGINEERING_TEAM.md.
 - الحالة النهائية لا تعتمد صحة كود التطبيقات ولا نتائج الاختبارات؛ تبقى كل التحققات التنفيذية NOT RUN.
-
 
 ## APR-0014 — اعتماد الصرف التلقائي بعد إقرار وسيلة الدفع
 - الحالة: APPROVED / BUSINESS-POLICY DECISION
@@ -120,7 +114,6 @@
 - لا تُنشأ نسخ موازية للوثائق الخمس التي أُعدت محليًا؛ يُدمج محتواها في الملفات المالكة القائمة وفق قاعدة Single Source of Truth.
 - لا توسع هذه الموافقة صلاحية تشغيل الاختبارات أو البناء أو CI؛ يظل استثناء APR-0012 نافذًا حتى موافقة منفصلة. ولا تشمل الدمج أو النشر أو الرسائل الحقيقية أو D1 الإنتاجي أو الخدمات المدفوعة أو إعادة كتابة تاريخ Git.
 
-
 ## APR-0017 — تفويض محدود لاختبارات PIN وAndroid Keystore في TASK-0049
 - الحالة: APPROVED / SCOPED TEST EXECUTION ONLY
 - التاريخ: 2026-12-27.
@@ -137,7 +130,6 @@
 - لا تشمل الموافقة تعديل المصدر أو تغيير إعدادات التشغيل أو دمج PR أو تغيير حالته أو نشر التطبيق أو إرسال WhatsApp أو تعديل بيانات المالك.
 - تبقى جميع القيود الأخرى في APR-0012 وAPR-0016 نافذة خارج هذا الاستثناء المحدد.
 
-
 ## APR-0018 — تفويض محدود لاختبارات سلامة بيانات Android والنسخ الاحتياطي والاستعادة
 - الحالة: APPROVED / SCOPED TEST EXECUTION ONLY; execution currently BLOCKED by environment.
 - التاريخ: 2026-12-27.
@@ -150,7 +142,6 @@
 - إذا تعذر توفير Gradle/Android SDK وجهاز فعلي/بيانات اختبار معزولة، تسجل الاختبارات BLOCKED / NOT RUN. لا يُستبدل اختبار الجهاز الحقيقي بمحاكاة أو اختبار وحدة غير مكافئ.
 - تبقى APR-0012 وAPR-0016 نافذتين خارج هذا الاستثناء المحدد. هذه الموافقة لا تغلق بوابة سلامة البيانات؛ الإغلاق يتطلب الأدلة المحددة والمراجعة المستقلة.
 
-
 ## APR-0019 — اعتماد مسودة مهمة إصلاح Backend للمبنى البحري وبدء مرحلة المراجعة المصدرية
 - الحالة: APPROVED / SOURCE-REVIEW-ONLY START; IMPLEMENTATION REMAINS GATED.
 - التاريخ: 2026-12-27.
@@ -159,7 +150,6 @@
 - لا توسع هذه الموافقة بوابة الميزة القائمة: FEATURE_SPECS/BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md يحدد المرحلة A للمواصفات والمراجعة المصدرية فقط، ويمنع تعديل Android/Backend source قبل إغلاق بوابة Android backup/restore/schema/physical-device، كما يشترط جاهزية Android plan data وإغلاق متطلبات المزامنة الآمنة قبل تنفيذ Backend.
 - لا تسمح هذه الموافقة بتشغيل اختبارات أو Build أو CI أو PowerShell أو Runtime checks أو D1 حي أو WhatsApp sends أو Cron أو نشر أو دمج أو خدمات مدفوعة. APR-0012 وAPR-0016 وبقية الدستور تظل نافذة.
 - أي بدء لاحق لتعديل Backend source يتطلب أولًا إثبات إغلاق البوابة السابقة أو قرار مالك صريح مستقل يغير ترتيبها بعد عرض المخاطر والآثار؛ لا يُستنتج ذلك من اعتماد المسودة الحالية.
-
 
 ## APR-0020 — مراجعة جاهزية Android والمزامنة قبل ميزة المبنى البحري
 - الحالة: APPROVED / SOURCE-ONLY READINESS REVIEW.
@@ -172,15 +162,29 @@
 - لا يغير هذا التفويض ترتيب مراحل المواصفة `BUILDING_ALBAHRI_RANDOM_PLAN_SELECTION.md` ولا يغلق بوابة Android backup/restore/schema/physical-device أو بوابات مزامنة الملكية والأمان. تبقى APR-0012 وAPR-0016 وAPR-0018 وبقية الدستور نافذة.
 - نتيجة هذه المراجعة لا تُعد اختبارًا ناجحًا ولا إثباتًا تشغيليًا؛ أي تنفيذ لاحق يحتاج تفويضًا مستقلًا بعد إغلاق البوابات أو قرار مالك صريح يغير ترتيبها بعد عرض المخاطر.
 
-
 ## APR-0021 — تفويض تشغيل جميع اختبارات CardsDaoRobolectricTest في Worktree TASK-0054
 - الحالة: APPROVED / SCOPED TEST EXECUTION ONLY.
 - التاريخ: 2026-12-31.
 - موافقة المالك: «موافق على تفويض تشغيل جميع اختبارات `CardsDaoRobolectricTest` في Worktree الحالي: `NetCards_PR2_Task4`».
-- النطاق الدقيق: تشغيل جميع الاختبارات الموجودة في كلاس `com.example.cardsmanager.data.CardsDaoRobolectricTest` فقط، في Worktree المحلي `C:\Users\ashra\Documents\Codex\NetCardsPP\NetCards_PR2_Task4` وعلى حالته الحالية بعد إعادة التحقق من الفرع والـHEAD والـdiff.
+- النطاق الدقيق: تشغيل جميع الاختبارات الموجودة في كلاس `com.example.cardsmanager.data.CardsDaoRobolectricTest` فقط، في Worktree المحلي `C:\\Users\\ashra\\Documents\\Codex\\NetCardsPP\\NetCards_PR2_Task4` وعلى حالته الحالية بعد إعادة التحقق من الفرع والـHEAD والـdiff.
 - أمر Gradle المسموح: `:app:testDebugUnitTest --tests com.example.cardsmanager.data.CardsDaoRobolectricTest` مع إعدادات البيئة المحافظة الموثقة في TASK-0054 (Gradle 9.3.1، JDK 21.0.11، عامل واحد، `-Xmx1536m`، configuration cache disabled).
 - المخرجات المطلوبة: exit code، نتيجة Gradle، JUnit XML لكل suite متأثر، عدد tests/skipped/failures/errors، أسماء الاختبارات، وتقرير HTML إن وجد. تُحفظ الأدلة خارج ملفات المصدر ولا تُعدّل ملفات التطبيق لأجل الاختبار.
 - الشروط: لا تعديل مصدر، لا تعديل اختبارات، لا تغيير إعدادات Gradle أو Git، لا تشغيل أي Test class آخر أو testDebugUnitTest كامل، لا Build/APK إضافي، لا CI/GitHub Actions/CircleCI، ولا اختبارات جهاز أو Backup/Restore.
 - المحظورات: لا Commit أو Push أو PR update أو Merge أو تغيير فرع/SHA أو reset/clean/stash/checkout أو حذف ملفات أو بيانات. لا إرسال WhatsApp أو D1 حي أو نشر.
 - حدود الإثبات: التفويض لا يعني نجاح الاختبارات؛ كل نتيجة تصنف حسب JUnit الفعلي. إذا تغيرت الملفات أو الفرع/HEAD عن الحالة الموثقة، يتوقف التنفيذ وتُطلب مراجعة جديدة.
 - لا يوسع هذا الاستثناء صلاحيات APR-0012 العامة، ولا يجيز أي اختبار خارج الكلاس المحدد.
+
+## APR-0022 — استثناء Detached HEAD لتشغيل مجموعة CardsDaoRobolectricTest في TASK-0054
+- الحالة: APPROVED / SCOPED TEST EXECUTION ONLY.
+- التاريخ: 2026-12-31.
+- موافقة المالك: «تعتمد»؛ اعتماد المسار الهندسي الأول: الإبقاء على Worktree الحالي في حالة Detached HEAD دون أي تغيير في Git، مع استثناء شرط اسم الفرع الوارد في APR-0021.
+- SHA الأساسي المعتمد: `7032886170582bc0a4b9f748d14ce508054dd58e`.
+- Worktree الحصري: `C:\\Users\\ashra\\Documents\\Codex\\NetCardsPP\\NetCards_PR2_Task4`.
+- الحالة المسموح بها: Detached HEAD على SHA الأساسي أعلاه، مع التعديلات المحلية الثلاثة التي سبق التحقق منها فقط:
+  - `app/src/main/java/com/example/cardsmanager/data/CardsDao.kt`
+  - `app/src/main/java/com/example/cardsmanager/data/CardsRepository.kt`
+  - `app/src/test/java/com/example/cardsmanager/data/CardsDaoRobolectricTest.kt`
+- التفويض: تشغيل جميع اختبارات `com.example.cardsmanager.data.CardsDaoRobolectricTest` فقط باستخدام أمر Gradle وإعدادات البيئة المحددة في APR-0021.
+- جميع قيود APR-0021 الأخرى تظل نافذة دون تغيير: لا تعديل مصدر/اختبارات/Gradle/Git؛ لا تشغيل أي Test class آخر أو testDebugUnitTest كامل؛ لا Build/APK إضافي أو CI أو اختبارات جهاز/Backup/Restore؛ لا Commit/Push/PR update/Merge؛ لا تغيير SHA أو Git state أو حذف ملفات/بيانات؛ ولا WhatsApp أو D1 حي أو نشر.
+- شرط التوقف: إذا تغير HEAD أو ظهرت/اختفت/تغيرت الملفات المعدلة الثلاثة أو تغير Worktree، يتوقف التنفيذ ويطلب تفويض جديد.
+- حدود الإثبات: هذه الموافقة تسمح بالتشغيل فقط ولا تفترض نجاح أي اختبار. يجب فحص JUnit XML الحديث وتوثيق النتائج الفعلية، مع بيان أن الاختبارات أجريت على commit الأساسي المذكور مع تعديلات محلية غير committed، لا على commit منشور.
