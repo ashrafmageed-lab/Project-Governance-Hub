@@ -1746,3 +1746,17 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - Confirmed source findings remain: Android plan is optional/free text in Add/import; backup code carries plan but generated Room schema and physical restore are unverified; Android sync client/uploader is absent and INTERNET permission is absent; Backend inventory GET is aggregate-only with no card-ingest route or device enrollment/revocation contract; Android Keystore AES-GCM BLOB is incompatible with Backend server-key-ring text envelope; field ownership, tombstones, conflict handling, idempotent batches and acknowledgements remain unresolved; actual D1 plan values/counts remain UNKNOWN and must not be guessed or normalized.
 - Baselines remain Android PR #3 HEAD `f384d7310b3f9ad43eb4f8cba21e1262532899a0` and Backend PR #7 HEAD `1348d80479b7d62ef1014f73d7bce9a58bff6e60`. Governance branch checkpoint before this append: `9a9a218d7168e1a9708badafeba0e67b50410de3`.
 - No application source, schema, test, test register status, or runtime state was changed. No tests/build/KSP/PowerShell/CI/device/D1/WhatsApp/Cron/deployment/merge action was performed. TASK-0053 remains SOURCE REVIEW COMPLETE; readiness gates remain OPEN / BLOCKED.
+
+
+## TASK-0054 — Android Replace-mode transactional rollback verification (2026-12-31)
+
+- Component: NC-ANDROID / Room / Import / QA.
+- Worktree: `C:\Users\ashra\Documents\Codex\NetCardsPP\NetCards_PR2_Task4`; repository base SHA: `7032886170582bc0a4b9f748d14ce508054dd58e`.
+- The tested worktree contained uncommitted local changes in exactly these reported paths: `CardsDao.kt`, `CardsRepository.kt`, and `CardsDaoRobolectricTest.kt` under `app/src/main` / `app/src/test`. No commit SHA exists for this local diff; do not describe the result as a committed branch/PR verification.
+- Executed the single targeted test `com.example.cardsmanager.data.CardsDaoRobolectricTest.replaceAvailableCardsBatch_rollsBackWhenInsertFails` with Gradle 9.3.1 and JDK 21.0.11, Android SDK Platform 36.1 / Build Tools 36.0.0, one Gradle worker and `-Xmx1536m`.
+- Gradle result: `BUILD SUCCESSFUL`, exit code 0; 38 actionable tasks (20 executed, 18 from cache); task run reported 13m 34s.
+- JUnit XML independently read from `app/build/test-results/testDebugUnitTest/TEST-com.example.cardsmanager.data.CardsDaoRobolectricTest.xml`: tests=1, skipped=0, failures=0, errors=0; exact testcase `replaceAvailableCardsBatch_rollsBackWhenInsertFails`; testcase time 36.083 seconds. HTML report existence confirmed at `app/build/reports/tests/testDebugUnitTest/index.html`.
+- Test responsibility and evidence are cataloged as `NC-AND-IMPORT-REPLACE-001` in TEST_REGISTER.md. Classification: PASS for this one targeted rollback regression on the local uncommitted worktree snapshot.
+- Evidence supports the tested failure-injection rollback scenario only. The complete DAO test class, other Android tests, full build/APK, backup/restore, Room migration, physical-device behavior and final pre-install audit remain NOT RUN / NOT VERIFIED.
+- No Android source commit/push, PR update, merge, deployment, production data access or WhatsApp send occurred. No broader completion or merge approval is inferred.
+- Governance documentation update: TEST_REGISTER.md appended first; this execution entry is being recorded in the same governance branch. Post-write fetch verification is required before marking documentation complete.
