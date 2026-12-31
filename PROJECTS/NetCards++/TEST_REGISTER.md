@@ -1291,3 +1291,25 @@ No test source, selector, pack command, or test result was changed by registerin
 - JUnit evidence: `app/build/test-results/testDebugUnitTest/TEST-com.example.cardsmanager.data.CardsDaoRobolectricTest.xml`; suite reports tests=1, skipped=0, failures=0, errors=0; testcase name exactly matches the target above; testcase time 36.083s. HTML report exists at `app/build/reports/tests/testDebugUnitTest/index.html`.
 - Scope limitation: this proves only the named rollback regression on the described local worktree state. The complete `CardsDaoRobolectricTest` class, other Android tests, full build/APK, backup/restore, migration, device behavior and final pre-install audit are NOT RUN / NOT VERIFIED by this result.
 - No commit, push, PR update, merge, deployment, production data access or WhatsApp send was performed. No source SHA for the uncommitted diff is claimed.
+
+
+## TASK-0055 — Android CardsDaoRobolectricTest class execution (2026-12-31)
+
+- Authorization: APR-0022, scoped execution of the complete `com.example.cardsmanager.data.CardsDaoRobolectricTest` class only.
+- Preflight: PASS. Worktree `C:\\Users\\ashra\\Documents\\Codex\\NetCardsPP\\NetCards_PR2_Task4`; Detached HEAD confirmed at base SHA `7032886170582bc0a4b9f748d14ce508054dd58e`; exactly the three authorized modified paths were present.
+- Gradle command target: `:app:testDebugUnitTest --tests com.example.cardsmanager.data.CardsDaoRobolectricTest`; Gradle 9.3.1, JDK 21.0.11, one worker, `-Xmx1536m`.
+- Gradle result: `BUILD SUCCESSFUL`, exit code 0, 38 actionable tasks (1 executed, 37 up-to-date), elapsed 3m 28s.
+- JUnit XML: `app/build/test-results/testDebugUnitTest/TEST-com.example.cardsmanager.data.CardsDaoRobolectricTest.xml`; last write time 2026-12-31 09:15:23; tests=9, skipped=0, failures=0, errors=0, suite time=36.619s. HTML report exists at `app/build/reports/tests/testDebugUnitTest/index.html`.
+- Individual test results (all PASS):
+  - `softDelete_movesCardToTrashAndRestoresIt` — 31.530s.
+  - `cascadeDelete_deletesAllCardsInCategory` — 0.582s.
+  - `replaceAvailableCardsBatch_rollsBackWhenInsertFails` — 0.944s.
+  - `undoDispense_restoresCardToAvailable` — 0.425s.
+  - `restoreBackupData_rollsBackAllChangesWhenCategoryReferenceIsInvalid` — 0.315s.
+  - `emptyTrash_permanentlyDeletesOnlyTrashCards` — 0.298s.
+  - `uniqueConstraint_skipsDuplicateUsernameInSameCategoryCaseInsensitive` — 0.434s.
+  - `atomicDispense_marksCardAsIssuedAndSetsTimestamp` — 0.335s.
+  - `restoreBackupData_remapsCategoryIdsAndImportsCards` — 0.358s.
+- Classification: PASS — all 9 tests in this one DAO test class. This does not establish that all Android tests, the complete application build/APK, migration, backup/restore end-to-end, device behavior, or final pre-install audit passed; those remain NOT RUN / NOT VERIFIED.
+- Evidence scope: the test execution used the approved base commit plus the three local uncommitted changes. No commit SHA exists for that diff; this is not a committed branch/PR verification.
+- No source, test, Gradle, or Git state was changed by this test run. No commit, push, PR update, merge, CI, device, D1, WhatsApp, or deployment action occurred.
