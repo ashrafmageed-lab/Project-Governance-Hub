@@ -1783,3 +1783,16 @@ Existing Backend blockers remain open: customer CONFIRM does not create/confirm 
 - No other test class or full test suite was run. Full app build/APK, Room migration, complete backup/restore workflows, physical-device behavior, integration, and final pre-install audit remain NOT RUN / NOT VERIFIED.
 - No source or test edits were made during this execution; no Git state change, commit, push, PR update, merge, CI, device, D1, WhatsApp, or deployment operation occurred.
 - Next permissible action: review the local source diff and its surrounding import/Replace-mode call path under a separately checked scope; do not infer broader completion from this class-level test pass.
+
+
+## TASK-0064 — Bootstrap of independent B/L/R/W reconciliation path (Option C)
+- Owner authorization: APR-0024, approved 2027-01-02.
+- Status: IN PROGRESS / SOURCE-PRESERVATION GATE OPEN.
+- Dedicated branch: `governance/blrw-reconciliation-c-2027-01-02`, created from R (`97bf2a20b4b4832bea2a4c397bdf020835a2dbcd`) solely as a review workspace. This branch point is not a decision that R is the canonical source; B/L/R/W retain separate identities and provenance.
+- Source identities pinned: B `39cbb6d1ee88260dc96c35a773ea16e8f4ac05e7`; L `f167381a8ae769139cd3c71fe104f8fde3554cc3`; R `97bf2a20b4b4832bea2a4c397bdf020835a2dbcd`.
+- W recovery reference: `NC-GOV-W-SNAPSHOT-RECOVERY-001-20270102T090248Z-cfb94d9bf2814629b15ec91fadd947d8`; reported SHA-256 values: APPROVALS.md `8D9C4032BD66C721EAD1FDCE9A440E5C684B991D279EE780C2380BA2B8ED21E1`; EXECUTION_LOG.md `201231378C59CF3B9D1B69102CB7ACD028511DA63E4227AD07B20FFD23EFEDC5`; TEST_REGISTER.md `5A31AD1668FA1835FAD19CE5E1828ED4E01FA1FA3BCE530BF23FAB28222BCF17`.
+- Completed in this bootstrap step: live re-check of remote Governance repository, source branch R and Governance PR #3; created this isolated review branch; recorded owner approval and task boundary. PR #3 was observed Draft/Open/Unmerged at head R and was not changed.
+- Blocking evidence: the W snapshot directory and its three file contents are not present in the connected execution workspace. Only its path, report, and SHA-256 values are available here. No W file was reconstructed from hashes or paraphrased report content. Therefore the actual B/L/R/W archival bundle and unified ledger are NOT YET BUILT.
+- Next required step: recover the exact three W files from the named snapshot, verify their SHA-256 values, then import immutable B/L/R/W source snapshots and build the reversible mapping/ledger on this branch. If any W hash differs, stop and preserve both copies for owner review.
+- No original source branch, source file, historical record, Android/Backend repository, test status, application PR, or PR #3 was changed. No merge, tests, build, CI, PowerShell, D1, WhatsApp send, deployment, or paid service was used.
+- Verification required after this commit: re-fetch APPROVALS.md and EXECUTION_LOG.md from this branch and confirm the appended records and resulting blob SHAs.
